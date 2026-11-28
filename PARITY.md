@@ -2,7 +2,7 @@
 
 The app is a native Flutter client over `/api/proxy`; it does not embed the web
 UI or bundle any server address. The user supplies and verifies their own Scrob
-server on first launch. Developed and tested against **Scrob 2.39.1**.
+server on first launch. Compatible with **Scrob 2.40.0**.
 
 ## Native screens
 
@@ -33,6 +33,8 @@ server on first launch. Developed and tested against **Scrob 2.39.1**.
 - Provider/account linking: opens the web UI; the app manages existing
   connections only.
 - Localization: the Android UI is English-only.
+- External rating sources (IMDb, Rotten Tomatoes, Metacritic, Letterboxd,
+  Trakt): the app shows TMDB and your own ratings only.
 - TVDB-only titles without a TMDB id open the matching web detail page.
 - Public poster wall and anonymous browsing are not exposed natively because
   the app requires a session.

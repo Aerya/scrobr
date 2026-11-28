@@ -40,6 +40,6 @@ MADE FOR YOUR ACCOUNT
 PRIVATE BY DESIGN
 Scrobr has no developer-operated backend, no adverts, no analytics, no tracking SDKs and no crash reporting. Your session, preferences and caches stay on your device, and app data goes directly to the Scrob server you configure. See the full privacy policy at https://github.com/driftywinds/scrobr/blob/main/PRIVACY.md.
 
-Scrobr is an independent open-source client, tested against Scrob 2.39.1. Scrob itself is separate self-hosted software. Some server and admin features may require a password session or administrator access.
+Scrobr is an independent open-source client, compatible with Scrob 2.40.0. Scrob itself is separate self-hosted software. Some server and admin features may require a password session or administrator access.
 
 Support, bug reports and feature requests: https://github.com/driftywinds/scrobr/issues

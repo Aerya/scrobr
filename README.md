@@ -10,7 +10,7 @@ The app talks to the Scrob backend through the same `/api/proxy` surface the
 PWA uses. It supports JWT username/password sessions, optional API-key sessions,
 and the main browsing, tracking, social and settings flows of the web UI.
 
-**Tested against Scrob 2.39.1**, the current upstream release. Scrobr talks only
+**Compatible with Scrob 2.40.0**, the current upstream release. Scrobr talks only
 to the public `/api/proxy` endpoints the PWA uses, so it does not bundle or
 require a specific Scrob server version.
 
@@ -168,7 +168,7 @@ The backend OpenAPI document is admin-only (`GET /openapi.json`). A local
 snapshot can be regenerated under the ignored `.tmp/` directory when needed.
 See `.skills/scrob-api/SKILL.md` for the API workflow and
 `.skills/flutter-android/SKILL.md` for the local toolchain. The app is
-developed against **Scrob 2.39.1**; the server and its API remain fixed. Build outputs,
+developed against **Scrob 2.40.0**; the server and its API remain fixed. Build outputs,
 Flutter/Gradle caches and `.tmp/` are disposable and are not committed.
 
 API keys can read/write data endpoints, but account, comments, connections and
