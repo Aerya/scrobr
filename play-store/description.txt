@@ -6,7 +6,7 @@ YOUR HOME, BUILT AROUND WHAT'S NEXT
 The home screen is a vertical Up Next list, not a wall of sideways carousels. See the next unwatched episode for every show you're watching, with the poster, season and episode details, your progress through the show and a check button. Mark an episode and the row advances immediately to the next real episode, including the next season; it queues the server sync so you can mark several episodes in one go. Switch to the Movies tab for films on your watchlist or Following list. Sort either tab, swipe between them, and choose which quick shortcuts appear on Home.
 
 A CALENDAR THAT KEEPS UP
-See episodes and movie releases for the next 7 to 90 days, grouped by date. Shows and movies you follow are merged into the calendar even when they are not collected. Optional local notifications can alert you when something from your calendar releases today, without sending your data to a push service.
+See episodes and movie releases for the next 7 to 90 days, grouped by date. Shows and movies you follow are merged into the calendar even when they are not collected. Optional local notifications alert you for each episode or movie on its release date, without sending your data to a push service.
 
 YOUR WHOLE LIBRARY
 • Browse and search movies, shows, episodes, people, collections, studios and companies.

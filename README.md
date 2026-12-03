@@ -22,7 +22,28 @@ require a specific Scrob server version.
     alt="Get it on Obtanium"
     height="75">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/driftywinds/scrobr) [<img src="assets/google-play-badge.png"
     alt="Get it on Google Play"
-    height="75">](https://play.google.com/store/apps/details?id=com.dw.scrobr)
+    height="75">](https://play.google.com/apps/testing/com.dw.scrobr)
+
+## Install from Google Play (closed testing)
+
+Scrobr is currently distributed on Google Play through a closed test that is
+open to everyone. You need to join the tester group before the Play Store
+listing becomes available:
+
+1. Join the **scrobr-closed-testers** group at
+   [groups.google.com/g/scrobr-closed-testers](https://groups.google.com/g/scrobr-closed-testers).
+   The group address is `scrobr-closed-testers@googlegroups.com`; joining is open
+   to all.
+2. Open
+   [play.google.com/apps/testing/com.dw.scrobr](https://play.google.com/apps/testing/com.dw.scrobr)
+   and tap **Become a tester**.
+3. After signing up, use the Google Play download link shown on that page to
+   install Scrobr.
+
+Use the same Google account in Google Play that you used to join the group. If
+the app still shows as unavailable, wait a few minutes and reopen the testing
+link. You can also sideload the latest APKs from
+[GitHub Releases](https://github.com/driftywinds/scrobr/releases).
 
 ## Screenshots
 
