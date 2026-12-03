@@ -8,6 +8,8 @@ of the Flutter build.
 - [flutter-android](flutter-android/SKILL.md) — local SDK paths, env overrides,
   analyzer/build commands.
 - [release-apk](release-apk/SKILL.md) — tag/manual release workflow behavior.
+- [release-notes](release-notes/SKILL.md) — rewrite GitHub release notes from
+  the actual shipped diff after every release.
 
 ## Machine-local values
 

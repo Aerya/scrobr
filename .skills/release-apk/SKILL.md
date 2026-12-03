@@ -39,3 +39,9 @@ Local equivalent:
 ```powershell
 flutter build apk --release --build-name 1.2.3 --build-number 1
 ```
+
+## After the release succeeds
+
+Do not leave GitHub's auto-generated body as the only release note. Rewrite it
+from the shipped diff using the [release-notes](../release-notes/SKILL.md)
+workflow, then verify the new body through the authenticated API.
