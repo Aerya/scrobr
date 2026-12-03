@@ -40,7 +40,24 @@ Rules:
 - Never include tokens, internal file names, agent notes or CI diagnostics.
 - Keep the release title and assets unchanged unless explicitly asked.
 
-## 3. Update the GitHub release
+## 3. Backfilling older releases
+
+When asked to fill in historical releases:
+
+1. Fetch all releases and sort them by `published_at`, not tag name.
+2. For each release, use the **previous release tag** (not merely the previous
+   tag in the repository) as the lower bound:
+   `git log --format=%h%x09%s --reverse <previous-release>..<tag>`.
+   This also covers commits whose tag never got a release.
+3. Write one body per release from its own commit range. Do not reuse a later
+   release's notes.
+4. For vague commit subjects (`ui`, `fix 5`, `more fixes`), inspect that
+   commit's diff and file list with `git show --stat` / `git show --unified=1`
+   before writing anything. Describe the observed behavior, not the subject.
+5. Default to the requested window (for example "the last 10 releases") rather
+   than every release; update in one batch, then verify each body.
+
+## 4. Update the GitHub release
 
 Resolve the release id first:
 
@@ -65,7 +82,7 @@ git credential fill
 
 Use the `password=` value as the token. Never echo it.
 
-## 4. Verify
+## 5. Verify
 
 Read the release back through the **authenticated** API with
 `Cache-Control: no-cache`. An unauthenticated `GET` can serve the old body from
@@ -74,7 +91,7 @@ GitHub's cache immediately after a successful PATCH.
 Check that the returned body length matches the new markdown and that the
 headline and Full Changelog link are correct.
 
-## 5. Keep the version series straight
+## 6. Keep the version series straight
 
 - A tag push (`v*`) triggers `release-all-abis.yml`.
 - Tag pushes are published as pre-releases by default.
