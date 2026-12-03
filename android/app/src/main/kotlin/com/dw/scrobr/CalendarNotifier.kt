@@ -1,19 +1,24 @@
 package com.dw.scrobr
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 
-/** Builds and posts the daily calendar-release notification. */
+/** Builds and posts one notification per released item. */
 object CalendarNotifier {
     const val CHANNEL_ID = "scrobr_calendar_releases"
-    private const val NOTIFICATION_ID = 4101
+    private const val OPEN_ACTION = "com.dw.scrobr.CALENDAR_RELEASE_OPEN"
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -22,43 +27,138 @@ object CalendarNotifier {
             "Calendar releases",
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Episodes and movies releasing today"
+            description = "One alert per episode or movie on its release date"
+            setShowBadge(true)
         }
         context.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(channel)
+            ?.createNotificationChannel(channel)
     }
 
+    fun hasPermission(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+
     @SuppressLint("MissingPermission")
-    fun post(context: Context, lines: List<String>): Boolean {
-        if (lines.isEmpty()) return false
+    fun post(
+        context: Context,
+        entry: CalendarNotificationEntry,
+        test: Boolean = false,
+    ): Boolean {
         createChannel(context)
         val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return false
+        if (!manager.areNotificationsEnabled()) {
+            NotificationLog.add(
+                context,
+                "notifier",
+                "post blocked: notifications are disabled for the app",
+                "ERROR",
+            )
+            return false
+        }
+        if (!hasPermission(context)) {
+            NotificationLog.add(
+                context,
+                "notifier",
+                "post blocked: POST_NOTIFICATIONS is not granted",
+                "ERROR",
+            )
+            return false
+        }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            action = "com.dw.scrobr.CALENDAR_RELEASES"
+        val notificationId = CalendarNotificationStore.notificationIdFor(context, entry.key)
+        val title = if (entry.title.isBlank()) {
+            if (entry.isMovie) "New movie" else "New episode"
+        } else {
+            entry.title
+        }
+        val displayTitle = if (test) "Test · $title" else title
+        val text = entry.subtitle.ifBlank {
+            if (entry.isMovie) "Movie release" else "New episode"
+        }
+        val whenMillis = entry.exactAt
+            ?: CalendarTime.millisAtLocal(
+                entry.releaseDate,
+                CalendarNotificationStore.fallbackMinutes(context),
+            )
+            ?: System.currentTimeMillis()
+
+        val contentIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = OPEN_ACTION
+            putExtra(CalendarNotificationScheduler.EXTRA_KEY, entry.key)
+            putExtra("media_type", entry.mediaType)
+            putExtra("tmdb_id", entry.tmdbId)
+            putExtra("show_tmdb_id", entry.showTmdbId)
+            putExtra("season_number", entry.seasonNumber)
+            putExtra("episode_number", entry.episodeNumber)
         }
         val pending = PendingIntent.getActivity(
             context,
-            0,
-            intent,
+            notificationId,
+            contentIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val body = lines.take(5).joinToString("\n") +
-            if (lines.size > 5) "\n+${lines.size - 5} more" else ""
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_calendar)
-            .setContentTitle(
-                if (lines.size == 1) "Releasing today" else "Releasing today · ${lines.size}",
+            .setContentTitle(displayTitle)
+            .setContentText(text)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText("$displayTitle\n$text"),
             )
-            .setContentText(lines.first())
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setWhen(whenMillis)
+            .setShowWhen(true)
             .build()
-        manager.notify(NOTIFICATION_ID, notification)
-        return true
+
+        return try {
+            manager.notify(notificationId, notification)
+            NotificationLog.add(
+                context,
+                "notifier",
+                "posted id=$notificationId test=$test key=${entry.key} at=${CalendarTime.format(whenMillis)}",
+            )
+            true
+        } catch (error: Exception) {
+            NotificationLog.add(
+                context,
+                "notifier",
+                "notify failed: ${error.javaClass.simpleName}",
+                "ERROR",
+            )
+            false
+        }
+    }
+
+    fun channelImportance(context: Context): Int =
+        context.getSystemService(NotificationManager::class.java)
+            ?.getNotificationChannel(CHANNEL_ID)
+            ?.importance
+            ?: 0
+
+    fun openNotificationSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            val fallback = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${context.packageName}"),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(fallback)
+        }
     }
 }

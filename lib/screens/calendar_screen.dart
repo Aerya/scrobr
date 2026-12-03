@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_state.dart';
+import '../core/calendar_notification_plan.dart';
+import '../core/calendar_notification_sync.dart';
 import '../core/following_calendar.dart';
 import '../core/format.dart';
 import '../core/nav.dart';
@@ -71,34 +74,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final app = ScrobScope.of(context);
     // Server calendar and followed-show details are independent; fetch them
     // together instead of waiting for one before starting the other.
+    var followedComplete = true;
     final followedFuture = followedCalendarEntries(
       app,
       days: app.calendarDays,
-    ).catchError((_) => <Map<String, dynamic>>[]);
+    ).catchError((Object error) {
+      followedComplete = false;
+      return <Map<String, dynamic>>[];
+    });
     final data = asMap(
       await app.get('/calendar', {'days': app.calendarDays}),
     );
     final calendar = asMap(data['calendar']);
-    final merged = calendar.maps('entries');
-    final seen = <String>{
-      for (final entry in merged)
-        if (entry.s('media_type') != 'movie')
-          '${entry.i('show_tmdb_id') ?? entry.s('show_title')}:'
-              '${entry.i('season_number')}:${entry.i('episode_number')}',
-    };
-
-    final followed = await followedFuture;
-    for (final entry in followed) {
-      final key = entry.s('media_type') == 'movie'
-          ? 'movie:${entry.i('tmdb_id')}'
-          : '${entry.i('show_tmdb_id') ?? entry.s('show_title')}:'
-              '${entry.i('season_number')}:${entry.i('episode_number')}';
-      if (seen.add(key)) merged.add(entry);
-    }
+    final merged = mergeCalendarNotificationSources(
+      server: calendar.maps('entries'),
+      followed: await followedFuture,
+    );
 
     data['calendar'] = {...calendar, 'entries': merged};
     _data = data;
     _saveCache(app, data);
+    // The native scheduler only sees /calendar on its own; this is the only
+    // path that also hands it followed-only movies and shows.
+    unawaited(syncCalendarNotificationsForApp(
+      app,
+      entries: merged,
+      replace: followedComplete,
+    ));
     return data;
   }
 

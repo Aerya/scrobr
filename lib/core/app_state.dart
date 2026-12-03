@@ -10,6 +10,7 @@ import 'accent.dart';
 import 'accounts.dart';
 import 'api.dart';
 import 'app_time.dart';
+import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
 import 'fonts.dart';
 import 'format.dart';
@@ -23,6 +24,8 @@ const _kApiKey = 'scrob_api_key';
 const _kShowLibrary = 'scrobr_show_library';
 const _kCalendarDays = 'scrobr_calendar_days';
 const _kCalendarNotifications = 'scrobr_calendar_notifications';
+const _kNotificationMinutes = 'scrobr_notification_minutes';
+const _kNotificationExact = 'scrobr_notification_exact';
 const _kFollowingListId = 'scrobr_following_list_id';
 const _kFollowingMirror = 'scrobr_following_mirror';
 const _kFontId = 'scrobr_font_id';
@@ -46,6 +49,8 @@ class AppState extends ChangeNotifier {
   bool initialized = false;
   bool showLibraryTab = false;
   bool calendarNotifications = false;
+  int calendarNotificationMinutes = defaultCalendarNotificationMinutes;
+  bool calendarExactTimes = true;
   int calendarDays = 21;
   String accentId = defaultAccentId;
   String? accentSolidId;
@@ -111,6 +116,11 @@ class AppState extends ChangeNotifier {
     showLibraryTab = _prefs.getBool(_kShowLibrary) ?? false;
     calendarNotifications =
         _prefs.getBool(_kCalendarNotifications) ?? false;
+    calendarNotificationMinutes = (_prefs.getInt(_kNotificationMinutes) ??
+            defaultCalendarNotificationMinutes)
+        .clamp(0, 24 * 60 - 1)
+        .toInt();
+    calendarExactTimes = _prefs.getBool(_kNotificationExact) ?? true;
     calendarDays = ((_prefs.getInt(_kCalendarDays) ?? 21).clamp(1, 90)).toInt();
     accentId = _prefs.getString(accentPrefKey) ?? defaultAccentId;
     accentSolidId = _prefs.getString(accentSolidPrefKey);
@@ -471,11 +481,38 @@ class AppState extends ChangeNotifier {
     var granted = false;
     try {
       granted = await CalendarNotifications.setEnabled(enabled);
-    } catch (_) {
-      // A platform failure should not lose the user's preference.
+    } catch (error) {
+      CalendarNotificationDebugLog.add(
+        'settings',
+        'setEnabled failed: $error',
+        level: 'ERROR',
+      );
+    }
+    if (enabled) {
+      // Schedule whatever is already stored immediately, without waiting for
+      // the next six-hour background refresh.
+      await CalendarNotifications.reschedule();
     }
     notifyListeners();
     return granted;
+  }
+
+  /// Time of day used for releases that only have a date. Default 09:00.
+  Future<void> setCalendarNotificationMinutes(int minutes) async {
+    final value = minutes.clamp(0, 24 * 60 - 1).toInt();
+    calendarNotificationMinutes = value;
+    await _prefs.setInt(_kNotificationMinutes, value);
+    await CalendarNotifications.reschedule();
+    notifyListeners();
+  }
+
+  /// When on, the background worker asks TVmaze for exact episode air times.
+  Future<void> setCalendarExactTimes(bool enabled) async {
+    calendarExactTimes = enabled;
+    await _prefs.setBool(_kNotificationExact, enabled);
+    await CalendarNotifications.reschedule();
+    if (enabled) await CalendarNotifications.runSyncNow();
+    notifyListeners();
   }
 
   Future<void> setAccent(String id) async {

@@ -124,6 +124,7 @@ Future<List<Map<String, dynamic>>> _entriesForItem(
             'media_type': 'episode',
             'air_date': airDate,
             'show_tmdb_id': tmdbId,
+            'show_tvdb_id': show.i('tvdb_id') ?? media.i('tvdb_id'),
             'show_title': showTitle,
             'poster_path': poster,
             'season_number': episode.i('season_number') ?? fallbackSeason,

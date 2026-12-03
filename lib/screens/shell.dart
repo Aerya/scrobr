@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/calendar_notification_sync.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
@@ -21,6 +24,20 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   String _selected = 'home';
   final Set<String> _visited = {'home'};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final app = ScrobScope.of(context);
+      if (app.calendarNotifications) {
+        // Keeps followed-only movies/shows and any changed dates in the
+        // native schedule even when the user never opens the calendar tab.
+        unawaited(syncCalendarNotificationsForApp(app));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

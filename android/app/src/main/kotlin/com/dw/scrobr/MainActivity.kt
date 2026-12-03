@@ -4,12 +4,16 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import androidx.documentfile.provider.DocumentFile
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.UUID
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.dw.scrobr/backup"
@@ -21,16 +25,55 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         CalendarNotifier.createChannel(this)
+        CalendarNotificationScheduler.ensureScheduled(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "setEnabled" -> {
                         val enabled = call.argument<Boolean>("enabled") == true
-                        if (enabled) requestNotificationPermission()
+                        if (enabled) {
+                            requestNotificationPermission()
+                            if (!CalendarNotificationScheduler.canScheduleExact(this)) {
+                                requestExactAlarmPermission()
+                            }
+                        }
                         CalendarNotificationScheduler.setEnabled(this, enabled)
-                        result.success(hasNotificationPermission())
+                        result.success(CalendarNotifier.hasPermission(this))
                     }
-                    "permission" -> result.success(hasNotificationPermission())
+                    "permission" -> result.success(CalendarNotifier.hasPermission(this))
+                    "notificationsEnabled" -> result.success(
+                        NotificationManagerCompat.from(this).areNotificationsEnabled(),
+                    )
+                    "exactAlarmPermission" ->
+                        result.success(CalendarNotificationScheduler.canScheduleExact(this))
+                    "requestExactAlarmPermission" -> {
+                        requestExactAlarmPermission()
+                        result.success(null)
+                    }
+                    "openNotificationSettings" -> {
+                        CalendarNotifier.openNotificationSettings(this)
+                        result.success(null)
+                    }
+                    "status" -> result.success(CalendarNotificationStatus.snapshot(this))
+                    "scheduled" -> result.success(CalendarNotificationStatus.scheduled(this))
+                    "syncEntries" -> syncEntries(call, result)
+                    "testNow" -> testNow(call, result)
+                    "scheduleTest" -> scheduleTest(call, result)
+                    "cancelTests" -> {
+                        CalendarNotificationScheduler.cancelTests(this)
+                        result.success(null)
+                    }
+                    "runSyncNow" -> {
+                        CalendarNotificationScheduler.runNow(this)
+                        result.success(CalendarNotificationStore.enabled(this))
+                    }
+                    "reschedule" ->
+                        result.success(CalendarNotificationScheduler.rescheduleAll(this))
+                    "logs" -> result.success(NotificationLog.read(this))
+                    "clearLogs" -> {
+                        NotificationLog.clear(this)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -58,14 +101,107 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    private fun hasNotificationPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    override fun onResume() {
+        super.onResume()
+        // The user may have just granted notifications or exact alarms in
+        // system settings; rebuild the chain with the new capability.
+        CalendarNotificationScheduler.ensureScheduled(this)
+    }
+
+    private fun syncEntries(call: MethodCall, result: MethodChannel.Result) {
+        val raw = call.argument<List<*>>("entries") ?: emptyList<Any?>()
+        val entries = raw.mapNotNull { value ->
+            (value as? Map<*, *>)?.let { CalendarNotificationEntry.fromDart(it) }
+        }
+        val replace = call.argument<Boolean>("replace") ?: true
+        if (replace) {
+            CalendarNotificationStore.upsert(
+                this,
+                entries,
+                CalendarNotificationStore.ORIGIN_APP,
+            )
+        } else {
+            CalendarNotificationStore.putAll(
+                this,
+                entries,
+                CalendarNotificationStore.ORIGIN_APP,
+            )
+        }
+        val scheduled = CalendarNotificationScheduler.rescheduleAll(this)
+        val exact = entries.count { it.exactAt != null }
+        result.success(
+            mapOf(
+                "scheduled" to scheduled,
+                "total" to entries.size,
+                "exact" to exact,
+                "fallback" to (entries.size - exact),
+            ),
+        )
+    }
+
+    private fun testNow(call: MethodCall, result: MethodChannel.Result) {
+        val entry = testEntry(
+            mediaType = call.argument<String>("media_type") ?: "episode",
+            title = call.argument<String>("title") ?: "Test release",
+            subtitle = call.argument<String>("subtitle") ?: "Test notification",
+            at = System.currentTimeMillis(),
+        )
+        result.success(CalendarNotifier.post(this, entry, test = true))
+    }
+
+    private fun scheduleTest(call: MethodCall, result: MethodChannel.Result) {
+        val at = CalendarNotificationScheduler.scheduleTest(
+            context = this,
+            mediaType = call.argument<String>("media_type") ?: "episode",
+            title = call.argument<String>("title") ?: "Test release",
+            subtitle = call.argument<String>("subtitle") ?: "Test notification",
+            delaySeconds = call.argument<Int>("delay_seconds") ?: 10,
+        )
+        result.success(at)
+    }
+
+    private fun testEntry(
+        mediaType: String,
+        title: String,
+        subtitle: String,
+        at: Long,
+    ): CalendarNotificationEntry {
+        val movie = mediaType == "movie"
+        return CalendarNotificationEntry(
+            key = "test:${UUID.randomUUID()}",
+            mediaType = if (movie) "movie" else "episode",
+            title = title,
+            subtitle = subtitle,
+            releaseDate = CalendarTime.dateString(at),
+            exactAt = at,
+            exactSource = "test",
+            origin = CalendarNotificationStore.ORIGIN_TEST,
+            updatedAt = System.currentTimeMillis(),
+        )
+    }
+
+    private fun requestExactAlarmPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:$packageName"),
+                ),
+            )
+        } catch (_: Exception) {
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:$packageName"),
+                ),
+            )
+        }
+    }
 
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !hasNotificationPermission()
+            !CalendarNotifier.hasPermission(this)
         ) {
             requestPermissions(
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),

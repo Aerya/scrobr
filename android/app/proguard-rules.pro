@@ -14,3 +14,6 @@
 
 # WorkManager instantiates workers reflectively.
 -keep class com.dw.scrobr.CalendarNotificationWorker { *; }
+
+# AlarmManager instantiates the manifest receiver by class name.
+-keep class com.dw.scrobr.CalendarNotificationReceiver { *; }
