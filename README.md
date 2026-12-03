@@ -24,11 +24,18 @@ require a specific Scrob server version.
     alt="Get it on Google Play"
     height="75">](https://play.google.com/apps/testing/com.dw.scrobr)
 
-## Install from Google Play (closed testing)
+## Install
 
-Scrobr is currently distributed on Google Play through a closed test that is
-open to everyone. You need to join the tester group before the Play Store
-listing becomes available:
+**GitHub Releases are the primary distribution.** Every version is built and
+published there first, as a universal APK plus per-ABI APKs:
+[github.com/driftywinds/scrobr/releases](https://github.com/driftywinds/scrobr/releases).
+
+### Google Play (closed testing, optional)
+
+Google Play is an **additional, optional** way to install Scrobr through a
+closed test that is open to everyone. GitHub builds still get new versions
+first; the Play build follows the closed-test rollout. To use Play, join the
+tester group first:
 
 1. Join the **scrobr-closed-testers** group at
    [groups.google.com/g/scrobr-closed-testers](https://groups.google.com/g/scrobr-closed-testers).
@@ -42,8 +49,7 @@ listing becomes available:
 
 Use the same Google account in Google Play that you used to join the group. If
 the app still shows as unavailable, wait a few minutes and reopen the testing
-link. You can also sideload the latest APKs from
-[GitHub Releases](https://github.com/driftywinds/scrobr/releases).
+link.
 
 ## Screenshots
 
