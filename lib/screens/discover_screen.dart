@@ -93,51 +93,35 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
-  /// Currently airing Korean/Chinese/Japanese dramas. TMDB's on-air feeds do
-  /// not expose language, so intersect the per-language drama lists with the
-  /// global airing-today/this-week feeds by TMDB id.
+  /// Currently airing Korean/Chinese/Japanese dramas.
+  ///
+  /// The server's `trending` category is a single global TMDB page that is
+  /// language-filtered afterwards, so it returned long-running franchises
+  /// (Kamen Rider 1971) and anime. Instead ask for `popular` per language,
+  /// restricted to shows that premiered this/last year and are still
+  /// "Returning Series" (what TMDB calls a show that is on air). Titles that
+  /// also appear in the global on-air feeds are ranked first, then the rest
+  /// are interleaved ko/zh/ja so one country cannot fill the row.
   Future<List<Map<String, dynamic>>> _loadTrendingAsianDramas(
     AppState app,
   ) async {
     final year = DateTime.now().year;
     const ttl = discoverCacheTtl;
+    const languages = ['ko', 'zh', 'ja'];
+    final years = [year, year - 1];
     final lists = await Future.wait([
-      for (final language in const ['ko', 'zh', 'ja'])
-        app.tryGet('/media/tmdb/list', {
-          'type': 'series',
-          'category': 'trending',
-          'genre': ['Drama'],
-          'original_language': language,
-          'page': 1,
-        }, ttl),
-    ]);
-    final candidates = <int, Map<String, dynamic>>{};
-    for (final raw in lists) {
-      for (final item in asMaps(asMap(raw)['results'])) {
-        final id = item.i('tmdb_id');
-        if (id != null) candidates.putIfAbsent(id, () => item);
-      }
-    }
-    if (candidates.isEmpty) {
-      final fallback = await Future.wait([
-        for (final language in const ['ko', 'zh', 'ja'])
+      for (final language in languages)
+        for (final y in years)
           app.tryGet('/media/tmdb/list', {
             'type': 'series',
             'category': 'popular',
             'genre': ['Drama'],
             'original_language': language,
+            'year': [y],
+            'status': 'Returning Series',
             'page': 1,
           }, ttl),
-      ]);
-      for (final raw in fallback) {
-        for (final item in asMaps(asMap(raw)['results'])) {
-          final id = item.i('tmdb_id');
-          if (id != null) candidates.putIfAbsent(id, () => item);
-        }
-      }
-    }
-    if (candidates.isEmpty) return const [];
-
+    ]);
     final airing = await Future.wait([
       app.tryGet('/media/on-air-today', {'page': 1}, ttl),
       app.tryGet('/media/on-air-today', {'page': 2}, ttl),
@@ -150,22 +134,36 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (id != null) airingIds.add(id);
       }
     }
-    final matched = [
-      for (final entry in candidates.entries)
-        if (airingIds.contains(entry.key)) entry.value,
-    ];
-    final cutoff = '${year - 1}-01-01';
-    final recent = candidates.values.where((item) {
-      final release = item.s('release_date') ?? '';
-      return release.compareTo(cutoff) >= 0;
-    }).toList();
-    // The global on-air feeds only carry a handful of shows and usually miss
-    // smaller Asian dramas. Prefer true airing matches, then recent titles, and
-    // never collapse the row to nothing.
-    final source = matched.isNotEmpty
-        ? matched
-        : (recent.isNotEmpty ? recent : candidates.values);
-    return source.take(20).toList();
+    // One queue per language, this-year first (lists are ordered ko:y,y-1,...).
+    final queues = <List<Map<String, dynamic>>>[];
+    final seen = <int>{};
+    for (var l = 0; l < languages.length; l++) {
+      final queue = <Map<String, dynamic>>[];
+      for (var k = 0; k < years.length; k++) {
+        final raw = lists[l * years.length + k];
+        for (final item in asMaps(asMap(raw)['results'])) {
+          final id = item.i('tmdb_id');
+          if (id != null && seen.add(id)) queue.add(item);
+        }
+      }
+      queues.add(queue);
+    }
+    final matched = <Map<String, dynamic>>[];
+    for (final queue in queues) {
+      matched.addAll(queue.where((i) => airingIds.contains(i.i('tmdb_id'))));
+      queue.removeWhere((i) => airingIds.contains(i.i('tmdb_id')));
+    }
+    final result = <Map<String, dynamic>>[...matched];
+    var index = 0;
+    while (result.length < 20 && queues.any((q) => index < q.length)) {
+      for (final queue in queues) {
+        if (index < queue.length && result.length < 20) {
+          result.add(queue[index]);
+        }
+      }
+      index++;
+    }
+    return result;
   }
 
   Future<void> _reload() async {
