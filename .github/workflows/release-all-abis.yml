@@ -12,6 +12,10 @@ on:
         required: false
         type: boolean
         default: true
+      checkout_ref:
+        description: "Optional git ref to build (defaults to the selected ref)"
+        required: false
+        type: string
   push:
     tags:
       - "v*"
@@ -30,6 +34,8 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
