@@ -72,6 +72,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           'status': 'Returning Series',
           'page': 1,
         }, ttl),
+      if (!isMovie) _loadTrendingAsianDramas(app),
     ]);
     if (results.every((result) => result == null)) {
       throw Exception('Could not load discovery');
@@ -86,7 +87,57 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       streaming: asMaps(asMap(results[6])['results']),
       trailers: asMaps(asMap(results[7])['results']),
       kdramas: isMovie ? const [] : asMaps(asMap(results[8])['results']),
+      trendingAsian: isMovie
+          ? const []
+          : (results[9] as List<Map<String, dynamic>>),
     );
+  }
+
+  /// Currently airing Korean/Chinese/Japanese dramas. TMDB's on-air feeds do
+  /// not expose language, so intersect the per-language drama lists with the
+  /// global airing-today/this-week feeds by TMDB id.
+  Future<List<Map<String, dynamic>>> _loadTrendingAsianDramas(
+    AppState app,
+  ) async {
+    final year = DateTime.now().year;
+    const ttl = discoverCacheTtl;
+    final lists = await Future.wait([
+      for (final language in const ['ko', 'zh', 'ja'])
+        app.tryGet('/media/tmdb/list', {
+          'type': 'series',
+          'category': 'trending',
+          'genre': ['Drama'],
+          'original_language': language,
+          'status': 'Returning Series',
+          'year': [year, year - 1],
+          'page': 1,
+        }, ttl),
+    ]);
+    final candidates = <int, Map<String, dynamic>>{};
+    for (final raw in lists) {
+      for (final item in asMaps(asMap(raw)['results'])) {
+        final id = item.i('tmdb_id');
+        if (id != null) candidates.putIfAbsent(id, () => item);
+      }
+    }
+    if (candidates.isEmpty) return const [];
+
+    final airing = await Future.wait([
+      app.tryGet('/media/on-air-today', {'page': 1}, ttl),
+      app.tryGet('/media/on-air-today', {'page': 2}, ttl),
+      app.tryGet('/media/on-air-this-week', null, ttl),
+    ]);
+    final airingIds = <int>{};
+    for (final raw in airing) {
+      for (final item in asMaps(asMap(raw)['results'])) {
+        final id = item.i('tmdb_id');
+        if (id != null) airingIds.add(id);
+      }
+    }
+    return [
+      for (final entry in candidates.entries)
+        if (airingIds.contains(entry.key)) entry.value,
+    ].take(20).toList();
   }
 
   Future<void> _reload() async {
@@ -196,8 +247,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 28),
             children: [
-              if (type != 'movie')
-                MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
               MediaRow(
                 title: 'Trending ${type == 'movie' ? 'Movies' : 'Shows'}',
                 items: data.trending,
@@ -219,6 +268,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 items: data.upcoming,
               ),
               MediaRow(title: 'For You', items: data.forYou),
+              if (type != 'movie') ...[
+                MediaRow(
+                  title: 'Trending Asian Dramas',
+                  items: data.trendingAsian,
+                ),
+                MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
+              ],
               MediaRow(title: 'Hidden Gems', items: data.hiddenGems),
               MediaRow(title: 'On Your Services', items: data.streaming),
               if (type == 'movie') _TrailerRow(items: data.trailers),
@@ -319,6 +375,7 @@ class _DiscoverData {
     required this.streaming,
     required this.trailers,
     required this.kdramas,
+    required this.trendingAsian,
   });
 
   final List<Map<String, dynamic>> trending;
@@ -330,6 +387,7 @@ class _DiscoverData {
   final List<Map<String, dynamic>> streaming;
   final List<Map<String, dynamic>> trailers;
   final List<Map<String, dynamic>> kdramas;
+  final List<Map<String, dynamic>> trendingAsian;
 }
 
 class _TrailerRow extends StatelessWidget {
