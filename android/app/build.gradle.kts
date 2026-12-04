@@ -70,6 +70,9 @@ android {
         checkReleaseBuilds = true
         abortOnError = true
         warningsAsErrors = false
+        // These comment detectors crash inside AGP's JavaDoc parser on the
+        // url_launcher Java sources; run the rest of lint normally.
+        disable += setOf("EasterEgg", "StopShip")
     }
 }
 
