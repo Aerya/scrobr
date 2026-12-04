@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
 import '../core/timing.dart';
+import '../core/watch_sync.dart';
 import '../core/format.dart';
 import '../core/genres.dart';
 import '../core/nav.dart';
@@ -25,6 +26,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   int _totalPages = 1;
   int _loadId = 0;
   bool _loading = false;
+  bool _selecting = false;
+  final Set<String> _selected = {};
   bool _started = false;
   String? _error;
 
@@ -129,6 +132,41 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _load(reset: true);
   }
 
+  Future<void> _markSelectedWatched() async {
+    final app = ScrobScope.of(context);
+    final chosen = _items.where((item) {
+      final key =
+          '${item.s('type') ?? _type}:${item.i('tmdb_id') ?? item.i('id')}';
+      return _selected.contains(key);
+    }).toList();
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+    var marked = 0;
+    for (final item in chosen) {
+      final body = watchBodyFor({...item, 'type': item.s('type') ?? _type});
+      if (body == null) continue;
+      try {
+        await app.post('/history', body);
+        marked++;
+      } catch (_) {
+        // Keep going; report the partial count.
+      }
+    }
+    app.bumpHistory();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          marked == chosen.length
+              ? 'Marked $marked watched'
+              : 'Marked $marked of ${chosen.length} watched',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final activeFilters =
@@ -137,6 +175,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: const Text('Library'),
         actions: [
+          IconButton(
+            tooltip: _selecting ? 'Cancel selection' : 'Select titles',
+            onPressed: () => setState(() {
+              _selecting = !_selecting;
+              if (!_selecting) _selected.clear();
+            }),
+            icon: Icon(
+              _selecting ? Icons.close_rounded : Icons.checklist_rounded,
+            ),
+          ),
           IconButton(
             tooltip: 'Explore',
             onPressed: () => openExplore(context, type: _type),
@@ -156,6 +204,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: _selecting
+          ? BottomAppBar(
+              child: Row(
+                children: [
+                  Text('${_selected.length} selected'),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _selected.isEmpty ? null : _markSelectedWatched,
+                    child: const Text('Mark watched'),
+                  ),
+                ],
+              ),
+            )
+          : null,
       body: Column(
         children: [
           Padding(
@@ -256,9 +318,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
           );
         }
         final item = _items[index];
+        final key =
+            '${item.s('type') ?? _type}:${item.i('tmdb_id') ?? item.i('id')}';
         return LayoutBuilder(
-          builder: (context, constraints) =>
-              MediaCard(item: item, width: constraints.maxWidth),
+          builder: (context, constraints) => MediaCard(
+            item: item,
+            width: constraints.maxWidth,
+            selectable: _selecting,
+            selected: _selected.contains(key),
+            onSelect: () => setState(() {
+              if (!_selected.add(key)) _selected.remove(key);
+            }),
+          ),
         );
       },
     );

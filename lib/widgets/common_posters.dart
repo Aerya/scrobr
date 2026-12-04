@@ -159,6 +159,10 @@ class MediaCard extends StatelessWidget {
     this.onTap,
     this.onWatchToggle,
     this.hero = false,
+    this.selectable = false,
+    this.selected = false,
+    this.onSelect,
+    this.onLongPress,
   });
 
   final Map<String, dynamic> item;
@@ -167,6 +171,10 @@ class MediaCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Future<void> Function()? onWatchToggle;
   final bool hero;
+  final bool selectable;
+  final bool selected;
+  final VoidCallback? onSelect;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +216,10 @@ class MediaCard extends StatelessWidget {
         width: width,
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: onTap ?? () => openMedia(context, item),
+          onTap: selectable
+              ? onSelect
+              : (onTap ?? () => openMedia(context, item)),
+          onLongPress: onLongPress,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -286,6 +297,18 @@ class MediaCard extends StatelessWidget {
                             size: 11,
                             color: Colors.black,
                           ),
+                        ),
+                      ),
+                    ),
+                  if (selectable)
+                    Positioned(
+                      left: 4,
+                      bottom: 4,
+                      child: Checkbox(
+                        value: selected,
+                        onChanged: (_) => onSelect?.call(),
+                        fillColor: WidgetStatePropertyAll(
+                          selected ? kAccent : Colors.black54,
                         ),
                       ),
                     ),
