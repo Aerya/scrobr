@@ -103,6 +103,18 @@ object CalendarNotifier {
             contentIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        fun actionPending(action: String, offset: Int): PendingIntent {
+            val intent = Intent(context, CalendarNotificationActionReceiver::class.java).apply {
+                this.action = action
+                putExtra(CalendarNotificationScheduler.EXTRA_KEY, entry.key)
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                notificationId + offset,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_calendar)
@@ -119,6 +131,16 @@ object CalendarNotifier {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setWhen(whenMillis)
             .setShowWhen(true)
+            .addAction(
+                R.drawable.ic_stat_calendar,
+                "Mark watched",
+                actionPending(CalendarNotificationActionReceiver.ACTION_MARK_WATCHED, 1),
+            )
+            .addAction(
+                R.drawable.ic_stat_calendar,
+                "Snooze 1h",
+                actionPending(CalendarNotificationActionReceiver.ACTION_SNOOZE, 2),
+            )
             .build()
 
         return try {

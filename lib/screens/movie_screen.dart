@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/actions.dart';
@@ -128,7 +129,25 @@ class _MovieBody extends StatelessWidget {
 
     return CustomScrollView(
       slivers: [
-        DetailSliverAppBar(title: title, imageUrl: backdrop),
+        DetailSliverAppBar(
+          title: title,
+          imageUrl: backdrop,
+          actions: [
+            IconButton(
+              tooltip: 'Share movie',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () {
+                final server = ScrobScope.read(context).server;
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: '$title\n$server/movie/${media.i('tmdb_id') ?? ''}',
+                    subject: title,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),

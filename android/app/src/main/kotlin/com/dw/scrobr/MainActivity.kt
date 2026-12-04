@@ -19,12 +19,25 @@ class MainActivity : FlutterActivity() {
     private val channelName = "com.dw.scrobr/backup"
     private val notificationsChannel = "com.dw.scrobr/notifications"
     private val secureChannel = "com.dw.scrobr/secure"
+    private val deepLinkChannelName = "com.dw.scrobr/deeplinks"
     private val pickRequest = 4711
     private val notificationPermissionRequest = 4712
     private var pendingPick: MethodChannel.Result? = null
+    private var deepLinkChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        deepLinkChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deepLinkChannelName)
+                .also { channel ->
+                    channel.setMethodCallHandler { call, result ->
+                        if (call.method == "getInitialLink") {
+                            result.success(intent?.data?.toString())
+                        } else {
+                            result.notImplemented()
+                        }
+                    }
+                }
         CalendarNotifier.createChannel(this)
         CalendarNotificationScheduler.ensureScheduled(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, secureChannel)
@@ -142,6 +155,12 @@ class MainActivity : FlutterActivity() {
         // The user may have just granted notifications or exact alarms in
         // system settings; rebuild the chain with the new capability.
         CalendarNotificationScheduler.ensureScheduled(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        deepLinkChannel?.invokeMethod("link", intent.data?.toString())
     }
 
     private fun syncEntries(call: MethodCall, result: MethodChannel.Result) {

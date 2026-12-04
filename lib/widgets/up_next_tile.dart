@@ -17,6 +17,7 @@ class UpNextTile extends StatefulWidget {
     this.total,
     this.progress,
     this.onTap,
+    this.onLongPress,
     this.onCheck,
     this.loading = false,
   });
@@ -33,6 +34,7 @@ class UpNextTile extends StatefulWidget {
   final int? total;
   final double? progress;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Future<void> Function()? onCheck;
 
   @override
@@ -68,6 +70,7 @@ class _UpNextTileState extends State<UpNextTile> {
       color: Colors.transparent,
       child: InkWell(
         onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),

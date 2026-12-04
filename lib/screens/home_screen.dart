@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/actions.dart';
 import '../core/app_state.dart';
 import '../core/concurrency.dart';
 import '../core/format.dart';
@@ -91,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _readCache(AppState app) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final savedTab = prefs.getString('scrobr_home_tab');
       final showsRaw = prefs.getString(_showsCacheKey(app));
       final moviesRaw = prefs.getString(_moviesCacheKey(app));
       if (!mounted) return;
@@ -119,10 +123,20 @@ class _HomeScreenState extends State<HomeScreen> {
           prefs.getString('scrobr_movies_sort'),
           HomeSort.recentlyAdded,
         );
+        if (savedTab == 'shows' || savedTab == 'movies') _tab = savedTab!;
       });
     } catch (_) {
       // A corrupt cache should never block the network refresh.
     }
+  }
+
+  void _setTab(String value) {
+    if (value == _tab) return;
+    setState(() => _tab = value);
+    unawaited(
+      SharedPreferences.getInstance()
+          .then((prefs) => prefs.setString('scrobr_home_tab', value)),
+    );
   }
 
   String _showsCacheKey(AppState app) =>
@@ -633,9 +647,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                               selected: {_tab},
-                              onSelectionChanged: (value) {
-                                setState(() => _tab = value.first);
-                              },
+                              onSelectionChanged: (value) =>
+                                  _setTab(value.first),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -663,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: SwipePages(
                     index: _tab == 'shows' ? 0 : 1,
                     onIndexChanged: (i) =>
-                        setState(() => _tab = i == 0 ? 'shows' : 'movies'),
+                        _setTab(i == 0 ? 'shows' : 'movies'),
                     itemCount: 2,
                     itemBuilder: (context, i) => RefreshIndicator(
                       onRefresh: _reload,
@@ -674,6 +687,87 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
 
+    );
+  }
+
+  Future<void> _quickActions(
+    Map<String, dynamic> media, {
+    required bool isEpisode,
+  }) async {
+    HapticFeedback.mediumImpact();
+    final app = ScrobScope.read(context);
+    final followType = isEpisode ? 'series' : 'movie';
+    final followId = isEpisode
+        ? (media.i('show_tmdb_id') ?? media.i('series_tmdb_id'))
+        : media.i('tmdb_id');
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.check_circle_outline_rounded),
+              title: Text(
+                isEpisode ? 'Mark episode watched' : 'Mark movie watched',
+              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                HapticFeedback.selectionClick();
+                final ok = app.queueWatch({
+                  ...media,
+                  'type': isEpisode ? 'episode' : 'movie',
+                });
+                showSnack(
+                  context,
+                  ok ? 'Queued — syncing shortly' : 'Could not queue this item',
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.playlist_add_rounded),
+              title: const Text('Add to list'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                addToListDialog(
+                  context,
+                  isEpisode
+                      ? {...media, 'type': 'series', 'tmdb_id': followId}
+                      : media,
+                );
+              },
+            ),
+            if (followId != null)
+              ListTile(
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: Text(
+                  isEpisode ? 'Follow this show' : 'Follow this movie',
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  try {
+                    final following =
+                        await app.toggleFollowing(followType, followId);
+                    if (context.mounted) {
+                      showSnack(
+                        context,
+                        following ? 'Added to Following' : 'Removed from Following',
+                      );
+                    }
+                  } catch (error) {
+                    if (context.mounted) {
+                      showSnack(
+                        context,
+                        'Could not update Following: ${friendlyError(error)}',
+                      );
+                    }
+                  }
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -747,6 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
           total: stats?.i('episodes_total'),
           progress: stats?.d('watch_pct'),
           onTap: () => openMedia(context, {...item, 'type': 'episode'}),
+          onLongPress: () => _quickActions(item, isEpisode: true),
           onCheck: item.i('tmdb_id') == null
               ? null
               : () => _markShowWatched(item),
@@ -805,6 +900,7 @@ class _HomeScreenState extends State<HomeScreen> {
             return year.isEmpty ? null : year;
           }(),
           onTap: () => openMedia(context, media),
+          onLongPress: () => _quickActions(media, isEpisode: false),
           onCheck: () => _markMovieWatched(entry),
         );
       },

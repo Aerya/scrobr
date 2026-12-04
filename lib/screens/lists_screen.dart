@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/actions.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
 import '../core/list_imports.dart';
@@ -346,9 +347,24 @@ class _ListsScreenState extends State<ListsScreen> {
                                 ),
                               );
                               if (ok != true) return;
+                              final deleted = lists[index];
                               try {
-                                await ScrobScope.of(context).delete('/lists/$id');
+                                final app = ScrobScope.of(context);
+                                await app.delete('/lists/$id');
                                 _reload();
+                                showUndoSnack(
+                                  context,
+                                  'List deleted',
+                                  () async {
+                                    await app.post('/lists', {
+                                      'name': deleted.s('name'),
+                                      'description': deleted.s('description'),
+                                      'privacy_level':
+                                          deleted.s('privacy_level') ?? 'private',
+                                    });
+                                    _reload();
+                                  },
+                                );
                               } catch (e) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(

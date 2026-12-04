@@ -22,6 +22,36 @@ void showSnack(BuildContext context, String message) {
     );
 }
 
+void showUndoSnack(
+  BuildContext context,
+  String message,
+  Future<void> Function() undo,
+) {
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(color: Colors.white),
+        ),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            try {
+              await undo();
+            } catch (error) {
+              if (context.mounted) {
+                showSnack(context, 'Undo failed: ${friendlyError(error)}');
+              }
+            }
+          },
+        ),
+      ),
+    );
+}
+
 /// Yes/No dialog for bulk or irreversible actions. Returns true only when the
 /// person explicitly confirms.
 Future<bool> confirmAction(
@@ -63,9 +93,10 @@ Future<bool> toggleWatched(
   final app = ScrobScope.read(context);
   final type = media.s('type') ?? 'movie';
   final watched = target ?? !media.b('watched');
+  final watchBody = watchBodyFor({...media, 'type': type});
   try {
     if (watched) {
-      final body = watchBodyFor({...media, 'type': type});
+      final body = watchBody;
       if (body == null) return false;
       await app.post('/history', body);
       if (type == 'movie') {
@@ -89,7 +120,18 @@ Future<bool> toggleWatched(
       app.bumpHistory();
     }
     HapticFeedback.selectionClick();
-    showSnack(context, watched ? 'Marked as watched' : 'Marked as unwatched');
+    if (!watched && watchBody != null) {
+      showUndoSnack(context, 'Marked as unwatched', () async {
+        await app.post('/history', watchBody);
+        app.bumpHistory();
+        if (type == 'movie') {
+          final tmdb = media.i('tmdb_id');
+          if (tmdb != null) app.noteMovieWatched(tmdb, true);
+        }
+      });
+    } else {
+      showSnack(context, watched ? 'Marked as watched' : 'Marked as unwatched');
+    }
     if (watched) {
       final promptKey = type == 'episode'
           ? 'rate_prompt_episodes'

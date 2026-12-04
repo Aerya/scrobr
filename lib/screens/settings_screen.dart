@@ -27,6 +27,7 @@ import 'home_shortcuts_screen.dart';
 import 'notification_test_screen.dart';
 import 'time_zone_screen.dart';
 import '../core/friendly_error.dart';
+import '../widgets/account_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -1053,6 +1054,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.person_outline_rounded),
               title: Text(me.s('display_name') ?? me.s('username') ?? ''),
               subtitle: Text(me.s('email') ?? ''),
+            ),
+            ListTile(
+              leading: const Icon(Icons.switch_account_rounded),
+              title: const Text('Switch account'),
+              subtitle: Text(
+                app.accounts.length <= 1
+                    ? 'Add another Scrob account'
+                    : '${app.accounts.length} saved accounts',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showAccountSwitcher(context),
             ),
             ListTile(
               leading: const Icon(Icons.key_rounded),

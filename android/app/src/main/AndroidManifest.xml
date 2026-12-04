@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Kept for self-hosted LAN servers. The app rejects public http:// URLs
          and warns on the setup screen; use HTTPS off-LAN. -->
     <application
@@ -11,6 +12,7 @@
         android:name="${applicationName}"
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher">
         <!-- WorkManager is initialized on first use, not at app startup. -->
@@ -20,6 +22,19 @@
             tools:node="remove" />
         <!-- Rebuilds release alarms after a reboot, update, clock or zone
              change. Exact alarms themselves do not survive a reboot. -->
+        <receiver
+            android:name=".CalendarNotificationActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".CalendarWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/calendar_widget_info" />
+        </receiver>
         <receiver
             android:name=".CalendarNotificationReceiver"
             android:exported="false">
@@ -51,6 +66,23 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Self-hosted Scrob links: /movie/<tmdb> and /show/<tmdb>. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="*" android:pathPrefix="/movie/" />
+                <data android:scheme="https" android:host="*" android:pathPrefix="/show/" />
+                <data android:scheme="https" android:host="*" android:pathPrefix="/tv/" />
+            </intent-filter>
+            <!-- TMDB detail links. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.themoviedb.org" android:pathPrefix="/movie/" />
+                <data android:scheme="https" android:host="www.themoviedb.org" android:pathPrefix="/tv/" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -67,6 +99,9 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>

@@ -178,28 +178,63 @@ class _AdminScreenState extends State<AdminScreen>
     }
   }
 
-  Future<void> _restoreDatabase() async {
+  Future<bool> _confirmTyped({
+    required String title,
+    required String body,
+    required String word,
+    required String action,
+  }) async {
+    final input = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Restore database?'),
-        content: const Text(
-          'This replaces all server data with the selected .bak backup. '
-          'This cannot be undone.',
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(body),
+              const SizedBox(height: 12),
+              TextField(
+                controller: input,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: 'Type $word to continue',
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => setDialogState(() {}),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: input.text.trim() == word
+                  ? () => Navigator.pop(dialogContext, true)
+                  : null,
+              child: Text(action),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Choose file'),
-          ),
-        ],
       ),
     );
-    if (ok != true) return;
+    input.dispose();
+    return ok == true;
+  }
+
+  Future<void> _restoreDatabase() async {
+    final ok = await _confirmTyped(
+      title: 'Restore database?',
+      body: 'This replaces all server data with the selected .bak backup. '
+          'This cannot be undone.',
+      word: 'RESTORE',
+      action: 'Choose file',
+    );
+    if (!ok) return;
     final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['bak'],
@@ -438,24 +473,15 @@ class _AdminScreenState extends State<AdminScreen>
                       await _disable2fa(user);
                       return;
                     } else if (value == 'delete') {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('Delete user?'),
-                          content: Text(user.s('username') ?? ''),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Delete'),
-                            ),
-                          ],
-                        ),
+                      final username = user.s('username') ?? 'DELETE';
+                      final ok = await _confirmTyped(
+                        title: 'Delete user?',
+                        body: 'This permanently deletes $username and their '
+                            'library data.',
+                        word: username,
+                        action: 'Delete',
                       );
-                      if (ok != true) return;
+                      if (!ok) return;
                       await app.delete('/admin/users/$id');
                     }
                     _reload();

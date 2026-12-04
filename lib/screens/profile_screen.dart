@@ -5,6 +5,7 @@ import '../core/app_state.dart';
 import '../core/format.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../widgets/account_sheet.dart';
 import '../widgets/common.dart';
 import 'profile_media_screen.dart';
 import '../core/friendly_error.dart';
@@ -887,7 +888,7 @@ class _ApiKeyProfile extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 FilledButton.tonal(
-                  onPressed: () => signOut(context),
+                  onPressed: () => showAccountSwitcher(context),
                   child: const Text('Switch account'),
                 ),
               ],

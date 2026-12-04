@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../core/app_state.dart';
 import '../core/format.dart';
@@ -31,12 +33,22 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _error;
   List<Map<String, dynamic>> _results = [];
   List<Map<String, dynamic>> _users = [];
+  final _speech = SpeechToText();
+  List<String> _recent = [];
+  bool _speechAvailable = false;
 
   @override
   void initState() {
     super.initState();
     _type = widget.initialType;
     _focus.requestFocus();
+    _loadRecent();
+    _speech.initialize(
+      onStatus: (_) {},
+      onError: (_) {},
+    ).then((available) {
+      if (mounted) setState(() => _speechAvailable = available);
+    });
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) {
         _loadMore();
@@ -44,9 +56,41 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  Future<void> _loadRecent() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('scrobr_recent_searches') ?? const [];
+    if (mounted) setState(() => _recent = saved);
+  }
+
+  Future<void> _rememberQuery(String value) async {
+    final query = value.trim();
+    if (query.length < 2) return;
+    final next = [
+      query,
+      ..._recent.where((item) => item.toLowerCase() != query.toLowerCase()),
+    ].take(8).toList();
+    setState(() => _recent = next);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('scrobr_recent_searches', next);
+  }
+
+  Future<void> _listen() async {
+    if (!_speechAvailable) return;
+    await _speech.listen(
+      onResult: (result) {
+        final words = result.recognizedWords;
+        _controller.text = words;
+        _controller.selection = TextSelection.collapsed(offset: words.length);
+        _query = words.trim();
+        if (_query.length >= 2) _search(reset: true);
+      },
+    );
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
+    _speech.stop();
     _controller.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -174,6 +218,7 @@ class _SearchScreenState extends State<SearchScreen> {
               return;
             }
             _query = q;
+            _rememberQuery(q);
             _search(reset: true);
           },
           decoration: InputDecoration(
@@ -191,6 +236,14 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
           ),
         ),
+        actions: [
+          if (_speechAvailable)
+            IconButton(
+              tooltip: 'Search by voice',
+              onPressed: _listen,
+              icon: const Icon(Icons.mic_none_rounded),
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -214,10 +267,41 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildResults() {
     if (_query.isEmpty) {
-      return const EmptyState(
-        title: 'Find something to watch',
-        body: 'Search TMDB for movies, shows and people, or find other Scrob users.',
-        icon: Icons.search_rounded,
+      if (_recent.isEmpty) {
+        return const EmptyState(
+          title: 'Find something to watch',
+          body:
+              'Search TMDB for movies, shows and people, or find other Scrob users.',
+          icon: Icons.search_rounded,
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          const Text(
+            'Recent searches',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final query in _recent)
+                ActionChip(
+                  avatar: const Icon(Icons.history_rounded, size: 16),
+                  label: Text(query),
+                  onPressed: () {
+                    _controller.text = query;
+                    _controller.selection =
+                        TextSelection.collapsed(offset: query.length);
+                    _query = query;
+                    _search(reset: true);
+                  },
+                ),
+            ],
+          ),
+        ],
       );
     }
     if (_query.length < 2) {

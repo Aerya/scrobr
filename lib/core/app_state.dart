@@ -3,6 +3,7 @@ import 'friendly_error.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -529,6 +530,7 @@ class AppState extends ChangeNotifier {
     _watchQueue.add(
       QueuedWatch(key: key, label: watchLabelFor(media), body: body),
     );
+    HapticFeedback.selectionClick();
     unawaited(_persistWatchQueue());
     _scheduleWatchFlush();
     notifyListeners();
@@ -542,6 +544,7 @@ class AppState extends ChangeNotifier {
     final index = _watchQueue.indexWhere((action) => action.key == key);
     if (index < 0) return false;
     _watchQueue.removeAt(index);
+    HapticFeedback.lightImpact();
     unawaited(_persistWatchQueue());
     if (_watchQueue.isEmpty) {
       _watchTimer?.cancel();

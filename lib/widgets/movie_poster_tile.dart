@@ -12,6 +12,7 @@ class MoviePosterTile extends StatefulWidget {
     required this.title,
     required this.posterUrl,
     this.onTap,
+    this.onLongPress,
     this.onCheck,
     this.subtitle,
   });
@@ -22,6 +23,7 @@ class MoviePosterTile extends StatefulWidget {
   final String title;
   final String? posterUrl;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Future<void> Function()? onCheck;
 
   @override
@@ -61,7 +63,10 @@ class _MoviePosterTileState extends State<MoviePosterTile> {
                   Positioned.fill(
                     child: Material(
                       color: Colors.transparent,
-                      child: InkWell(onTap: widget.onTap),
+                      child: InkWell(
+                        onTap: widget.onTap,
+                        onLongPress: widget.onLongPress,
+                      ),
                     ),
                   ),
                   if (widget.onCheck != null)

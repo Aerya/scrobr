@@ -12,7 +12,7 @@ import 'history_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'profile_screen.dart';
-import '../core/friendly_error.dart';
+import '../widgets/account_sheet.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -104,12 +104,24 @@ class _AppShellState extends State<AppShell> {
         setState(() => _selected = 'home');
       },
       child: Scaffold(
-        body: IndexedStack(
-          key: ValueKey(app.currentAccountKey),
-          index: index,
+        body: Column(
           children: [
-            for (final tab in tabs)
-              _visited.contains(tab.key) ? tab.page : const SizedBox.shrink(),
+            if (app.watchPendingCount > 0 ||
+                app.watchSyncError != null ||
+                app.sessionError != null)
+              _ConnectionBanner(app: app),
+            Expanded(
+              child: IndexedStack(
+                key: ValueKey(app.currentAccountKey),
+                index: index,
+                children: [
+                  for (final tab in tabs)
+                    _visited.contains(tab.key)
+                        ? tab.page
+                        : const SizedBox.shrink(),
+                ],
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: DecoratedBox(
@@ -141,66 +153,66 @@ class _AppShellState extends State<AppShell> {
         : UserAvatar(url: avatar, name: app.displayName, size: 26);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onLongPress: () => _showAccounts(app),
+      onLongPress: () => showAccountSwitcher(context),
       child: picture,
     );
   }
+}
 
-  Future<void> _showAccounts(AppState app) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 12),
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: Text(
-                'Accounts',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+class _ConnectionBanner extends StatelessWidget {
+  const _ConnectionBanner({required this.app});
+
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = app.watchPendingCount;
+    final message = app.sessionError != null
+        ? "Can't reach your server"
+        : app.watchSyncError != null
+            ? 'Watch sync failed — retrying'
+            : pending == 1
+                ? '1 action queued'
+                : '$pending actions queued';
+    return Material(
+      color: kSurface,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: kBorder)),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 14,
+                height: 14,
+                child: app.watchSyncing
+                    ? const CircularProgressIndicator(strokeWidth: 2)
+                    : Icon(
+                        app.sessionError != null
+                            ? Icons.cloud_off_rounded
+                            : Icons.sync_rounded,
+                        size: 14,
+                        color: app.sessionError != null ? kDanger : kMuted,
+                      ),
               ),
-            ),
-            for (final account in app.accounts)
-              ListTile(
-                leading: UserAvatar(
-                  url: account.key == app.currentAccountKey
-                      ? app.imageUrl(app.me?.s('avatar_url'))
-                      : null,
-                  name: account.name,
-                  size: 38,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(fontSize: 11.5, color: kBody),
                 ),
-                title: Text(account.name),
-                subtitle: Text(
-                  Uri.tryParse(account.server)?.host ?? account.server,
-                ),
-                trailing: account.key == app.currentAccountKey
-                    ? Icon(Icons.check_rounded, color: kAccent)
-                    : null,
-                onTap: () async {
-                  Navigator.pop(sheetContext);
-                  try {
-                    await app.switchAccount(account);
-                  } catch (e) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not switch account: ${friendlyError(e)}')),
-                    );
-                  }
-                },
               ),
-            const Divider(height: 1),
-            ListTile(
-              leading: Icon(Icons.person_add_alt_1_rounded, color: kAccent),
-              title: const Text('Add account'),
-              subtitle: const Text('Sign in to another Scrob account'),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                await app.addAccount();
-              },
-            ),
-          ],
+              if (app.sessionError != null)
+                TextButton(
+                  onPressed: () => app.refresh(),
+                  child: const Text('Retry', style: TextStyle(fontSize: 11)),
+                ),
+            ],
+          ),
         ),
       ),
     );

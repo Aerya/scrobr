@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../core/actions.dart';
 import '../core/app_state.dart';
@@ -272,6 +273,19 @@ class _ShowBody extends StatelessWidget {
           title: title,
           imageUrl: backdrop,
           actions: [
+            IconButton(
+              tooltip: 'Share show',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () {
+                final server = ScrobScope.read(context).server;
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: '$title\n$server/show/${show.i('tmdb_id') ?? ''}',
+                    subject: title,
+                  ),
+                );
+              },
+            ),
             PopupMenuButton<String>(
               onSelected: (value) => _menu(context, value, show),
               itemBuilder: (_) => [

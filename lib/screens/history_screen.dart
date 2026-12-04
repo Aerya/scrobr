@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_state.dart';
 import '../core/app_time.dart';
@@ -44,6 +47,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_restoreType());
     for (final type in _historyTypes) {
       final feed = _feeds[type]!;
       feed.scroll.addListener(() {
@@ -140,9 +144,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
     });
   }
 
+  Future<void> _restoreType() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('scrobr_history_type');
+    if (!mounted || saved == null || !_historyTypes.contains(saved)) return;
+    setState(() => _type = saved);
+  }
+
   void _setType(String value) {
     if (value == _type) return;
     setState(() => _type = value);
+    unawaited(
+      SharedPreferences.getInstance()
+          .then((prefs) => prefs.setString('scrobr_history_type', value)),
+    );
   }
 
   void _reload() => _invalidateAll();

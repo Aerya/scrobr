@@ -112,6 +112,14 @@ class _LoginScreenState extends State<LoginScreen> {
     return result == true;
   }
 
+  Future<void> _pasteServer() async {
+    final data = await Clipboard.getData('text/plain');
+    final text = data?.text?.trim();
+    if (text == null || text.isEmpty) return;
+    _serverUrl.text = text;
+    setState(() {});
+  }
+
   Future<void> _connectServer() async {
     final app = ScrobScope.of(context);
     setState(() {
@@ -364,10 +372,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           onSubmitted: (_) {
                             if (!_busy) _connectServer();
                           },
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Server URL',
                             hintText: 'https://your-server.example',
-                            prefixIcon: Icon(Icons.dns_outlined),
+                            prefixIcon: const Icon(Icons.dns_outlined),
+                            suffixIcon: IconButton(
+                              tooltip: 'Paste server URL',
+                              onPressed: _pasteServer,
+                              icon: const Icon(Icons.content_paste_rounded),
+                            ),
                           ),
                         ),
                         if (httpHint != null) ...[

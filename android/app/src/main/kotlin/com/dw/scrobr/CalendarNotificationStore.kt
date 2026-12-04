@@ -97,6 +97,7 @@ object CalendarNotificationStore {
         val array = JSONArray()
         for (entry in entries) array.put(entry.toJson())
         prefs(context).edit().putString(ENTRIES_KEY, array.toString()).commit()
+        runCatching { CalendarWidgetProvider.updateAll(context) }
     }
 
     /** Replaces all rows from one source, preserving fired markers. */

@@ -68,7 +68,11 @@ class Poster extends StatelessWidget {
     );
 
     // A hairline border keeps dark posters from dissolving into the page.
-    return DecoratedBox(
+    return Semantics(
+      image: true,
+      label: title == null || title!.isEmpty ? 'Poster' : title!,
+      excludeSemantics: true,
+      child: DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -91,6 +95,7 @@ class Poster extends StatelessWidget {
             );
           },
         ),
+      ),
       ),
     );
   }
@@ -200,7 +205,12 @@ class MediaCard extends StatelessWidget {
           .join(' · ');
     }
 
-    return SizedBox(
+    return Semantics(
+      container: true,
+      button: true,
+      label: subtitle.isEmpty ? title : '$title, $subtitle',
+      excludeSemantics: true,
+      child: SizedBox(
       width: width,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -327,6 +337,7 @@ class MediaCard extends StatelessWidget {
               ),
           ],
         ),
+      ),
       ),
     );
   }
