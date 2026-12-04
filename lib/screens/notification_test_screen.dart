@@ -168,6 +168,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
       ..writeln('Battery optimization ignored: '
           '${status.batteryOptimizationsIgnored}')
       ..writeln('Last sync: ${_stamp(status.lastSyncAt)}')
+      ..writeln('Sign-in required: ${status.needsSignIn}')
       ..writeln('Last error: ${status.lastError ?? 'none'}')
       ..writeln('--- log ---')
       ..writeln(_logs.isEmpty ? '(no entries)' : _logs);
@@ -226,6 +227,17 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                         'them in system settings, then run a test again.',
                     actionLabel: 'Open notification settings',
                     onAction: CalendarNotifications.openNotificationSettings,
+                  ),
+                ],
+                if (_status.needsSignIn) ...[
+                  const SizedBox(height: 10),
+                  _WarningCard(
+                    icon: Icons.lock_clock_rounded,
+                    text: 'Calendar notifications stopped because the session '
+                        'expired. Sign in again to resume the background '
+                        'refresh.',
+                    actionLabel: 'Back to settings',
+                    onAction: () async => Navigator.pop(context),
                   ),
                 ],
                 if (_status.exactAlarmRequired && !_status.exactAlarmAllowed) ...[

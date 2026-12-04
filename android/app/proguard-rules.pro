@@ -17,3 +17,9 @@
 
 # AlarmManager instantiates the manifest receiver by class name.
 -keep class com.dw.scrobr.CalendarNotificationReceiver { *; }
+
+# Tink (used by androidx.security EncryptedSharedPreferences) references
+# compile-time annotations that are not packaged in the Android artifact.
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn javax.annotation.concurrent.**

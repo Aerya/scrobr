@@ -59,7 +59,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee /tmp/android-build.log || {
+          flutter build apk --release --obfuscate --split-debug-info=build/symbols/ci 2>&1 | tee /tmp/android-build.log || {
             grep -nE '(^e: |error:|FAILURE:|What went wrong)' /tmp/android-build.log | while IFS= read -r line; do
               echo "::error title=Android build::$line"
             done

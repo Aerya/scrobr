@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/server_security.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../core/friendly_error.dart';
@@ -304,6 +305,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _serverSetup() {
+    final httpHint = insecureServerHint(_serverUrl.text);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -358,6 +360,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.url,
                           textInputAction: TextInputAction.done,
                           autocorrect: false,
+                          onChanged: (_) => setState(() {}),
                           onSubmitted: (_) {
                             if (!_busy) _connectServer();
                           },
@@ -367,6 +370,30 @@ class _LoginScreenState extends State<LoginScreen> {
                             prefixIcon: Icon(Icons.dns_outlined),
                           ),
                         ),
+                        if (httpHint != null) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                size: 16,
+                                color: kAmber,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  httpHint,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    height: 1.4,
+                                    color: kAmber,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         if (_error != null) ...[
                           const SizedBox(height: 10),
                           _ErrorBanner(_error!),

@@ -26,9 +26,11 @@ object CalendarServerApi {
             ?.trimEnd('/')
             ?.takeIf { it.isNotEmpty() }
             ?: throw IOException("Server is not configured")
-        val token = prefs.getString("flutter.scrob_token", null)
+        val token = (SecurePrefs.get(context, "active_token")
+            ?: prefs.getString("flutter.scrob_token", null))
             ?.takeIf { it.isNotBlank() }
-        val apiKey = prefs.getString("flutter.scrob_api_key", null)
+        val apiKey = (SecurePrefs.get(context, "active_api_key")
+            ?: prefs.getString("flutter.scrob_api_key", null))
             ?.takeIf { it.isNotBlank() }
         if (token == null && apiKey == null) {
             throw IOException("Sign in again to refresh the calendar")
@@ -58,6 +60,9 @@ object CalendarServerApi {
                 "GET calendar failed: ${short(error)}",
                 "WARN",
             )
+            // A 401 must reach the worker so the status UI can say
+            // "sign in again"; serving a stale cache would hide the expiry.
+            if (short(error).contains("401")) throw error
             val cached = prefs.getString(CACHE_KEY, null)
             if (!cached.isNullOrBlank()) {
                 NotificationLog.add(context, "server", "using cached calendar")

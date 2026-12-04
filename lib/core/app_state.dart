@@ -15,6 +15,8 @@ import 'calendar_notifications.dart';
 import 'fonts.dart';
 import 'format.dart';
 import 'home_shortcuts.dart';
+import 'secure_store.dart';
+import 'server_security.dart';
 import 'session.dart';
 import 'watch_sync.dart';
 
@@ -138,9 +140,12 @@ class AppState extends ChangeNotifier {
     _loadHomeShortcuts();
     applyAccent(accentId);
     applySolidAccent(accentSolidId);
-    token = _prefs.getString(_kToken);
-    apiKey = _prefs.getString(_kApiKey);
+    token = await SecureStore.read('active_token');
+    apiKey = await SecureStore.read('active_api_key');
+    token ??= _prefs.getString(_kToken);
+    apiKey ??= _prefs.getString(_kApiKey);
     _accounts = SavedAccount.decode(_prefs.getString(accountsKey));
+    await _migrateCredentialStorage();
     _hydrateCachedSession();
     await _migrateLegacyFollowingPrefs();
     if (hasServer && token != null && token!.isNotEmpty) {
@@ -208,7 +213,61 @@ class AppState extends ChangeNotifier {
     await _prefs.remove(_cachedSettingsKey);
   }
 
+  /// Moves legacy plaintext credentials into EncryptedSharedPreferences and
+  /// rewrites the saved-account list without secret fields.
+  Future<void> _migrateCredentialStorage() async {
+    var changed = false;
+    if (token != null && token!.isNotEmpty) {
+      if (await SecureStore.write('active_token', token)) {
+        await _prefs.remove(_kToken);
+        changed = true;
+      }
+    }
+    if (apiKey != null && apiKey!.isNotEmpty) {
+      if (await SecureStore.write('active_api_key', apiKey)) {
+        await _prefs.remove(_kApiKey);
+        changed = true;
+      }
+    }
+    var secretsMoved = true;
+    for (final account in _accounts) {
+      if (account.token != null && account.token!.isNotEmpty) {
+        secretsMoved = await SecureStore.write(
+              'account_token:${account.key}',
+              account.token,
+            ) &&
+            secretsMoved;
+        changed = true;
+      }
+      if (account.apiKey != null && account.apiKey!.isNotEmpty) {
+        secretsMoved = await SecureStore.write(
+              'account_api_key:${account.key}',
+              account.apiKey,
+            ) &&
+            secretsMoved;
+        changed = true;
+      }
+    }
+    if (changed && secretsMoved) {
+      _accounts = [for (final account in _accounts) account.withoutSecrets()];
+      await _prefs.setString(accountsKey, SavedAccount.encode(_accounts));
+    }
+  }
+
+  String _accountTokenKey(String accountKey) => 'account_token:$accountKey';
+  String _accountApiKeyKey(String accountKey) => 'account_api_key:$accountKey';
+
+  void _assertServerAllowed() {
+    if (server.startsWith('http://') && !isPrivateHttpHost(server)) {
+      throw ApiException(
+        0,
+        insecureServerHint(server) ?? 'HTTPS is required for this server.',
+      );
+    }
+  }
+
   Future<void> _loadSession() async {
+    _assertServerAllowed();
     sessionError = null;
     me = asMap(await client.get('/auth/me'));
     try {
@@ -224,6 +283,7 @@ class AppState extends ChangeNotifier {
     String password, {
     bool remember = false,
   }) async {
+    _assertServerAllowed();
     final result = asMap(await ApiClient(baseUrl: proxyUrl).postForm(
       '/auth/login',
       {
@@ -253,7 +313,9 @@ class AppState extends ChangeNotifier {
     token = value;
     apiKey = null;
     _client = null;
-    await _prefs.setString(_kToken, value);
+    await SecureStore.write('active_token', value);
+    await SecureStore.delete('active_api_key');
+    await _prefs.remove(_kToken);
     await _prefs.remove(_kApiKey);
     await _loadSession();
     await _rememberCurrentAccount();
@@ -262,12 +324,15 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> loginWithApiKey(String key) async {
+    _assertServerAllowed();
     final value = key.trim();
     final check = ApiClient(baseUrl: proxyUrl, apiKey: value);
     await check.get('/history', {'page': 1, 'page_size': 1});
     await _clearCredentials(notify: false);
     apiKey = value;
-    await _prefs.setString(_kApiKey, value);
+    await SecureStore.write('active_api_key', value);
+    await SecureStore.delete('active_token');
+    await _prefs.remove(_kApiKey);
     _client = null;
     try {
       await _loadSession();
@@ -311,23 +376,19 @@ class AppState extends ChangeNotifier {
     final previousApiKey = apiKey;
     final previousMe = me;
     final previousSettings = settings;
+    final nextToken = await SecureStore.read(_accountTokenKey(account.key)) ??
+        account.token;
+    final nextApiKey = await SecureStore.read(_accountApiKeyKey(account.key)) ??
+        account.apiKey;
 
     await _clearCredentials(notify: false);
     server = normalizeOrigin(account.server);
-    token = account.token;
-    apiKey = account.apiKey;
+    token = nextToken;
+    apiKey = nextApiKey;
     _client = null;
     await _prefs.setString(_kServer, server);
-    if (account.token == null) {
-      await _prefs.remove(_kToken);
-    } else {
-      await _prefs.setString(_kToken, account.token!);
-    }
-    if (account.apiKey == null) {
-      await _prefs.remove(_kApiKey);
-    } else {
-      await _prefs.setString(_kApiKey, account.apiKey!);
-    }
+    await SecureStore.write('active_token', nextToken);
+    await SecureStore.write('active_api_key', nextApiKey);
     try {
       await _loadSession();
       await _rememberCurrentAccount();
@@ -341,16 +402,8 @@ class AppState extends ChangeNotifier {
       settings = previousSettings;
       _client = null;
       await _prefs.setString(_kServer, server);
-      if (previousToken == null) {
-        await _prefs.remove(_kToken);
-      } else {
-        await _prefs.setString(_kToken, previousToken);
-      }
-      if (previousApiKey == null) {
-        await _prefs.remove(_kApiKey);
-      } else {
-        await _prefs.setString(_kApiKey, previousApiKey);
-      }
+      await SecureStore.write('active_token', previousToken);
+      await SecureStore.write('active_api_key', previousApiKey);
       await _loadWatchQueue();
       notifyListeners();
       rethrow;
@@ -376,13 +429,18 @@ class AppState extends ChangeNotifier {
     }
     _accounts = next;
     await _prefs.setString(accountsKey, SavedAccount.encode(next));
+    await SecureStore.write(_accountTokenKey(account.key), token);
+    await SecureStore.write(_accountApiKeyKey(account.key), apiKey);
   }
 
   Future<void> _forgetCurrentAccount() async {
+    final current = currentAccountKey;
     final next = _accounts
-        .where((account) => account.key != currentAccountKey)
+        .where((account) => account.key != current)
         .toList();
     if (next.length == _accounts.length) return;
+    await SecureStore.delete(_accountTokenKey(current));
+    await SecureStore.delete(_accountApiKeyKey(current));
     _accounts = next;
     await _prefs.setString(accountsKey, SavedAccount.encode(next));
   }
@@ -404,6 +462,8 @@ class AppState extends ChangeNotifier {
     _client = null;
     _followingListId = null;
     _followingItems = null;
+    await SecureStore.delete('active_token');
+    await SecureStore.delete('active_api_key');
     await _prefs.remove(_kToken);
     await _prefs.remove(_kApiKey);
     _watchedMovieIds.clear();
@@ -924,6 +984,12 @@ class AppState extends ChangeNotifier {
     if (origin.isEmpty) {
       throw ApiException(0, 'Enter your server URL');
     }
+    if (origin.startsWith('http://') && !isPrivateHttpHost(origin)) {
+      throw ApiException(
+        0,
+        insecureServerHint(origin) ?? 'HTTPS is required for this server.',
+      );
+    }
     final api = ApiClient(baseUrl: '$origin/api/proxy');
     Map<String, dynamic> data;
     try {
@@ -1015,7 +1081,7 @@ class AppState extends ChangeNotifier {
       if (next == null) return false;
       token = next;
       _client = ApiClient(baseUrl: proxyUrl, token: next);
-      await _prefs.setString(_kToken, next);
+      await SecureStore.write('active_token', next);
       await _rememberCurrentAccount();
       return true;
     } catch (_) {

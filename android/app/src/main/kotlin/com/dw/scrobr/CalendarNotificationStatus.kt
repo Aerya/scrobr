@@ -33,6 +33,10 @@ object CalendarNotificationStatus {
             .take(12)
             .toList()
 
+        val lastError = CalendarNotificationStore.lastError(context)
+        val needsSignIn = lastError != null &&
+            (lastError.contains("401") || lastError.contains("unauthorized", true))
+
         return mapOf(
             "enabled" to CalendarNotificationStore.enabled(context),
             "permission" to CalendarNotifier.hasPermission(context),
@@ -45,7 +49,8 @@ object CalendarNotificationStatus {
             "time_zone" to TimeZone.getDefault().id,
             "scheduled_count" to CalendarNotificationStore.scheduled(context).size,
             "last_sync_at" to CalendarNotificationStore.lastSyncAt(context),
-            "last_error" to CalendarNotificationStore.lastError(context),
+            "last_error" to lastError,
+            "needs_sign_in" to needsSignIn,
             "upcoming" to upcoming,
             "channel_importance" to CalendarNotifier.channelImportance(context),
             "battery_optimizations_ignored" to isIgnoringBatteryOptimizations(context),

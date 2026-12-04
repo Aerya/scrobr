@@ -47,7 +47,8 @@ class BackupWorker(
         val server = prefs.getString("flutter.scrobr_server", null)
             ?.trim()?.trimEnd('/')
             ?: throw IllegalStateException("Server is not configured")
-        val token = prefs.getString("flutter.scrob_token", null)
+        val token = SecurePrefs.get(context, "active_token")
+            ?: prefs.getString("flutter.scrob_token", null)
             ?: throw IllegalStateException("Sign in again to renew backups")
         val base = if (server.endsWith("/api/proxy")) server else "$server/api/proxy"
         val connection = (URL("$base/admin/backup").openConnection() as HttpURLConnection)

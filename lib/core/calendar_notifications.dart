@@ -50,6 +50,7 @@ class CalendarNotificationStatus {
     required this.scheduledCount,
     required this.lastSyncAt,
     required this.lastError,
+    required this.needsSignIn,
     required this.upcoming,
     required this.channelImportance,
     required this.batteryOptimizationsIgnored,
@@ -67,6 +68,7 @@ class CalendarNotificationStatus {
   final int scheduledCount;
   final DateTime? lastSyncAt;
   final String? lastError;
+  final bool needsSignIn;
   final List<CalendarScheduledNotification> upcoming;
   final int channelImportance;
   final bool batteryOptimizationsIgnored;
@@ -90,6 +92,7 @@ class CalendarNotificationStatus {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(lastSync),
       lastError: map.s('last_error'),
+      needsSignIn: asBool(map['needs_sign_in']),
       upcoming: asMaps(map['upcoming'])
           .map(CalendarScheduledNotification.fromMap)
           .toList(),
@@ -112,6 +115,7 @@ class CalendarNotificationStatus {
         scheduledCount: 0,
         lastSyncAt: null,
         lastError: null,
+        needsSignIn: false,
         upcoming: const [],
         channelImportance: 0,
         batteryOptimizationsIgnored: false,

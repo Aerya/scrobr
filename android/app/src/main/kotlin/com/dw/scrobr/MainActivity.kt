@@ -18,6 +18,7 @@ import java.util.UUID
 class MainActivity : FlutterActivity() {
     private val channelName = "com.dw.scrobr/backup"
     private val notificationsChannel = "com.dw.scrobr/notifications"
+    private val secureChannel = "com.dw.scrobr/secure"
     private val pickRequest = 4711
     private val notificationPermissionRequest = 4712
     private var pendingPick: MethodChannel.Result? = null
@@ -26,6 +27,41 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         CalendarNotifier.createChannel(this)
         CalendarNotificationScheduler.ensureScheduled(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, secureChannel)
+            .setMethodCallHandler { call, result ->
+                val key = call.argument<String>("key")
+                try {
+                    when (call.method) {
+                        "get" -> result.success(
+                            key?.let { SecurePrefs.get(this, it) },
+                        )
+                        "set" -> {
+                            val value = call.argument<String>("value")
+                            if (key == null || value == null) {
+                                result.error("bad_args", "key and value are required", null)
+                            } else {
+                                SecurePrefs.set(this, key, value)
+                                result.success(null)
+                            }
+                        }
+                        "remove" -> {
+                            if (key == null) {
+                                result.error("bad_args", "key is required", null)
+                            } else {
+                                SecurePrefs.remove(this, key)
+                                result.success(null)
+                            }
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (error: Exception) {
+                    result.error(
+                        "secure_store",
+                        error.message ?: error.javaClass.simpleName,
+                        null,
+                    )
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

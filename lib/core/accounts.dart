@@ -19,16 +19,21 @@ class SavedAccount {
   final String? apiKey;
   final String? avatarUrl;
 
-  String get key => userId == null
-      ? '$server|${apiKey ?? token ?? name}'
-      : '$server|$userId';
+  String get key => userId == null ? '$server|$name' : '$server|$userId';
 
+  SavedAccount withoutSecrets() => SavedAccount(
+        server: server,
+        name: name,
+        userId: userId,
+        avatarUrl: avatarUrl,
+      );
+
+  /// The persisted list never contains secrets; tokens live in the native
+  /// encrypted store and are fetched when an account is activated.
   Map<String, dynamic> toJson() => {
         'server': server,
         'name': name,
         if (userId != null) 'user_id': userId,
-        if (token != null) 'token': token,
-        if (apiKey != null) 'api_key': apiKey,
         if (avatarUrl != null) 'avatar_url': avatarUrl,
       };
 
