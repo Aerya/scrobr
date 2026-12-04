@@ -27,20 +27,21 @@ class _ListsScreenState extends State<ListsScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
+    const ttl = Duration(seconds: 60);
     if (_tab == 'mine') {
-      final data = asMap(await app.get('/lists'));
+      final data = asMap(await app.get('/lists', null, ttl));
       return data.maps('lists');
     }
 
     // /lists/public intentionally excludes the caller's own lists. Merge the
     // user's public lists back in so the Public tab reflects the privacy
     // setting they just changed.
-    final own = asMap(await app.get('/lists')).maps('lists');
+    final own = asMap(await app.get('/lists', null, ttl)).maps('lists');
     final ownPublic = own.where((list) => list.s('privacy_level') == 'public');
     final community = <Map<String, dynamic>>[];
     try {
-      final data = asMap(await app.get('/lists/public'));
+      final data = asMap(await app.get('/lists/public', null, ttl));
       community.addAll(data.maps('lists'));
     } catch (_) {
       // Own public lists are still useful when the community feed fails.

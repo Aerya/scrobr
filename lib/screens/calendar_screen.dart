@@ -71,7 +71,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Future<Map<String, dynamic>> _load() async {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     // Server calendar and followed-show details are independent; fetch them
     // together instead of waiting for one before starting the other.
     var followedComplete = true;
@@ -134,7 +134,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Future<void> _refresh() async {
     setState(() => _refreshing = true);
     try {
-      await ScrobScope.of(context).post('/calendar/refresh');
+      await ScrobScope.read(context).post('/calendar/refresh');
       _reload();
     } catch (e) {
       if (mounted) {
@@ -168,7 +168,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snapshot) {
-          final app = ScrobScope.of(context);
+          final app = ScrobScope.read(context);
           final data = snapshot.data ?? _data;
           if (data == null &&
               snapshot.connectionState == ConnectionState.waiting) {
@@ -272,7 +272,7 @@ class _CalendarShowGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     final first = episodes.first;
     final poster = app.imageUrl(first.s('poster_path'), size: 'w185');
     return Container(
@@ -366,7 +366,7 @@ class _CalendarMovieGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     final tmdbId = entry.i('tmdb_id');
     final poster = app.imageUrl(entry.s('poster_path'), size: 'w185');
     return InkWell(

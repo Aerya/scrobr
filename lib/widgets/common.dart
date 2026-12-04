@@ -76,10 +76,20 @@ class Poster extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: CachedArtwork(
-          url: url,
-          fit: fit,
-          placeholder: placeholder,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth.isFinite
+                ? (constraints.maxWidth *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .round()
+                : null;
+            return CachedArtwork(
+              url: url,
+              fit: fit,
+              placeholder: placeholder,
+              cacheWidth: width,
+            );
+          },
         ),
       ),
     );
@@ -94,21 +104,34 @@ class CachedArtwork extends StatelessWidget {
     required this.url,
     this.fit = BoxFit.cover,
     this.placeholder,
+    this.cacheWidth,
   });
 
   final String? url;
   final BoxFit fit;
   final Widget? placeholder;
 
+  /// Decode target in physical pixels. Without it, a full-screen backdrop is
+  /// decoded at source resolution and held in memory twice.
+  final int? cacheWidth;
+
   @override
   Widget build(BuildContext context) {
     final app = ScrobScope.of(context);
     final empty = placeholder ?? Container(color: kCard);
     if (url == null || url!.isEmpty) return empty;
+    final width = (cacheWidth ??
+            (MediaQuery.sizeOf(context).width *
+                    MediaQuery.devicePixelRatioOf(context))
+                .round())
+        .clamp(160, 2048)
+        .toInt();
     return CachedNetworkImage(
       imageUrl: url!,
       httpHeaders: app.imageHeaders(url),
       fit: fit,
+      memCacheWidth: width,
+      maxWidthDiskCache: width,
       fadeInDuration: const Duration(milliseconds: 160),
       placeholder: (_, __) => empty,
       errorWidget: (context, failedUrl, error) {
@@ -117,6 +140,8 @@ class CachedArtwork extends StatelessWidget {
         return CachedNetworkImage(
           imageUrl: direct,
           fit: fit,
+          memCacheWidth: width,
+          maxWidthDiskCache: width,
           fadeInDuration: const Duration(milliseconds: 160),
           placeholder: (_, __) => empty,
           errorWidget: (_, __, ___) => empty,

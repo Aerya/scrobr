@@ -32,7 +32,7 @@ void openMedia(BuildContext context, Map<String, dynamic> item) {
   final tmdb = item.i('tmdb_id');
   final tvdb = item.i('tvdb_id');
   if (tmdb == null && tvdb != null) {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     final path = switch (type) {
       'episode' => '/show/tvdb/${item.i('show_tvdb_id') ?? tvdb}',
       'person' || 'collection' => null,
@@ -122,7 +122,7 @@ Future<void> openSearch(BuildContext context, {String type = 'movie'}) async {
 /// Clears the session and returns to the root route, where the login screen
 /// replaces the authenticated shell.
 Future<void> signOut(BuildContext context) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   final navigator = Navigator.of(context, rootNavigator: true);
   await app.logout();
   // Capture the navigator before logout: the rebuild can dispose the calling

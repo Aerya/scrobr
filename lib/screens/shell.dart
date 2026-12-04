@@ -30,7 +30,7 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final app = ScrobScope.of(context);
+      final app = ScrobScope.read(context);
       if (app.calendarNotifications) {
         // Keeps followed-only movies/shows and any changed dates in the
         // native schedule even when the user never opens the calendar tab.

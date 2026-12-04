@@ -24,6 +24,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   _ExploreFilters _filters = const _ExploreFilters();
   int _page = 1;
   int _totalPages = 1;
+  int _loadId = 0;
   bool _loading = false;
   bool _started = false;
   String? _error;
@@ -54,8 +55,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _load({bool reset = false}) async {
-    if (_loading) return;
-    if (!reset && _page > _totalPages) return;
+    if (!reset && (_loading || _page > _totalPages)) return;
+    final loadId = ++_loadId;
+    final page = reset ? 1 : _page;
     setState(() {
       _loading = true;
       if (reset) {
@@ -66,27 +68,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
       }
     });
     try {
-      final data = asMap(await ScrobScope.of(context).get('/media/tmdb/list', {
-        'type': _type,
-        'category': _category,
-        'page': _page,
-        if (_filters.genres.isNotEmpty) 'genre': _filters.genres.toList(),
-        if (_filters.year != null) 'year': [_filters.year!],
-        if (_filters.minRating != null) 'min_rating': _filters.minRating,
-        if (_filters.watch != null) 'watch': [_filters.watch!],
-        if (_filters.inList != null) 'in_list': [_filters.inList!],
-        if (_filters.myRating != null) 'my_rating': [_filters.myRating!],
-      }));
-      if (!mounted) return;
+      final data = asMap(await ScrobScope.read(context).get(
+        '/media/tmdb/list',
+        {
+          'type': _type,
+          'category': _category,
+          'page': page,
+          if (_filters.genres.isNotEmpty) 'genre': _filters.genres.toList(),
+          if (_filters.year != null) 'year': [_filters.year!],
+          if (_filters.minRating != null) 'min_rating': _filters.minRating,
+          if (_filters.watch != null) 'watch': [_filters.watch!],
+          if (_filters.inList != null) 'in_list': [_filters.inList!],
+          if (_filters.myRating != null) 'my_rating': [_filters.myRating!],
+        },
+        const Duration(minutes: 2),
+      ));
+      if (!mounted || loadId != _loadId) return;
       setState(() {
         _items.addAll(data.maps('results'));
         _totalPages = data.i('total_pages') ?? 1;
-        _page += 1;
+        _page = page + 1;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted && loadId == _loadId) {
+        setState(() => _error = friendlyError(e));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && loadId == _loadId) {
+        setState(() => _loading = false);
+      }
     }
   }
 

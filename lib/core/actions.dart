@@ -60,7 +60,7 @@ Future<bool> toggleWatched(
   bool? target,
   bool promptRating = true,
 }) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   final type = media.s('type') ?? 'movie';
   final watched = target ?? !media.b('watched');
   try {
@@ -115,7 +115,7 @@ Future<bool> openRatingDialog(
   Map<String, dynamic> media, {
   int? seasonNumber,
 }) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   final type = seasonNumber != null ? 'series' : (media.s('type') ?? 'movie');
   final current = (media.d('user_rating') ?? 0).clamp(0, 10).toDouble();
   var value = current;
@@ -210,7 +210,7 @@ Future<bool> addToListDialog(
   BuildContext context,
   Map<String, dynamic> media,
 ) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   try {
     final type = normalizedMediaType(media);
     final isEpisode = type == 'episode';
@@ -322,7 +322,7 @@ Future<bool> addToListDialog(
 }
 
 Future<void> openTrailer(BuildContext context, Map<String, dynamic> media) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   try {
     final type = media.s('type') == 'series' ? 'series' : 'movie';
     final data = asMap(
@@ -346,7 +346,7 @@ Future<bool> toggleCollect(
   BuildContext context,
   Map<String, dynamic> media,
 ) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   final type = media.s('type') == 'series' ? 'series' : 'movie';
   final inLibrary = media.b('in_library');
   try {
@@ -397,11 +397,11 @@ Future<bool> markSeasonWatched(
   int seasonNumber,
 ) async {
   try {
-    await ScrobScope.of(context).post('/history/season', {
+    await ScrobScope.read(context).post('/history/season', {
       'series_tmdb_id': showTmdbId,
       'season_number': seasonNumber,
     });
-    ScrobScope.of(context).bumpHistory();
+    ScrobScope.read(context).bumpHistory();
     showSnack(context, 'Season marked watched');
     return true;
   } catch (e) {
@@ -416,11 +416,11 @@ Future<bool> unmarkSeasonWatched(
   int seasonNumber,
 ) async {
   try {
-    await ScrobScope.of(context).delete('/history/season', {
+    await ScrobScope.read(context).delete('/history/season', {
       'series_tmdb_id': showTmdbId,
       'season_number': seasonNumber,
     });
-    ScrobScope.of(context).bumpHistory();
+    ScrobScope.read(context).bumpHistory();
     showSnack(context, 'Season marked unwatched');
     return true;
   } catch (e) {
@@ -431,10 +431,10 @@ Future<bool> unmarkSeasonWatched(
 
 Future<bool> markShowWatched(BuildContext context, int showTmdbId) async {
   try {
-    await ScrobScope.of(context).post('/history/show-all', {
+    await ScrobScope.read(context).post('/history/show-all', {
       'series_tmdb_id': showTmdbId,
     });
-    ScrobScope.of(context).bumpHistory();
+    ScrobScope.read(context).bumpHistory();
     showSnack(context, 'Show marked watched');
     return true;
   } catch (e) {
@@ -445,9 +445,9 @@ Future<bool> markShowWatched(BuildContext context, int showTmdbId) async {
 
 Future<bool> unmarkShowWatched(BuildContext context, int showTmdbId) async {
   try {
-    await ScrobScope.of(context)
+    await ScrobScope.read(context)
         .delete('/history/show-all', {'series_tmdb_id': showTmdbId});
-    ScrobScope.of(context).bumpHistory();
+    ScrobScope.read(context).bumpHistory();
     showSnack(context, 'Show marked unwatched');
     return true;
   } catch (e) {
@@ -461,7 +461,7 @@ Future<bool> toggleRewatch(
   int showTmdbId, {
   required bool running,
 }) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   try {
     if (running) {
       await app.delete('/history/rewatch', {'series_tmdb_id': showTmdbId});
@@ -485,7 +485,7 @@ Future<bool> toggleDrop(
   BuildContext context,
   Map<String, dynamic> media,
 ) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   final type = media.s('type') == 'series' ? 'show' : 'movie';
   final dropped = media.b('dropped');
   try {
@@ -516,7 +516,7 @@ Future<bool> requestMedia(
   BuildContext context,
   Map<String, dynamic> media,
 ) async {
-  final app = ScrobScope.of(context);
+  final app = ScrobScope.read(context);
   try {
     final type = media.s('type') == 'series' ? 'series' : 'movie';
     final result = asMap(

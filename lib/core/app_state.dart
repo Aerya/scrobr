@@ -78,6 +78,8 @@ class AppState extends ChangeNotifier {
   AppLifecycleListener? _lifecycle;
   String? sessionError;
   List<SavedAccount> _accounts = const [];
+  final Map<String, _ApiCacheEntry> _getCache = {};
+  static const _getCacheLimit = 64;
 
   bool get hasServer => server.isNotEmpty;
   bool get isLoggedIn => token != null || apiKey != null;
@@ -148,20 +150,6 @@ class AppState extends ChangeNotifier {
     await _migrateCredentialStorage();
     _hydrateCachedSession();
     await _migrateLegacyFollowingPrefs();
-    if (hasServer && token != null && token!.isNotEmpty) {
-      try {
-        await _loadSession();
-        await _rememberCurrentAccount();
-      } on ApiException catch (e) {
-        if (e.isUnauthorized) {
-          await _clearCredentials(notify: false);
-        } else {
-          sessionError = e.message;
-        }
-      } catch (e) {
-        sessionError = friendlyError(e);
-      }
-    }
     await _loadWatchQueue();
     _lifecycle ??= AppLifecycleListener(
       onResume: () {
@@ -170,8 +158,32 @@ class AppState extends ChangeNotifier {
         }
       },
     );
+    // Cached prefs/session make the first frame useful immediately. The
+    // network refresh runs in the background instead of blocking startup.
     initialized = true;
     notifyListeners();
+    if (hasServer && token != null && token!.isNotEmpty) {
+      unawaited(_refreshSessionAfterStartup());
+    }
+  }
+
+  Future<void> _refreshSessionAfterStartup() async {
+    try {
+      await _loadSession();
+      await _rememberCurrentAccount();
+      await _loadWatchQueue();
+      notifyListeners();
+    } on ApiException catch (e) {
+      if (e.isUnauthorized && await _sessionIsInvalid()) {
+        await _clearCredentials();
+      } else {
+        sessionError = e.message;
+        notifyListeners();
+      }
+    } catch (e) {
+      sessionError = friendlyError(e);
+      notifyListeners();
+    }
   }
 
   String get _cachedMeKey => '$_kCachedMe$server';
@@ -468,6 +480,7 @@ class AppState extends ChangeNotifier {
     await _prefs.remove(_kApiKey);
     _watchedMovieIds.clear();
     _clearWatchQueue();
+    _clearGetCache();
     if (notify) notifyListeners();
   }
 
@@ -1011,32 +1024,101 @@ class AppState extends ChangeNotifier {
     return origin;
   }
 
-  Future<dynamic> get(String path, [Map<String, dynamic>? query]) =>
-      _guard(() => client.get(path, query));
+  Future<dynamic> get(
+    String path, [
+    Map<String, dynamic>? query,
+    Duration? cacheTtl,
+  ]) async {
+    final key = '$path|${query == null ? '' : jsonEncode(query)}';
+    if (cacheTtl != null) {
+      final cached = _getCache[key];
+      if (cached != null &&
+          DateTime.now().difference(cached.at) < cacheTtl) {
+        return cached.data;
+      }
+      final persisted = _prefs.getString(_persistedCacheKey(key));
+      if (persisted != null && persisted.isNotEmpty) {
+        try {
+          final stored = asMap(jsonDecode(persisted));
+          final at = DateTime.fromMillisecondsSinceEpoch(
+            asInt(stored['at']) ?? 0,
+          );
+          if (DateTime.now().difference(at) < cacheTtl) {
+            final data = stored['data'];
+            _getCache[key] = _ApiCacheEntry(data, at);
+            return data;
+          }
+        } catch (_) {
+          // A corrupt cached feed falls through to the network.
+        }
+      }
+    }
+    final data = await _guard(() => client.get(path, query));
+    if (cacheTtl != null) {
+      final now = DateTime.now();
+      if (_getCache.length >= _getCacheLimit) {
+        _getCache.remove(_getCache.keys.first);
+      }
+      _getCache[key] = _ApiCacheEntry(data, now);
+      try {
+        await _prefs.setString(
+          _persistedCacheKey(key),
+          jsonEncode({'at': now.millisecondsSinceEpoch, 'data': data}),
+        );
+      } catch (_) {
+        // Feed caching is best-effort.
+      }
+    }
+    return data;
+  }
+
+  String _persistedCacheKey(String key) =>
+      'scrobr_get_cache:$currentAccountKey:$key';
+
+  void _clearGetCache() {
+    _getCache.clear();
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith('scrobr_get_cache:')) {
+        unawaited(_prefs.remove(key));
+      }
+    }
+  }
 
   Future<dynamic> post(
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _guard(() => client.post(path, body, query));
+  ]) async {
+    final result = await _guard(() => client.post(path, body, query));
+    _clearGetCache();
+    return result;
+  }
 
   Future<dynamic> patch(
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _guard(() => client.patch(path, body, query));
+  ]) async {
+    final result = await _guard(() => client.patch(path, body, query));
+    _clearGetCache();
+    return result;
+  }
 
   Future<dynamic> put(
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _guard(() => client.put(path, body, query));
+  ]) async {
+    final result = await _guard(() => client.put(path, body, query));
+    _clearGetCache();
+    return result;
+  }
 
-  Future<dynamic> delete(String path, [Map<String, dynamic>? query]) =>
-      _guard(() => client.delete(path, query));
+  Future<dynamic> delete(String path, [Map<String, dynamic>? query]) async {
+    final result = await _guard(() => client.delete(path, query));
+    _clearGetCache();
+    return result;
+  }
 
   Future<Uint8List> getBytes(
     String path, [
@@ -1129,9 +1211,13 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<dynamic> tryGet(String path, [Map<String, dynamic>? query]) async {
+  Future<dynamic> tryGet(
+    String path, [
+    Map<String, dynamic>? query,
+    Duration? cacheTtl,
+  ]) async {
     try {
-      return await get(path, query);
+      return await get(path, query, cacheTtl);
     } catch (_) {
       return null;
     }
@@ -1155,16 +1241,19 @@ class AppState extends ChangeNotifier {
 
   void bumpHistory() {
     historyRevision++;
+    _clearGetCache();
     notifyListeners();
   }
 
   void bumpFollowing() {
     followingRevision++;
+    _clearGetCache();
     notifyListeners();
   }
 
   void bumpLists() {
     listRevision++;
+    _clearGetCache();
     notifyListeners();
   }
 
@@ -1231,6 +1320,13 @@ class AppState extends ChangeNotifier {
   }
 }
 
+class _ApiCacheEntry {
+  const _ApiCacheEntry(this.data, this.at);
+
+  final dynamic data;
+  final DateTime at;
+}
+
 class ScrobScope extends InheritedNotifier<AppState> {
   const ScrobScope({
     required AppState super.notifier,
@@ -1238,8 +1334,17 @@ class ScrobScope extends InheritedNotifier<AppState> {
     super.key,
   });
 
+  /// Rebuilds the caller when any app state changes. Use in `build`.
   static AppState of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ScrobScope>();
+    assert(scope != null, 'ScrobScope is missing above this widget');
+    return scope!.notifier!;
+  }
+
+  /// Reads the current state without subscribing the caller. Use in tap
+  /// handlers, timers and one-shot async work to avoid needless rebuilds.
+  static AppState read(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<ScrobScope>();
     assert(scope != null, 'ScrobScope is missing above this widget');
     return scope!.notifier!;
   }

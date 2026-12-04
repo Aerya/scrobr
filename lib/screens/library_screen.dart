@@ -22,6 +22,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   final List<Map<String, dynamic>> _items = [];
   int _page = 1;
   int _totalPages = 1;
+  int _loadId = 0;
   bool _loading = false;
   bool _started = false;
   String? _error;
@@ -52,8 +53,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _load({bool reset = false}) async {
-    if (_loading) return;
-    if (!reset && _page > _totalPages) return;
+    if (!reset && (_loading || _page > _totalPages)) return;
+    final loadId = ++_loadId;
+    final page = reset ? 1 : _page;
+    final type = _type;
     setState(() {
       _loading = true;
       if (reset) {
@@ -63,13 +66,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
         _error = null;
       }
     });
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     final query = <String, dynamic>{
-      'page': _page,
+      'page': page,
       'page_size': 30,
       'sort': _filters.sort,
     };
-    if (_type == 'movie') query['type'] = 'movie';
+    if (type == 'movie') query['type'] = 'movie';
     if (_filters.watched != null) query['watched'] = [_filters.watched!];
     if (_filters.rating != null) query['my_rating'] = [_filters.rating!];
     if (_filters.inList != null) query['in_list'] = _filters.inList;
@@ -77,20 +80,28 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (_filters.genres.isNotEmpty) query['genre'] = _filters.genres.toList();
 
     try {
-      final result = await app.get(_type == 'movie' ? '/media' : '/shows', query);
+      final result = await app.get(
+        type == 'movie' ? '/media' : '/shows',
+        query,
+        const Duration(seconds: 60),
+      );
+      if (!mounted || loadId != _loadId) return;
       final data = asMap(result);
       final results = data.maps('results');
-      if (!mounted) return;
       setState(() {
         _items.addAll(results);
         _totalPages = data.i('total_pages') ?? 1;
-        _page += 1;
+        _page = page + 1;
         _error = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted && loadId == _loadId) {
+        setState(() => _error = friendlyError(e));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && loadId == _loadId) {
+        setState(() => _loading = false);
+      }
     }
   }
 

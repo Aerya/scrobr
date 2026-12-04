@@ -34,17 +34,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<_DiscoverData> _load(String type) async {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     final isMovie = type == 'movie';
+    const ttl = Duration(minutes: 5);
     final results = await Future.wait([
-      app.tryGet(isMovie ? '/media/trending/movies' : '/media/trending/shows'),
-      app.tryGet(isMovie ? '/media/now-playing' : '/media/on-air-this-week'),
-      app.tryGet(isMovie ? '/media/upcoming' : '/media/new-episodes'),
-      app.tryGet(isMovie ? '/media/top-rated-movies' : '/media/top-rated-shows'),
-      app.tryGet('/media/hidden-gems', {'type': type}),
-      app.tryGet('/media/for-you'),
-      app.tryGet('/media/streaming', {'type': type}),
-      app.tryGet('/media/trending/trailers'),
+      app.tryGet(isMovie ? '/media/trending/movies' : '/media/trending/shows', null, ttl),
+      app.tryGet(isMovie ? '/media/now-playing' : '/media/on-air-this-week', null, ttl),
+      app.tryGet(isMovie ? '/media/upcoming' : '/media/new-episodes', null, ttl),
+      app.tryGet(isMovie ? '/media/top-rated-movies' : '/media/top-rated-shows', null, ttl),
+      app.tryGet('/media/hidden-gems', {'type': type}, ttl),
+      app.tryGet('/media/for-you', null, ttl),
+      app.tryGet('/media/streaming', {'type': type}, ttl),
+      app.tryGet('/media/trending/trailers', null, ttl),
     ]);
     if (results.every((result) => result == null)) {
       throw Exception('Could not load discovery');
@@ -76,7 +77,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<void> _pick() async {
-    final app = ScrobScope.of(context);
+    final app = ScrobScope.read(context);
     try {
       final result = asMap(await app.get('/media/pick', {'type': _type}));
       if (!mounted) return;

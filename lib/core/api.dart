@@ -1,8 +1,19 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+
+dynamic _decodeJsonBytes(Uint8List bytes) {
+  final text = utf8.decode(bytes, allowMalformed: true);
+  if (text.isEmpty) return null;
+  try {
+    return jsonDecode(text);
+  } catch (_) {
+    return text;
+  }
+}
 
 class ApiException implements Exception {
   ApiException(this.status, this.message, [this.path = '']);
@@ -64,14 +75,14 @@ class ApiClient {
 
   /// Decodes bytes explicitly as UTF-8; a proxy that omits the charset header
   /// must not turn non-ASCII titles into mojibake.
-  dynamic _decode(http.Response response) {
-    final text = utf8.decode(response.bodyBytes, allowMalformed: true);
-    if (text.isEmpty) return null;
-    try {
-      return jsonDecode(text);
-    } catch (_) {
-      return text;
-    }
+  dynamic _decode(http.Response response) =>
+      _decodeJsonBytes(response.bodyBytes);
+
+  /// Large calendar/history payloads are decoded off the UI isolate. Below the
+  /// threshold the isolate hand-off costs more than the parse.
+  Future<dynamic> _decodeResponse(http.Response response) async {
+    if (response.bodyBytes.length < 200 * 1024) return _decode(response);
+    return compute(_decodeJsonBytes, response.bodyBytes);
   }
 
   ApiException _errorFor(http.Response response, String path) {
@@ -154,7 +165,14 @@ class ApiClient {
   Future<Uint8List> getBytes(String path, [Map<String, dynamic>? query]) async {
     final request = http.Request('GET', _uri(path, query))
       ..headers.addAll(_headers);
-    final response = await _response(request);
+    http.Response response;
+    try {
+      response = await _response(request);
+    } on ApiException catch (error) {
+      if (!_isRetryable(error)) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      response = await _response(request);
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return response.bodyBytes;
     }
@@ -183,12 +201,33 @@ class ApiClient {
 
     final response = await _response(request);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return _decode(response);
+      return await _decodeResponse(response);
     }
     throw _errorFor(response, request.url.path);
   }
 
+  bool _isRetryable(ApiException error) =>
+      error.status == 0 ||
+      error.status == 502 ||
+      error.status == 503 ||
+      error.status == 504;
+
   Future<dynamic> _send(
+    String method,
+    Uri uri, {
+    Object? body,
+    bool form = false,
+  }) async {
+    try {
+      return await _sendAttempt(method, uri, body: body, form: form);
+    } on ApiException catch (error) {
+      if (method != 'GET' || !_isRetryable(error)) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      return _sendAttempt(method, uri, body: body, form: form);
+    }
+  }
+
+  Future<dynamic> _sendAttempt(
     String method,
     Uri uri, {
     Object? body,
@@ -211,7 +250,7 @@ class ApiClient {
 
     final response = await _response(request);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return _decode(response);
+      return await _decodeResponse(response);
     }
     throw _errorFor(response, uri.path);
   }
