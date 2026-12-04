@@ -83,8 +83,8 @@ class _MoviePosterTileState extends State<MoviePosterTile> {
                             customBorder: const CircleBorder(),
                             onTap: _busy ? null : _check,
                             child: SizedBox(
-                              width: 44,
-                              height: 44,
+                              width: 48,
+                              height: 48,
                               child: Center(
                                 child: _busy
                                     ? const SizedBox(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/actions.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
@@ -143,7 +144,9 @@ class _CommentsSectionState extends State<CommentsSection> {
     }
   }
 
-  Future<void> _delete(int id) async {
+  Future<void> _delete(Map<String, dynamic> comment) async {
+    final id = comment.i('id');
+    if (id == null) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -161,9 +164,27 @@ class _CommentsSectionState extends State<CommentsSection> {
       ),
     );
     if (ok != true) return;
+    final app = ScrobScope.of(context);
     try {
-      await ScrobScope.of(context).delete('/comments/$id');
+      await app.delete('/comments/$id');
       _reload();
+      final content = comment.s('content') ?? '';
+      if (content.isNotEmpty) {
+        showUndoSnack(context, 'Comment deleted', () async {
+          await app.post('/comments', {
+            'media_type': widget.mediaType,
+            if (widget.tmdbId != null) 'tmdb_id': widget.tmdbId,
+            if (widget.tvdbId != null) 'tvdb_id': widget.tvdbId,
+            if (widget.seasonNumber != null)
+              'season_number': widget.seasonNumber,
+            if (widget.episodeNumber != null)
+              'episode_number': widget.episodeNumber,
+            'content': content,
+            'is_spoiler': comment.b('is_spoiler'),
+          });
+          _reload();
+        });
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -273,7 +294,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                                   if (value == 'edit') {
                                     _compose(existing: comment);
                                   } else if (value == 'delete') {
-                                    _delete(id);
+                                    _delete(comment);
                                   }
                                 },
                                 itemBuilder: (_) => const [

@@ -530,22 +530,21 @@ Future<bool> toggleDrop(
   final app = ScrobScope.read(context);
   final type = media.s('type') == 'series' ? 'show' : 'movie';
   final dropped = media.b('dropped');
+  final body = type == 'show'
+      ? {'show_id': media.i('id')}
+      : {'media_id': media.i('id')};
+  final path = '/history/drop/$type';
   try {
     if (dropped) {
-      await app.delete(
-        '/history/drop/$type',
-        type == 'show'
-            ? {'show_id': media.i('id')}
-            : {'media_id': media.i('id')},
-      );
-      showSnack(context, 'Removed from dropped');
+      await app.delete(path, body);
+      showUndoSnack(context, 'Removed from dropped', () async {
+        await app.post(path, body);
+      });
     } else {
-      if (type == 'show') {
-        await app.post('/history/drop/show', {'show_id': media.i('id')});
-      } else {
-        await app.post('/history/drop/movie', {'media_id': media.i('id')});
-      }
-      showSnack(context, 'Dropped');
+      await app.post(path, body);
+      showUndoSnack(context, 'Dropped', () async {
+        await app.delete(path, body);
+      });
     }
     return true;
   } catch (e) {

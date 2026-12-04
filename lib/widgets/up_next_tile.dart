@@ -66,7 +66,10 @@ class _UpNextTileState extends State<UpNextTile> {
             ? (watched / total * 100).clamp(0.0, 100.0)
             : null);
 
-    return Material(
+    return Semantics(
+      button: true,
+      label: '${widget.title}. Open next episode',
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: widget.onTap,
@@ -197,6 +200,7 @@ class _UpNextTileState extends State<UpNextTile> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
