@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/models/media_ref.dart';
 import '../core/timing.dart';
 import '../core/watch_sync.dart';
 import '../core/format.dart';
@@ -27,7 +28,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   int _loadId = 0;
   bool _loading = false;
   bool _selecting = false;
-  final Set<String> _selected = {};
+  final Set<MediaRef> _selected = {};
   bool _started = false;
   String? _error;
 
@@ -135,9 +136,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _markSelectedWatched() async {
     final app = ScrobScope.of(context);
     final chosen = _items.where((item) {
-      final key =
-          '${item.s('type') ?? _type}:${item.i('tmdb_id') ?? item.i('id')}';
-      return _selected.contains(key);
+      final ref = MediaRef.fromMap(item, fallbackType: _type);
+      return _selected.contains(ref);
     }).toList();
     setState(() {
       _selecting = false;
@@ -318,16 +318,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
           );
         }
         final item = _items[index];
-        final key =
-            '${item.s('type') ?? _type}:${item.i('tmdb_id') ?? item.i('id')}';
+        final ref = MediaRef.fromMap(item, fallbackType: _type);
         return LayoutBuilder(
           builder: (context, constraints) => MediaCard(
             item: item,
             width: constraints.maxWidth,
             selectable: _selecting,
-            selected: _selected.contains(key),
+            selected: _selected.contains(ref),
             onSelect: () => setState(() {
-              if (!_selected.add(key)) _selected.remove(key);
+              if (!_selected.add(ref)) _selected.remove(ref);
             }),
           ),
         );
