@@ -73,6 +73,9 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          IFS='.' read -r major minor patch <<< "${version%%-*}"
+          build_number=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
           echo "Building Scrobr $version for all ABIs"
 
       - name: Install dependencies
@@ -111,7 +114,7 @@ jobs:
           set -euo pipefail
           flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols/split \
             --build-name "${{ steps.version.outputs.version }}" \
-            --build-number "${{ github.run_number }}" \
+            --build-number "${{ steps.version.outputs.build_number }}" \
             --dart-define=APP_VERSION="${{ steps.version.outputs.version }}"
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
              "scrobr-${{ steps.version.outputs.version }}-armeabi-v7a.apk"
@@ -125,7 +128,7 @@ jobs:
           set -euo pipefail
           flutter build apk --release --obfuscate --split-debug-info=build/symbols/universal \
             --build-name "${{ steps.version.outputs.version }}" \
-            --build-number "${{ github.run_number }}" \
+            --build-number "${{ steps.version.outputs.build_number }}" \
             --dart-define=APP_VERSION="${{ steps.version.outputs.version }}"
           cp build/app/outputs/flutter-apk/app-release.apk \
              "scrobr-${{ steps.version.outputs.version }}-universal.apk"

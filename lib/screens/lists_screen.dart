@@ -21,6 +21,8 @@ class ListsScreen extends StatefulWidget {
 class _ListsScreenState extends State<ListsScreen> {
   String _tab = 'mine';
   Future<List<Map<String, dynamic>>>? _future;
+  bool _selecting = false;
+  final Set<int> _selected = {};
 
   @override
   void didChangeDependencies() {
@@ -64,6 +66,36 @@ class _ListsScreenState extends State<ListsScreen> {
   }
 
   void _reload() => setState(() => _future = _load());
+
+  Future<void> _deleteSelected() async {
+    final ids = _selected.toList();
+    if (ids.isEmpty) return;
+    final app = ScrobScope.read(context);
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+    var deleted = 0;
+    for (final id in ids) {
+      try {
+        await app.delete('/lists/$id');
+        deleted++;
+      } catch (_) {
+        // Keep going; report the partial count.
+      }
+    }
+    _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          deleted == ids.length
+              ? 'Deleted $deleted lists'
+              : 'Deleted $deleted of ${ids.length} lists',
+        ),
+      ),
+    );
+  }
 
   Future<void> _startImport(ListImportSource source) async {
     final input = TextEditingController();
@@ -229,6 +261,17 @@ class _ListsScreenState extends State<ListsScreen> {
       appBar: AppBar(
         title: const Text('Lists'),
         actions: [
+          if (_tab == 'mine')
+            IconButton(
+              tooltip: _selecting ? 'Cancel selection' : 'Select lists',
+              onPressed: () => setState(() {
+                _selecting = !_selecting;
+                if (!_selecting) _selected.clear();
+              }),
+              icon: Icon(
+                _selecting ? Icons.close_rounded : Icons.checklist_rounded,
+              ),
+            ),
           if (_tab == 'mine') ...[
             PopupMenuButton<ListImportSource>(
               tooltip: 'Import a list',
@@ -243,6 +286,20 @@ class _ListsScreenState extends State<ListsScreen> {
           ],
         ],
       ),
+      bottomNavigationBar: _selecting
+          ? BottomAppBar(
+              child: Row(
+                children: [
+                  Text('${_selected.length} selected'),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _selected.isEmpty ? _deleteSelected : null,
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            )
+          : null,
       body: Column(
         children: [
           Padding(
@@ -303,6 +360,16 @@ class _ListsScreenState extends State<ListsScreen> {
                     itemBuilder: (context, index) => _ListEntry(
                       list: lists[index],
                       showOwner: _tab == 'public',
+                      selectable: _selecting && lists[index].i('id') != null,
+                      selected:
+                          lists[index].i('id') != null &&
+                          _selected.contains(lists[index].i('id')),
+                      onSelect: lists[index].i('id') == null
+                          ? null
+                          : () => setState(() {
+                              final id = lists[index].i('id')!;
+                              if (!_selected.add(id)) _selected.remove(id);
+                            }),
                       onTap: () {
                         final id = lists[index].i('id');
                         if (id != null) {
@@ -388,12 +455,18 @@ class _ListEntry extends StatelessWidget {
     required this.onTap,
     this.showOwner = false,
     this.onDelete,
+    this.selectable = false,
+    this.selected = false,
+    this.onSelect,
   });
 
   final Map<String, dynamic> list;
   final VoidCallback onTap;
   final bool showOwner;
   final VoidCallback? onDelete;
+  final bool selectable;
+  final bool selected;
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -405,7 +478,7 @@ class _ListEntry extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
+        onTap: selectable ? onSelect : onTap,
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -414,6 +487,8 @@ class _ListEntry extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (selectable)
+                Checkbox(value: selected, onChanged: (_) => onSelect?.call()),
               SizedBox(
                 width: 84,
                 height: 80,
