@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ inputs.version || github.ref_name }}
+  group: release-apk-${{ inputs.version || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -139,6 +139,35 @@ jobs:
           name: scrobr-all-abis-${{ steps.version.outputs.version }}
           path: scrobr-${{ steps.version.outputs.version }}-*.apk
           if-no-files-found: error
+
+      - name: Ensure release exists
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          tag="v${{ steps.version.outputs.version }}"
+          for attempt in $(seq 1 15); do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists"
+              exit 0
+            fi
+            if gh release create "$tag" \
+              --title "Scrobr $tag" \
+              --notes "" \
+              --prerelease 2>/tmp/gh-release-error; then
+              echo "Created release $tag"
+              exit 0
+            fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag appeared"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/gh-release-error >&2 || true
+          echo "::error::Could not create or find release $tag"
+          exit 1
 
       - name: Publish/update GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
