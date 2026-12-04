@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrobr/widgets/async_section.dart';
@@ -21,7 +23,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AsyncSection<String>(
-            future: Future<String>.delayed(const Duration(days: 1)),
+            future: Completer<String>().future,
             builder: (context, data) => Text(data),
           ),
         ),
