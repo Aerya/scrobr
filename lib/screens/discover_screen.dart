@@ -63,6 +63,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       app.tryGet('/media/for-you', null, ttl),
       app.tryGet('/media/streaming', {'type': type}, ttl),
       app.tryGet('/media/trending/trailers', null, ttl),
+      if (!isMovie)
+        app.tryGet('/media/tmdb/list', {
+          'type': 'series',
+          'category': 'popular',
+          'genre': ['Drama'],
+          'original_language': 'ko',
+          'status': 'Returning Series',
+          'page': 1,
+        }, ttl),
     ]);
     if (results.every((result) => result == null)) {
       throw Exception('Could not load discovery');
@@ -76,6 +85,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       forYou: asMaps(asMap(results[5])['results']),
       streaming: asMaps(asMap(results[6])['results']),
       trailers: asMaps(asMap(results[7])['results']),
+      kdramas: isMovie ? const [] : asMaps(asMap(results[8])['results']),
     );
   }
 
@@ -186,6 +196,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 28),
             children: [
+              if (type != 'movie')
+                MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
               MediaRow(
                 title: 'Trending ${type == 'movie' ? 'Movies' : 'Shows'}',
                 items: data.trending,
@@ -306,6 +318,7 @@ class _DiscoverData {
     required this.forYou,
     required this.streaming,
     required this.trailers,
+    required this.kdramas,
   });
 
   final List<Map<String, dynamic>> trending;
@@ -316,6 +329,7 @@ class _DiscoverData {
   final List<Map<String, dynamic>> forYou;
   final List<Map<String, dynamic>> streaming;
   final List<Map<String, dynamic>> trailers;
+  final List<Map<String, dynamic>> kdramas;
 }
 
 class _TrailerRow extends StatelessWidget {
