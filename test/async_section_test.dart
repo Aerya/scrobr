@@ -23,6 +23,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AsyncSection<String>(
+            key: UniqueKey(),
             future: Completer<String>().future,
             builder: (context, data) => Text(data),
           ),
@@ -35,6 +36,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AsyncSection<String>(
+            key: UniqueKey(),
             future: Future<String>.error(Exception('nope')),
             builder: (context, data) => Text(data),
           ),
