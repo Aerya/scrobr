@@ -27,12 +27,8 @@ class MediaRef {
   String get key => '$type:${tmdbId ?? id ?? title}';
 
   @override
-  bool operator ==(Object other) =>
-      other is MediaRef &&
-      other.type == type &&
-      other.tmdbId == tmdbId &&
-      other.id == id;
+  bool operator ==(Object other) => other is MediaRef && other.key == key;
 
   @override
-  int get hashCode => Object.hash(type, tmdbId, id);
+  int get hashCode => key.hashCode;
 }
