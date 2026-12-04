@@ -26,6 +26,7 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
   int _page = 1;
   int _totalPages = 1;
+  int _requestId = 0;
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _results = [];
@@ -54,19 +55,43 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _onChanged(String value) {
     _debounce?.cancel();
+    final q = value.trim();
+    if (q.length < 2) {
+      _clearResults(clearQuery: true);
+      return;
+    }
+    if (q == _query) return;
+    _query = q;
     _debounce = Timer(const Duration(milliseconds: 350), () {
-      final q = value.trim();
-      if (q.length < 2) return;
-      if (q == _query) return;
-      _query = q;
-      _search(reset: true);
+      if (mounted) _search(reset: true);
+    });
+  }
+
+  void _clearResults({bool clearQuery = false}) {
+    _debounce?.cancel();
+    _requestId++;
+    if (clearQuery) _query = '';
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _error = null;
+      _results = [];
+      _users = [];
+      _page = 1;
+      _totalPages = 1;
     });
   }
 
   Future<void> _search({bool reset = false}) async {
-    if (_query.isEmpty) return;
-    if (_loading) return;
-    if (!reset && _page > _totalPages) return;
+    if (_query.length < 2) return;
+    // Pagination still waits for the current page; a reset or a changed query
+    // supersedes it. The request id makes stale responses harmless instead of
+    // silently dropping the newest query.
+    if (!reset && (_loading || _page > _totalPages)) return;
+    final requestId = ++_requestId;
+    final query = _query;
+    final type = _type;
+    final page = reset ? 1 : _page;
     setState(() {
       _loading = true;
       _error = null;
@@ -79,44 +104,49 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     final app = ScrobScope.of(context);
     try {
-      if (_type == 'user') {
+      if (type == 'user') {
         final data = asMap(
-          await app.get('/profile/search', {'q': _query}),
+          await app.get('/profile/search', {'q': query}),
         );
-        if (!mounted) return;
+        if (!mounted || requestId != _requestId) return;
         setState(() {
           _users = data.maps('results');
           _totalPages = 1;
         });
       } else {
         final data = asMap(await app.get('/media/search', {
-          'q': _query,
-          'type': _type,
-          'page': _page,
+          'q': query,
+          'type': type,
+          'page': page,
         }));
-        if (!mounted) return;
+        if (!mounted || requestId != _requestId) return;
         setState(() {
           _results.addAll(data.maps('results'));
           _totalPages = data.i('total_pages') ?? 1;
-          _page += 1;
+          _page = page + 1;
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted && requestId == _requestId) {
+        setState(() => _error = friendlyError(e));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   void _loadMore() {
     if (_type == 'user') return;
-    if (!_loading && _page <= _totalPages && _query.isNotEmpty) {
+    if (!_loading && _page <= _totalPages && _query.length >= 2) {
       _search();
     }
   }
 
   void _setType(String value) {
     if (value == _type) return;
+    _requestId++;
     setState(() {
       _type = value;
       _results = [];
@@ -124,8 +154,9 @@ class _SearchScreenState extends State<SearchScreen> {
       _page = 1;
       _totalPages = 1;
       _error = null;
+      _loading = false;
     });
-    if (_query.isNotEmpty) _search(reset: true);
+    if (_query.length >= 2) _search(reset: true);
   }
 
   @override
@@ -137,7 +168,12 @@ class _SearchScreenState extends State<SearchScreen> {
           focusNode: _focus,
           onChanged: _onChanged,
           onSubmitted: (v) {
-            _query = v.trim();
+            final q = v.trim();
+            if (q.length < 2) {
+              _clearResults(clearQuery: true);
+              return;
+            }
+            _query = q;
             _search(reset: true);
           },
           decoration: InputDecoration(
@@ -149,11 +185,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 : IconButton(
                     onPressed: () {
                       _controller.clear();
-                      setState(() {
-                        _query = '';
-                        _results = [];
-                        _users = [];
-                      });
+                      _clearResults(clearQuery: true);
                     },
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -186,6 +218,13 @@ class _SearchScreenState extends State<SearchScreen> {
         title: 'Find something to watch',
         body: 'Search TMDB for movies, shows and people, or find other Scrob users.',
         icon: Icons.search_rounded,
+      );
+    }
+    if (_query.length < 2) {
+      return const EmptyState(
+        title: 'Keep typing',
+        body: 'Enter at least 2 characters to search.',
+        icon: Icons.keyboard_rounded,
       );
     }
     if (_loading && _results.isEmpty && _users.isEmpty) {

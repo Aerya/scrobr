@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'app_state.dart';
 import 'format.dart';
 import 'theme.dart';
+import 'watch_sync.dart';
 
 void showSnack(BuildContext context, String message) {
   if (!context.mounted) return;
@@ -64,18 +65,8 @@ Future<bool> toggleWatched(
   final watched = target ?? !media.b('watched');
   try {
     if (watched) {
-      final body = <String, dynamic>{
-        'media_type': type,
-        'completed': true,
-      };
-      if (type == 'episode') {
-        body['tmdb_id'] = media.i('tmdb_id');
-        body['series_tmdb_id'] = media.i('show_tmdb_id') ?? media.i('series_tmdb_id');
-        body['season_number'] = media.i('season_number');
-        body['episode_number'] = media.i('episode_number');
-      } else {
-        body['tmdb_id'] = media.i('tmdb_id');
-      }
+      final body = watchBodyFor({...media, 'type': type});
+      if (body == null) return false;
       await app.post('/history', body);
       if (type == 'movie') {
         final tmdb = media.i('tmdb_id');

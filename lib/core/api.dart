@@ -48,6 +48,51 @@ class ApiClient {
         ),
       );
 
+  /// Completes a request and gives every transport failure the same
+  /// [ApiException] shape, so `getBytes`/multipart callers see the same errors
+  /// as JSON verbs instead of raw SocketException/TimeoutException.
+  Future<http.Response> _response(http.BaseRequest request) async {
+    try {
+      final streamed = await _sendRequest(request);
+      return await http.Response.fromStream(streamed);
+    } on ApiException {
+      rethrow;
+    } catch (error) {
+      throw ApiException(0, 'Network error: $error', request.url.path);
+    }
+  }
+
+  /// Decodes bytes explicitly as UTF-8; a proxy that omits the charset header
+  /// must not turn non-ASCII titles into mojibake.
+  dynamic _decode(http.Response response) {
+    final text = utf8.decode(response.bodyBytes, allowMalformed: true);
+    if (text.isEmpty) return null;
+    try {
+      return jsonDecode(text);
+    } catch (_) {
+      return text;
+    }
+  }
+
+  ApiException _errorFor(http.Response response, String path) {
+    var detail = _decode(response);
+    if (detail is Map && detail['detail'] != null) {
+      detail = detail['detail'];
+    }
+    if (detail is List) {
+      detail = detail
+          .map((entry) => entry is Map ? (entry['msg'] ?? entry.toString()) : '$entry')
+          .join('\n');
+    }
+    return ApiException(
+      response.statusCode,
+      detail == null || '$detail'.isEmpty
+          ? (response.reasonPhrase ?? 'Request failed')
+          : '$detail',
+      path,
+    );
+  }
+
   Map<String, String> get _headers => {
         'Accept': 'application/json',
         if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
@@ -109,25 +154,11 @@ class ApiClient {
   Future<Uint8List> getBytes(String path, [Map<String, dynamic>? query]) async {
     final request = http.Request('GET', _uri(path, query))
       ..headers.addAll(_headers);
-    final streamed = await _sendRequest(request);
-    final response = await http.Response.fromStream(streamed);
+    final response = await _response(request);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return response.bodyBytes;
     }
-    var detail = response.body;
-    try {
-      final parsed = jsonDecode(response.body);
-      if (parsed is Map && parsed['detail'] != null) {
-        detail = '${parsed['detail']}';
-      }
-    } catch (_) {
-      // keep the raw body
-    }
-    throw ApiException(
-      response.statusCode,
-      detail.isEmpty ? (response.reasonPhrase ?? 'Request failed') : detail,
-      request.url.path,
-    );
+    throw _errorFor(response, request.url.path);
   }
 
   Future<dynamic> postMultipart(
@@ -150,35 +181,11 @@ class ApiClient {
         ),
       );
 
-    final streamed = await _sendRequest(request);
-    final response = await http.Response.fromStream(streamed);
-    dynamic parsed;
-    if (response.body.isNotEmpty) {
-      try {
-        parsed = jsonDecode(response.body);
-      } catch (_) {
-        parsed = response.body;
-      }
-    }
+    final response = await _response(request);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return parsed;
+      return _decode(response);
     }
-    var detail = parsed;
-    if (parsed is Map && parsed['detail'] != null) {
-      detail = parsed['detail'];
-    }
-    if (detail is List) {
-      detail = detail
-          .map((e) => e is Map ? (e['msg'] ?? e.toString()) : '$e')
-          .join('\n');
-    }
-    throw ApiException(
-      response.statusCode,
-      detail == null || '$detail'.isEmpty
-          ? (response.reasonPhrase ?? 'Request failed')
-          : '$detail',
-      request.url.path,
-    );
+    throw _errorFor(response, request.url.path);
   }
 
   Future<dynamic> _send(
@@ -202,40 +209,10 @@ class ApiClient {
       }
     }
 
-    http.Response response;
-    try {
-      final streamed = await _sendRequest(request);
-      response = await http.Response.fromStream(streamed);
-    } catch (e) {
-      throw ApiException(0, 'Network error: $e', uri.path);
-    }
-
-    dynamic parsed;
-    if (response.body.isNotEmpty) {
-      try {
-        parsed = jsonDecode(response.body);
-      } catch (_) {
-        parsed = response.body;
-      }
-    }
-
+    final response = await _response(request);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return parsed;
+      return _decode(response);
     }
-
-    var detail = parsed;
-    if (parsed is Map && parsed['detail'] != null) {
-      detail = parsed['detail'];
-    }
-    if (detail is List) {
-      detail = detail
-          .map((e) => e is Map ? (e['msg'] ?? e.toString()) : '$e')
-          .join('\n');
-    }
-    throw ApiException(
-      response.statusCode,
-      detail == null || '$detail'.isEmpty ? response.reasonPhrase ?? 'Request failed' : '$detail',
-      uri.path,
-    );
+    throw _errorFor(response, uri.path);
   }
 }

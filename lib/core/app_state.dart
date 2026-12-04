@@ -26,8 +26,13 @@ const _kCalendarDays = 'scrobr_calendar_days';
 const _kCalendarNotifications = 'scrobr_calendar_notifications';
 const _kNotificationMinutes = 'scrobr_notification_minutes';
 const _kNotificationExact = 'scrobr_notification_exact';
-const _kFollowingListId = 'scrobr_following_list_id';
-const _kFollowingMirror = 'scrobr_following_mirror';
+const _kFollowingListIdPrefix = 'scrobr_following_list_id:';
+const _kFollowingMirrorPrefix = 'scrobr_following_mirror:';
+const _kLegacyFollowingListId = 'scrobr_following_list_id';
+const _kLegacyFollowingMirror = 'scrobr_following_mirror';
+const _kWatchQueuePrefix = 'scrobr_watch_queue:';
+const _kCachedMe = 'scrobr_cached_me:';
+const _kCachedSettings = 'scrobr_cached_settings:';
 const _kFontId = 'scrobr_font_id';
 const _kTimeZone = 'scrobr_time_zone';
 const _kHomeShortcuts = 'scrobr_home_shortcuts';
@@ -67,6 +72,8 @@ class AppState extends ChangeNotifier {
   String? watchSyncError;
   bool watchSyncing = false;
   Timer? _watchTimer;
+  int _watchRetryAttempt = 0;
+  AppLifecycleListener? _lifecycle;
   String? sessionError;
   List<SavedAccount> _accounts = const [];
 
@@ -134,6 +141,8 @@ class AppState extends ChangeNotifier {
     token = _prefs.getString(_kToken);
     apiKey = _prefs.getString(_kApiKey);
     _accounts = SavedAccount.decode(_prefs.getString(accountsKey));
+    _hydrateCachedSession();
+    await _migrateLegacyFollowingPrefs();
     if (hasServer && token != null && token!.isNotEmpty) {
       try {
         await _loadSession();
@@ -148,8 +157,55 @@ class AppState extends ChangeNotifier {
         sessionError = friendlyError(e);
       }
     }
+    await _loadWatchQueue();
+    _lifecycle ??= AppLifecycleListener(
+      onResume: () {
+        if (_watchQueue.isNotEmpty && !watchSyncing) {
+          unawaited(flushWatchQueue());
+        }
+      },
+    );
     initialized = true;
     notifyListeners();
+  }
+
+  String get _cachedMeKey => '$_kCachedMe$server';
+  String get _cachedSettingsKey => '$_kCachedSettings$server';
+
+  void _hydrateCachedSession() {
+    if (!hasServer) return;
+    final cachedMe = _prefs.getString(_cachedMeKey);
+    if (cachedMe != null && cachedMe.isNotEmpty) {
+      try {
+        me = asMap(jsonDecode(cachedMe));
+      } catch (_) {
+        // A corrupt cache must not block the live session.
+      }
+    }
+    final cachedSettings = _prefs.getString(_cachedSettingsKey);
+    if (cachedSettings != null && cachedSettings.isNotEmpty) {
+      try {
+        settings = asMap(jsonDecode(cachedSettings));
+      } catch (_) {
+        // Keep live settings when they arrive.
+      }
+    }
+  }
+
+  Future<void> _cacheSession() async {
+    if (!hasServer) return;
+    if (me != null) {
+      await _prefs.setString(_cachedMeKey, jsonEncode(me));
+    }
+    if (settings != null) {
+      await _prefs.setString(_cachedSettingsKey, jsonEncode(settings));
+    }
+  }
+
+  Future<void> _clearCachedSession() async {
+    if (!hasServer) return;
+    await _prefs.remove(_cachedMeKey);
+    await _prefs.remove(_cachedSettingsKey);
   }
 
   Future<void> _loadSession() async {
@@ -158,8 +214,9 @@ class AppState extends ChangeNotifier {
     try {
       settings = asMap(await client.get('/auth/settings'));
     } catch (_) {
-      settings = null;
+      // Keep cached settings when the server cannot answer right now.
     }
+    await _cacheSession();
   }
 
   Future<Map<String, dynamic>> login(
@@ -200,6 +257,7 @@ class AppState extends ChangeNotifier {
     await _prefs.remove(_kApiKey);
     await _loadSession();
     await _rememberCurrentAccount();
+    await _loadWatchQueue();
     notifyListeners();
   }
 
@@ -217,6 +275,7 @@ class AppState extends ChangeNotifier {
       // The profile is optional in API-key mode.
     }
     await _rememberCurrentAccount();
+    await _loadWatchQueue();
     notifyListeners();
   }
 
@@ -236,7 +295,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> logout() async {
     await _forgetCurrentAccount();
-    await _clearCredentials();
+    await _clearCachedSession();
+    await _clearCredentials(keepWatchQueue: false);
   }
 
   Future<void> addAccount() async {
@@ -271,6 +331,7 @@ class AppState extends ChangeNotifier {
     try {
       await _loadSession();
       await _rememberCurrentAccount();
+      await _loadWatchQueue();
       notifyListeners();
     } catch (e) {
       server = previousServer;
@@ -290,6 +351,7 @@ class AppState extends ChangeNotifier {
       } else {
         await _prefs.setString(_kApiKey, previousApiKey);
       }
+      await _loadWatchQueue();
       notifyListeners();
       rethrow;
     }
@@ -325,7 +387,15 @@ class AppState extends ChangeNotifier {
     await _prefs.setString(accountsKey, SavedAccount.encode(next));
   }
 
-  Future<void> _clearCredentials({bool notify = true}) async {
+  Future<void> _clearCredentials({
+    bool notify = true,
+    bool keepWatchQueue = true,
+  }) async {
+    if (keepWatchQueue) {
+      await _persistWatchQueue();
+    } else {
+      await _prefs.remove(_watchQueueKey);
+    }
     token = null;
     apiKey = null;
     me = null;
@@ -338,8 +408,6 @@ class AppState extends ChangeNotifier {
     await _prefs.remove(_kApiKey);
     _watchedMovieIds.clear();
     _clearWatchQueue();
-    await _prefs.remove(_kFollowingListId);
-    await _prefs.remove(_kFollowingMirror);
     if (notify) notifyListeners();
   }
 
@@ -370,8 +438,13 @@ class AppState extends ChangeNotifier {
   List<QueuedWatch> get watchSending => List.unmodifiable(_watchSending);
   int get watchPendingCount => _watchQueue.length + _watchSending.length;
 
+  String get _watchQueueKey => '$_kWatchQueuePrefix$currentAccountKey';
+
+  String _watchQueueKeyFor(String accountKey) => '$_kWatchQueuePrefix$accountKey';
+
   /// Optimistically queues one watched episode/movie. The first queue item
-  /// starts a 5-second idle timer; each later item restarts it.
+  /// starts a 5-second idle timer; each later item restarts it. The queue is
+  /// persisted per account so a force-close cannot lose it.
   bool queueWatch(Map<String, dynamic> media) {
     final key = watchKeyFor(media);
     final body = watchBodyFor(media);
@@ -383,6 +456,7 @@ class AppState extends ChangeNotifier {
     _watchQueue.add(
       QueuedWatch(key: key, label: watchLabelFor(media), body: body),
     );
+    unawaited(_persistWatchQueue());
     _scheduleWatchFlush();
     notifyListeners();
     return true;
@@ -395,6 +469,7 @@ class AppState extends ChangeNotifier {
     final index = _watchQueue.indexWhere((action) => action.key == key);
     if (index < 0) return false;
     _watchQueue.removeAt(index);
+    unawaited(_persistWatchQueue());
     if (_watchQueue.isEmpty) {
       _watchTimer?.cancel();
       _watchTimer = null;
@@ -404,11 +479,57 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  void _scheduleWatchFlush() {
+  Future<void> _persistWatchQueue({String? accountKey}) async {
+    final target = accountKey ?? currentAccountKey;
+    final all = <QueuedWatch>[..._watchSending, ..._watchQueue];
+    final key = _watchQueueKeyFor(target);
+    if (all.isEmpty) {
+      await _prefs.remove(key);
+      return;
+    }
+    await _prefs.setString(
+      key,
+      jsonEncode([for (final action in all) action.toJson()]),
+    );
+  }
+
+  Future<void> _loadWatchQueue() async {
     _watchTimer?.cancel();
-    watchFlushAt = DateTime.now().add(const Duration(seconds: 5));
-    _watchTimer = Timer(const Duration(seconds: 5), () {
-      flushWatchQueue();
+    _watchTimer = null;
+    _watchQueue.clear();
+    _watchSending.clear();
+    _watchQueue.addAll(_readQueueFor(currentAccountKey));
+    if (_watchQueue.isNotEmpty) _scheduleWatchFlush();
+  }
+
+  List<QueuedWatch> _readQueueFor(String accountKey) {
+    final raw = _prefs.getString(_watchQueueKeyFor(accountKey));
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final actions = <QueuedWatch>[];
+      for (final item in asMaps(jsonDecode(raw))) {
+        final action = QueuedWatch.fromJson(item);
+        if (action != null) actions.add(action);
+      }
+      return actions;
+    } catch (_) {
+      // A corrupt queue should not block startup.
+      return const [];
+    }
+  }
+
+  Duration _nextWatchRetryDelay() {
+    final exponent = _watchRetryAttempt.clamp(0, 6);
+    _watchRetryAttempt++;
+    final seconds = (5 * (1 << exponent)).clamp(5, 300);
+    return Duration(seconds: seconds);
+  }
+
+  void _scheduleWatchFlush({Duration delay = const Duration(seconds: 5)}) {
+    _watchTimer?.cancel();
+    watchFlushAt = DateTime.now().add(delay);
+    _watchTimer = Timer(delay, () {
+      unawaited(flushWatchQueue());
     });
   }
 
@@ -421,12 +542,14 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    final epoch = currentAccountKey;
     final batch = List<QueuedWatch>.of(_watchQueue);
     _watchQueue.clear();
     _watchSending.addAll(batch);
     watchSyncing = true;
     watchSyncError = null;
     notifyListeners();
+    unawaited(_persistWatchQueue(accountKey: epoch));
 
     final failed = <QueuedWatch>[];
     var sent = 0;
@@ -436,6 +559,7 @@ class AppState extends ChangeNotifier {
         await client.post('/history', action.body);
         sent++;
         _watchSending.remove(action);
+        unawaited(_persistWatchQueue(accountKey: epoch));
         notifyListeners();
       } catch (e) {
         watchSyncError = friendlyError(e);
@@ -447,12 +571,45 @@ class AppState extends ChangeNotifier {
     watchSyncing = false;
     lastWatchBatch = batch;
     lastWatchSyncAt = DateTime.now();
-    _watchQueue.insertAll(0, failed);
-    if (_watchQueue.isNotEmpty && failed.isEmpty) {
-      _scheduleWatchFlush();
+
+    // The account changed while the request was in flight. Put the failed
+    // actions back under the account that owned them, never into B's queue.
+    if (currentAccountKey != epoch) {
+      await _persistQueueFor(epoch, failed);
+      notifyListeners();
+      return;
     }
+
+    _watchQueue.insertAll(0, failed);
+    if (_watchQueue.isNotEmpty) {
+      if (failed.isNotEmpty) {
+        _scheduleWatchFlush(delay: _nextWatchRetryDelay());
+      } else {
+        _watchRetryAttempt = 0;
+        _scheduleWatchFlush();
+      }
+    } else {
+      _watchRetryAttempt = 0;
+    }
+    await _persistWatchQueue();
     notifyListeners();
     if (sent > 0) bumpHistory();
+  }
+
+  Future<void> _persistQueueFor(String accountKey, List<QueuedWatch> actions) async {
+    final key = _watchQueueKeyFor(accountKey);
+    final merged = <String, QueuedWatch>{
+      for (final action in _readQueueFor(accountKey)) action.key: action,
+      for (final action in actions) action.key: action,
+    };
+    if (merged.isEmpty) {
+      await _prefs.remove(key);
+      return;
+    }
+    await _prefs.setString(
+      key,
+      jsonEncode([for (final action in merged.values) action.toJson()]),
+    );
   }
 
   void _clearWatchQueue() {
@@ -465,6 +622,13 @@ class AppState extends ChangeNotifier {
     lastWatchSyncAt = null;
     watchSyncError = null;
     watchSyncing = false;
+    _watchRetryAttempt = 0;
+  }
+
+  /// Flush pending watches when the app returns to the foreground.
+  Future<void> resumeWatchQueue() async {
+    if (_watchQueue.isEmpty || watchSyncing) return;
+    await flushWatchQueue();
   }
 
   void noteMovieWatched(int tmdbId, bool watched) {
@@ -595,10 +759,29 @@ class AppState extends ChangeNotifier {
   bool _isFollowingList(Map<String, dynamic> list) =>
       (list.s('description') ?? '').contains(_kFollowingMarker);
 
+  String get _followingListKey => '$_kFollowingListIdPrefix$currentAccountKey';
+  String get _followingMirrorKey =>
+      '$_kFollowingMirrorPrefix$currentAccountKey';
+
+  Future<void> _migrateLegacyFollowingPrefs() async {
+    final legacyId = _prefs.getInt(_kLegacyFollowingListId);
+    if (legacyId != null && !_prefs.containsKey(_followingListKey)) {
+      await _prefs.setInt(_followingListKey, legacyId);
+      await _prefs.remove(_kLegacyFollowingListId);
+    }
+    final legacyMirror = _prefs.getString(_kLegacyFollowingMirror);
+    if (legacyMirror != null &&
+        legacyMirror.isNotEmpty &&
+        !_prefs.containsKey(_followingMirrorKey)) {
+      await _prefs.setString(_followingMirrorKey, legacyMirror);
+      await _prefs.remove(_kLegacyFollowingMirror);
+    }
+  }
+
   Future<int> ensureFollowingList() async {
     if (_followingListId != null) return _followingListId!;
 
-    final stored = _prefs.getInt(_kFollowingListId);
+    final stored = _prefs.getInt(_followingListKey);
     if (stored != null && await _useFollowingList(stored)) {
       return stored;
     }
@@ -620,13 +803,14 @@ class AppState extends ChangeNotifier {
       throw ApiException(0, 'Could not create the Following list');
     }
     _followingListId = id;
-    await _prefs.setInt(_kFollowingListId, id);
+    await _prefs.setInt(_followingListKey, id);
     await _restoreFollowingMirror(id);
     return id;
   }
 
   Future<void> _restoreFollowingMirror(int id) async {
-    final raw = _prefs.getString(_kFollowingMirror);
+    final raw = _prefs.getString(_followingMirrorKey) ??
+        _prefs.getString(_kLegacyFollowingMirror);
     if (raw == null || raw.isEmpty) return;
     try {
       for (final media in asMaps(jsonDecode(raw))) {
@@ -659,7 +843,7 @@ class AppState extends ChangeNotifier {
         });
       }
       _followingListId = id;
-      await _prefs.setInt(_kFollowingListId, id);
+      await _prefs.setInt(_followingListKey, id);
       return true;
     } on ApiException catch (e) {
       if (e.status == 404) return false;
@@ -677,10 +861,11 @@ class AppState extends ChangeNotifier {
       final items = list.maps('items');
       _followingItems = items;
       final media = items.map((item) => asMap(item['media'])).toList();
-      await _prefs.setString(_kFollowingMirror, jsonEncode(media));
+      await _prefs.setString(_followingMirrorKey, jsonEncode(media));
       return items;
     } catch (_) {
-      final raw = _prefs.getString(_kFollowingMirror);
+      final raw = _prefs.getString(_followingMirrorKey) ??
+          _prefs.getString(_kLegacyFollowingMirror);
       if (raw != null && raw.isNotEmpty) {
         try {
           return asMaps(jsonDecode(raw))
@@ -740,12 +925,9 @@ class AppState extends ChangeNotifier {
       throw ApiException(0, 'Enter your server URL');
     }
     final api = ApiClient(baseUrl: '$origin/api/proxy');
+    Map<String, dynamic> data;
     try {
-      final data = asMap(await api.get('/auth/has-users'));
-      if (!data.containsKey('has_users')) {
-        throw ApiException(0, 'That URL is not a Scrob server.');
-      }
-      return origin;
+      data = asMap(await api.get('/auth/has-users'));
     } on ApiException catch (e) {
       if (e.status == 401 || e.status == 404) {
         throw ApiException(e.status, 'No Scrob server found at $origin');
@@ -757,6 +939,10 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       throw ApiException(0, 'Could not connect to $origin');
     }
+    if (!data.containsKey('has_users')) {
+      throw ApiException(0, 'That URL is not a Scrob server.');
+    }
+    return origin;
   }
 
   Future<dynamic> get(String path, [Map<String, dynamic>? query]) =>
@@ -837,6 +1023,22 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// A 401 from one route does not prove the whole session is gone (a route
+  /// can be permission-gated or an API key can be limited). Confirm against
+  /// `/auth/me` before wiping credentials and the pending watch queue.
+  Future<bool> _sessionIsInvalid() async {
+    if (token == null || token!.isEmpty) return false;
+    try {
+      await client.get('/auth/me');
+      return false;
+    } on ApiException catch (error) {
+      return error.isUnauthorized;
+    } catch (_) {
+      // A network failure is not evidence that the session expired.
+      return false;
+    }
+  }
+
   Future<dynamic> _guard(Future<dynamic> Function() request) async {
     try {
       return await request();
@@ -847,11 +1049,15 @@ class AppState extends ChangeNotifier {
           try {
             return await request();
           } on ApiException catch (retryError) {
-            if (retryError.isUnauthorized) await _clearCredentials();
+            if (retryError.isUnauthorized && await _sessionIsInvalid()) {
+              await _clearCredentials();
+            }
             rethrow;
           }
         }
-        await _clearCredentials();
+        if (await _sessionIsInvalid()) {
+          await _clearCredentials();
+        }
       }
       rethrow;
     }

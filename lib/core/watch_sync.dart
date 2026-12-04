@@ -10,6 +10,25 @@ class QueuedWatch {
   final String key;
   final String label;
   final Map<String, dynamic> body;
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'label': label,
+        'body': body,
+      };
+
+  static QueuedWatch? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final key = value['key'];
+    final label = value['label'];
+    final body = value['body'];
+    if (key is! String || key.isEmpty || body is! Map) return null;
+    return QueuedWatch(
+      key: key,
+      label: label is String ? label : 'Watched item',
+      body: Map<String, dynamic>.from(body),
+    );
+  }
 }
 
 /// Turns a Home episode/movie into the payload the history endpoint expects.
