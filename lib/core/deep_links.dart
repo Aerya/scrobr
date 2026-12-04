@@ -46,7 +46,8 @@ DeepLinkTarget? parseDeepLink(String raw) {
   if (kind != 'movie' && kind != 'show' && kind != 'tv' && kind != 'series') {
     return null;
   }
-  final id = int.tryParse(segments[1]);
+  final numeric = RegExp(r'^\d+').firstMatch(segments[1])?.group(0);
+  final id = int.tryParse(numeric ?? '');
   if (id == null || id <= 0) return null;
   return DeepLinkTarget(tmdbId: id, isShow: kind != 'movie');
 }

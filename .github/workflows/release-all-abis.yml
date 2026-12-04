@@ -72,6 +72,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Require release signing
+        shell: bash
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured; refusing to ship a debug-signed build"
+            exit 1
+          fi
+
       - name: Configure release signing
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         env:

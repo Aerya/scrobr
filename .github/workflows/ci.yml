@@ -65,3 +65,10 @@ jobs:
             done
             exit 1
           }
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: warn

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -1440,6 +1441,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(app.server),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => openAbout(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: const Text('Copy diagnostics'),
+            subtitle: const Text(
+              'Server, account, queue and notification state',
+            ),
+            onTap: () async {
+              const version = String.fromEnvironment(
+                'APP_VERSION',
+                defaultValue: 'dev',
+              );
+              final text = [
+                'Scrobr $version',
+                'Server: ${app.server}',
+                'User: ${app.displayName} (${app.userId ?? 'no id'})',
+                'API-key mode: ${app.isApiKeyMode}',
+                'Queued watches: ${app.watchPendingCount}',
+                'Watch sync error: ${app.watchSyncError ?? 'none'}',
+                'Session error: ${app.sessionError ?? 'none'}',
+                'Notifications: ${app.calendarNotifications}',
+              ].join('\n');
+              await Clipboard.setData(ClipboardData(text: text));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Diagnostics copied')),
+                );
+              }
+            },
           ),
         ], _query)),
         ],
