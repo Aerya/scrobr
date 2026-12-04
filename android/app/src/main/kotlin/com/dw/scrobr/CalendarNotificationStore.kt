@@ -72,6 +72,15 @@ object CalendarNotificationStore {
     fun exactTimesEnabled(context: Context): Boolean =
         prefs(context).getBoolean("flutter.scrobr_notification_exact", true)
 
+    fun categoryEnabled(context: Context, mediaType: String): Boolean {
+        val key = if (mediaType == "movie") {
+            "flutter.scrobr_notify_movies"
+        } else {
+            "flutter.scrobr_notify_shows"
+        }
+        return prefs(context).getBoolean(key, true)
+    }
+
     fun entries(context: Context): List<CalendarNotificationEntry> {
         val raw = prefs(context).getString(ENTRIES_KEY, null) ?: return emptyList()
         return try {

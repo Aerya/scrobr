@@ -41,6 +41,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   int _seenRevision = -1;
   bool _searching = false;
   bool _initialised = false;
+  bool _selecting = false;
+  final Set<int> _selected = {};
   String _type = '';
   String _query = '';
 
@@ -175,6 +177,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  Future<void> _deleteSelected() async {
+    final ids = _selected.toList();
+    if (ids.isEmpty) return;
+    final app = ScrobScope.of(context);
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+    var deleted = 0;
+    for (final id in ids) {
+      try {
+        await app.delete('/history/event/$id');
+        deleted++;
+      } catch (_) {
+        // Keep deleting the rest; report the partial count below.
+      }
+    }
+    if (!mounted) return;
+    _reload();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          deleted == ids.length
+              ? 'Deleted $deleted entries'
+              : 'Deleted $deleted of ${ids.length} entries',
+        ),
+      ),
+    );
+  }
+
   Future<void> _confirmUnwatch(Map<String, dynamic> media) async {
     final title = media.s('show_title') ?? media.s('title') ?? 'this title';
     final ok = await showDialog<bool>(
@@ -241,6 +273,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
             : const Text('History'),
         actions: [
           IconButton(
+            tooltip: _selecting ? 'Cancel selection' : 'Select history',
+            onPressed: () => setState(() {
+              _selecting = !_selecting;
+              if (!_selecting) _selected.clear();
+            }),
+            icon: Icon(
+              _selecting
+                  ? Icons.close_rounded
+                  : Icons.checklist_rounded,
+            ),
+          ),
+          IconButton(
             onPressed: () {
               setState(() => _searching = !_searching);
               if (!_searching) {
@@ -255,6 +299,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: _selecting
+          ? BottomAppBar(
+              child: Row(
+                children: [
+                  Text('${_selected.length} selected'),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _selected.isEmpty ? null : _deleteSelected,
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            )
+          : null,
       body: Column(
         children: [
           Padding(
@@ -339,9 +397,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     Widget tileFor(Map<String, dynamic> event, {bool compact = false}) {
+      final id = event.i('id');
       return _HistoryTile(
         event: event,
         compact: compact,
+        selectable: _selecting && id != null,
+        selected: id != null && _selected.contains(id),
+        onSelect: id == null
+            ? null
+            : () => setState(() {
+                  if (!_selected.add(id)) _selected.remove(id);
+                }),
         onTap: () => openMedia(context, asMap(event['media'])),
         onDelete: () {
           final id = event.i('id');
@@ -448,10 +514,16 @@ class _HistoryTile extends StatelessWidget {
     required this.onDelete,
     required this.onUnwatch,
     this.compact = false,
+    this.selectable = false,
+    this.selected = false,
+    this.onSelect,
   });
 
   /// Slimmer variant used inside an expanded group of episodes.
   final bool compact;
+  final bool selectable;
+  final bool selected;
+  final VoidCallback? onSelect;
 
   final Map<String, dynamic> event;
   final VoidCallback onTap;
@@ -482,7 +554,7 @@ class _HistoryTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(kRadius),
         child: InkWell(
           borderRadius: BorderRadius.circular(kRadius),
-          onTap: onTap,
+          onTap: selectable ? onSelect : onTap,
           child: Container(
         padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
         decoration: BoxDecoration(
@@ -492,6 +564,11 @@ class _HistoryTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (selectable)
+              Checkbox(
+                value: selected,
+                onChanged: (_) => onSelect?.call(),
+              ),
             SizedBox(
               width: compact ? 44 : 58,
               height: compact ? 66 : 87,

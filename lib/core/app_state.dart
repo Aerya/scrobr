@@ -29,6 +29,8 @@ const _kCalendarDays = 'scrobr_calendar_days';
 const _kCalendarNotifications = 'scrobr_calendar_notifications';
 const _kNotificationMinutes = 'scrobr_notification_minutes';
 const _kNotificationExact = 'scrobr_notification_exact';
+const _kNotifyShows = 'scrobr_notify_shows';
+const _kNotifyMovies = 'scrobr_notify_movies';
 const _kFollowingListIdPrefix = 'scrobr_following_list_id:';
 const _kFollowingMirrorPrefix = 'scrobr_following_mirror:';
 const _kLegacyFollowingListId = 'scrobr_following_list_id';
@@ -59,6 +61,8 @@ class AppState extends ChangeNotifier {
   bool calendarNotifications = false;
   int calendarNotificationMinutes = defaultCalendarNotificationMinutes;
   bool calendarExactTimes = true;
+  bool notifyShows = true;
+  bool notifyMovies = true;
   int calendarDays = 21;
   String accentId = defaultAccentId;
   String? accentSolidId;
@@ -133,6 +137,8 @@ class AppState extends ChangeNotifier {
         .clamp(0, 24 * 60 - 1)
         .toInt();
     calendarExactTimes = _prefs.getBool(_kNotificationExact) ?? true;
+    notifyShows = _prefs.getBool(_kNotifyShows) ?? true;
+    notifyMovies = _prefs.getBool(_kNotifyMovies) ?? true;
     calendarDays = ((_prefs.getInt(_kCalendarDays) ?? 21).clamp(1, 90)).toInt();
     accentId = _prefs.getString(accentPrefKey) ?? defaultAccentId;
     accentSolidId = _prefs.getString(accentSolidPrefKey);
@@ -747,6 +753,20 @@ class AppState extends ChangeNotifier {
   }
 
   /// When on, the background worker asks TVmaze for exact episode air times.
+  Future<void> setNotifyShows(bool enabled) async {
+    notifyShows = enabled;
+    await _prefs.setBool(_kNotifyShows, enabled);
+    await CalendarNotifications.reschedule();
+    notifyListeners();
+  }
+
+  Future<void> setNotifyMovies(bool enabled) async {
+    notifyMovies = enabled;
+    await _prefs.setBool(_kNotifyMovies, enabled);
+    await CalendarNotifications.reschedule();
+    notifyListeners();
+  }
+
   Future<void> setCalendarExactTimes(bool enabled) async {
     calendarExactTimes = enabled;
     await _prefs.setBool(_kNotificationExact, enabled);

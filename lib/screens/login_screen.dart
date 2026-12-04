@@ -9,6 +9,7 @@ import '../core/server_security.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../core/friendly_error.dart';
+import 'qr_scan_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -110,6 +111,22 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (_) => _TwoFactorDialog(app: app, tempToken: tempToken),
     );
     return result == true;
+  }
+
+  Future<void> _scanServerQr() async {
+    final raw = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const QrScanScreen()),
+    );
+    if (raw == null || !mounted) return;
+    final parsed = parseQrPayload(raw);
+    setState(() {
+      if (parsed.server != null) _serverUrl.text = parsed.server!;
+      if (parsed.apiKey != null) {
+        _apiKey.text = parsed.apiKey!;
+        _apiKeyMode = true;
+      }
+    });
   }
 
   Future<void> _pasteServer() async {
@@ -381,6 +398,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: _pasteServer,
                               icon: const Icon(Icons.content_paste_rounded),
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _scanServerQr,
+                            icon: const Icon(Icons.qr_code_scanner_rounded),
+                            label: const Text('Scan server QR'),
                           ),
                         ),
                         if (httpHint != null) ...[

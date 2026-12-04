@@ -907,6 +907,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: () => _pickNotificationTime(app),
       ),
       SwitchListTile(
+        title: const Text('Show releases'),
+        subtitle: const Text('Episodes from followed shows'),
+        value: app.notifyShows,
+        onChanged: (value) => app.setNotifyShows(value),
+      ),
+      SwitchListTile(
+        title: const Text('Movie releases'),
+        subtitle: const Text('Movies from your followed/tracked list'),
+        value: app.notifyMovies,
+        onChanged: (value) => app.setNotifyMovies(value),
+      ),
+      SwitchListTile(
         title: const Text('Exact episode air times'),
         subtitle: const Text(
           'Looks up TVmaze’s public schedule (no key needed) and converts '

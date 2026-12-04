@@ -48,6 +48,10 @@ object CalendarNotifier {
         test: Boolean = false,
     ): Boolean {
         createChannel(context)
+        if (!test && !CalendarNotificationStore.categoryEnabled(context, entry.mediaType)) {
+            NotificationLog.add(context, "notifier", "skipped disabled category ${entry.mediaType}")
+            return false
+        }
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) {
             NotificationLog.add(

@@ -104,6 +104,9 @@ object CalendarNotificationScheduler {
         val now = System.currentTimeMillis()
         val desired = LinkedHashMap<String, FirePlan>()
         for (entry in CalendarNotificationStore.entries(context)) {
+            if (!CalendarNotificationStore.categoryEnabled(context, entry.mediaType)) {
+                continue
+            }
             if (entry.firedAt != null) continue
             val plan = firePlanOrNull(context, entry, now) ?: continue
             desired[entry.key] = plan
