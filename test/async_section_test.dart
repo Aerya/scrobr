@@ -14,6 +14,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
     expect(find.text('ready'), findsOneWidget);
 
     await tester.pumpWidget(
