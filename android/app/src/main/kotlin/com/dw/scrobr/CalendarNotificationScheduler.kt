@@ -28,7 +28,7 @@ object CalendarNotificationScheduler {
 
     private const val REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000L
     private const val CATCH_UP_DELAY_MS = 60_000L
-    private const val CATCH_UP_WINDOW_MS = 12 * 60 * 60 * 1000L
+    private const val CATCH_UP_WINDOW_MS = 15 * 60 * 1000L
     private const val MAX_HORIZON_MS = 15L * 24 * 60 * 60 * 1000L
 
     private fun workManager(context: Context): WorkManager {
@@ -161,9 +161,9 @@ object CalendarNotificationScheduler {
 
     /**
      * The epoch an entry should fire at, or null when it is already past.
-     * Date-only releases that already passed the configured time *today* get
-     * one catch-up alarm, so enabling the feature at noon still delivers one
-     * alert per item released that day.
+     * Date-only releases that passed the configured time *today* get one
+     * short catch-up alarm (within 15 minutes), so a worker that runs hours
+     * later does not post a stale notification at an arbitrary time.
      */
     data class FirePlan(val at: Long, val catchUp: Boolean)
 

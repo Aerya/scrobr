@@ -17,6 +17,7 @@ class MediaRow extends StatelessWidget {
     required this.items,
     this.onSeeAll,
     this.onWatchToggle,
+    this.onItemTap,
     this.width = 124,
     this.height = 252,
   });
@@ -25,6 +26,7 @@ class MediaRow extends StatelessWidget {
   final List<Map<String, dynamic>> items;
   final VoidCallback? onSeeAll;
   final Future<void> Function(Map<String, dynamic>)? onWatchToggle;
+  final Future<void> Function(Map<String, dynamic>)? onItemTap;
   final double width;
   final double height;
 
@@ -48,6 +50,7 @@ class MediaRow extends StatelessWidget {
             itemBuilder: (_, i) => MediaCard(
               item: items[i],
               width: width,
+              onTap: onItemTap == null ? null : () => onItemTap!(items[i]),
               onWatchToggle: onWatchToggle == null
                   ? null
                   : () => onWatchToggle!(items[i]),

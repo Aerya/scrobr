@@ -51,6 +51,18 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.dispose();
   }
 
+  Widget _tvmazeDiscoveryTile(AppState app) {
+    return SwitchListTile(
+      title: const Text('TVmaze Asian dramas (experimental)'),
+      subtitle: const Text(
+        'Adds an airing Korean, Chinese and Japanese drama list to '
+        'Discover → Shows. Off by default.',
+      ),
+      value: app.tvmazeDiscovery,
+      onChanged: (value) => app.setTvmazeDiscovery(value),
+    );
+  }
+
   Widget _buildSearch() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -975,6 +987,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               value: app.showLibraryTab,
               onChanged: (v) => app.setShowLibraryTab(v),
             ),
+            _tvmazeDiscoveryTile(app),
             const _Section('Notifications'),
             ..._notificationTiles(app),
             ListTile(
@@ -1167,6 +1180,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   onChanged: (v) => app.setShowLibraryTab(v),
                 ),
                 const _Section('Preferences'),
+                _tvmazeDiscoveryTile(app),
                 SwitchListTile(
                   title: const Text('Blur explicit artwork'),
                   value: settings.b('blur_explicit'),

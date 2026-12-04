@@ -34,6 +34,7 @@ const _kCalendarDays = 'scrobr_calendar_days';
 const _kCalendarNotifications = 'scrobr_calendar_notifications';
 const _kNotificationMinutes = 'scrobr_notification_minutes';
 const _kNotificationExact = 'scrobr_notification_exact';
+const _kTvmazeDiscovery = 'scrobr_tvmaze_discovery';
 const _kNotifyShows = 'scrobr_notify_shows';
 const _kNotifyMovies = 'scrobr_notify_movies';
 const _kFollowingListIdPrefix = 'scrobr_following_list_id:';
@@ -66,6 +67,7 @@ class AppState extends ChangeNotifier {
   bool calendarNotifications = false;
   int calendarNotificationMinutes = defaultCalendarNotificationMinutes;
   bool calendarExactTimes = true;
+  bool tvmazeDiscovery = false;
   bool notifyShows = true;
   bool notifyMovies = true;
   int calendarDays = 21;
@@ -143,6 +145,7 @@ class AppState extends ChangeNotifier {
             .clamp(0, 24 * 60 - 1)
             .toInt();
     calendarExactTimes = _prefs.getBool(_kNotificationExact) ?? true;
+    tvmazeDiscovery = _prefs.getBool(_kTvmazeDiscovery) ?? false;
     notifyShows = _prefs.getBool(_kNotifyShows) ?? true;
     notifyMovies = _prefs.getBool(_kNotifyMovies) ?? true;
     calendarDays = ((_prefs.getInt(_kCalendarDays) ?? 21).clamp(1, 90)).toInt();
@@ -508,6 +511,12 @@ class AppState extends ChangeNotifier {
     await _clearCredentials(notify: false);
     server = next;
     await _prefs.setString(_kServer, next);
+    notifyListeners();
+  }
+
+  Future<void> setTvmazeDiscovery(bool value) async {
+    tvmazeDiscovery = value;
+    await _prefs.setBool(_kTvmazeDiscovery, value);
     notifyListeners();
   }
 

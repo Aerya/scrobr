@@ -10,6 +10,7 @@ import '../core/format.dart';
 import '../core/nav.dart';
 import '../widgets/swipe_pages.dart';
 import '../core/theme.dart';
+import '../core/tvmaze_discovery.dart';
 import '../widgets/common.dart';
 import 'browse_screen.dart';
 import '../core/friendly_error.dart';
@@ -23,6 +24,7 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String _type = 'movie';
+  bool _tvmazeDiscovery = false;
   final Map<String, Future<_DiscoverData>> _futures = {};
 
   @override
@@ -72,7 +74,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           'status': 'Returning Series',
           'page': 1,
         }, ttl),
-      if (!isMovie) _loadTrendingAsianDramas(app),
+      if (!isMovie && app.tvmazeDiscovery) TvmazeDiscovery(app).load(),
     ]);
     if (results.every((result) => result == null)) {
       throw Exception('Could not load discovery');
@@ -87,83 +89,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       streaming: asMaps(asMap(results[6])['results']),
       trailers: asMaps(asMap(results[7])['results']),
       kdramas: isMovie ? const [] : asMaps(asMap(results[8])['results']),
-      trendingAsian: isMovie
+      trendingAsian: isMovie || !app.tvmazeDiscovery
           ? const []
           : (results[9] as List<Map<String, dynamic>>),
     );
-  }
-
-  /// Currently airing Korean/Chinese/Japanese dramas.
-  ///
-  /// The server's `trending` category is a single global TMDB page that is
-  /// language-filtered afterwards, so it returned long-running franchises
-  /// (Kamen Rider 1971) and anime. Instead ask for `popular` per language,
-  /// restricted to shows that premiered this/last year and are still
-  /// "Returning Series" (what TMDB calls a show that is on air). Titles that
-  /// also appear in the global on-air feeds are ranked first, then the rest
-  /// are interleaved ko/zh/ja so one country cannot fill the row.
-  Future<List<Map<String, dynamic>>> _loadTrendingAsianDramas(
-    AppState app,
-  ) async {
-    final year = DateTime.now().year;
-    const ttl = discoverCacheTtl;
-    const languages = ['ko', 'zh', 'ja'];
-    final years = [year, year - 1];
-    final lists = await Future.wait([
-      for (final language in languages)
-        for (final y in years)
-          app.tryGet('/media/tmdb/list', {
-            'type': 'series',
-            'category': 'popular',
-            'genre': ['Drama'],
-            'original_language': language,
-            'year': [y],
-            'status': 'Returning Series',
-            'page': 1,
-          }, ttl),
-    ]);
-    final airing = await Future.wait([
-      app.tryGet('/media/on-air-today', {'page': 1}, ttl),
-      app.tryGet('/media/on-air-today', {'page': 2}, ttl),
-      app.tryGet('/media/on-air-this-week', null, ttl),
-    ]);
-    final airingIds = <int>{};
-    for (final raw in airing) {
-      for (final item in asMaps(asMap(raw)['results'])) {
-        final id = item.i('tmdb_id');
-        if (id != null) airingIds.add(id);
-      }
-    }
-    // One queue per language, this-year first (lists are ordered ko:y,y-1,...).
-    final queues = <List<Map<String, dynamic>>>[];
-    final seen = <int>{};
-    for (var l = 0; l < languages.length; l++) {
-      final queue = <Map<String, dynamic>>[];
-      for (var k = 0; k < years.length; k++) {
-        final raw = lists[l * years.length + k];
-        for (final item in asMaps(asMap(raw)['results'])) {
-          final id = item.i('tmdb_id');
-          if (id != null && seen.add(id)) queue.add(item);
-        }
-      }
-      queues.add(queue);
-    }
-    final matched = <Map<String, dynamic>>[];
-    for (final queue in queues) {
-      matched.addAll(queue.where((i) => airingIds.contains(i.i('tmdb_id'))));
-      queue.removeWhere((i) => airingIds.contains(i.i('tmdb_id')));
-    }
-    final result = <Map<String, dynamic>>[...matched];
-    var index = 0;
-    while (result.length < 20 && queues.any((q) => index < q.length)) {
-      for (final queue in queues) {
-        if (index < queue.length && result.length < 20) {
-          result.add(queue[index]);
-        }
-      }
-      index++;
-    }
-    return result;
   }
 
   Future<void> _reload() async {
@@ -249,6 +178,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Widget _buildPage(String type) {
+    final app = ScrobScope.of(context);
+    if (_tvmazeDiscovery != app.tvmazeDiscovery) {
+      _tvmazeDiscovery = app.tvmazeDiscovery;
+      _futures.clear();
+    }
     final future = _futures.putIfAbsent(type, () => _load(type));
     return FutureBuilder<_DiscoverData>(
       future: future,
@@ -298,6 +232,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 MediaRow(
                   title: 'Trending Asian Dramas',
                   items: data.trendingAsian,
+                  onItemTap: app.tvmazeDiscovery
+                      ? (item) => TvmazeDiscovery(app).open(context, item)
+                      : null,
                 ),
                 MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
               ],

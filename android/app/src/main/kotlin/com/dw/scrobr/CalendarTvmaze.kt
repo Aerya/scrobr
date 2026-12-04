@@ -11,8 +11,10 @@ import java.net.URL
  *
  * Scrob's calendar (and TMDB) only expose an air *date*. TVmaze publishes an
  * `airstamp` for most episodes, which is a real UTC instant and converts to the
- * phone's local clock correctly. No key or account is required; only the show's
- * public TVDB id is sent.
+ * phone's local clock correctly. Streaming-only shows are excluded because
+ * TVmaze often stores a broadcast slot rather than the service release instant
+ * (Disney+ Percy Jackson is four hours off), so those use the date fallback.
+ * No key or account is required; only the show's public TVDB id is sent.
  */
 object CalendarTvmaze {
     private const val CACHE_KEY = "flutter.scrobr_notification_tvmaze_cache"
@@ -22,11 +24,13 @@ object CalendarTvmaze {
     private const val TVDB_NEGATIVE_TTL_MS = 24 * 60 * 60 * 1000L
     private const val RATE_LIMIT_MS = 300L
     private const val MAX_CACHE = 300
+    private const val UNKNOWN_TIME_MINUTES = 9 * 60
 
     private data class ShowCache(
         val at: Long,
         val showId: Long?,
         val episodes: Map<String, Long>,
+        val webOnly: Boolean,
     )
 
     /**
@@ -81,12 +85,14 @@ object CalendarTvmaze {
 
         for ((tvdbId, entries) in grouped) {
             val cached = readShowCache(showCache, tvdbId)
+            var webOnly = cached?.webOnly == true
             val episodes = if (cached != null && now - cached.at < SHOW_TTL_MS) {
                 cached.episodes
             } else {
                 try {
                     val fetched = fetchShow(context, tvdbId, now)
                     showsFetched++
+                    webOnly = fetched.webOnly
                     writeShowCache(showCache, tvdbId, fetched)
                     fetched.episodes
                 } catch (error: Exception) {
@@ -96,6 +102,27 @@ object CalendarTvmaze {
                 }
             }
             if (episodes == null) continue
+            if (webOnly) {
+                // Streaming release times are not reliable on TVmaze. Use the
+                // agreed 09:00 local fallback instead of trusting a possibly
+                // wrong broadcast slot.
+                for (entry in entries) {
+                    val fallback = CalendarTime.millisAtLocal(
+                        entry.releaseDate,
+                        UNKNOWN_TIME_MINUTES,
+                    ) ?: continue
+                    CalendarNotificationStore.update(
+                        context,
+                        entry.copy(
+                            exactAt = fallback,
+                            exactSource = "fallback9",
+                            updatedAt = now,
+                        ),
+                    )
+                    updated++
+                }
+                continue
+            }
 
             for (entry in entries) {
                 val season = entry.seasonNumber
@@ -142,16 +169,19 @@ object CalendarTvmaze {
             context,
             "https://api.tvmaze.com/lookup/shows?thetvdb=$tvdbId",
         )
-            ?: return ShowCache(now, null, emptyMap())
+            ?: return ShowCache(now, null, emptyMap(), false)
         val root = JSONObject(lookup)
         val showId = root.optLong("id", Long.MIN_VALUE)
-            .takeIf { it != Long.MIN_VALUE } ?: return ShowCache(now, null, emptyMap())
+            .takeIf { it != Long.MIN_VALUE }
+            ?: return ShowCache(now, null, emptyMap(), false)
+        val webOnly = root.optJSONObject("network") == null &&
+            root.optJSONObject("webChannel") != null
 
         sleepBetweenRequests()
         val rawEpisodes = httpGet(
             context,
             "https://api.tvmaze.com/shows/$showId/episodes",
-        ) ?: return ShowCache(now, showId, emptyMap())
+        ) ?: return ShowCache(now, showId, emptyMap(), webOnly)
         val array = org.json.JSONArray(rawEpisodes)
         val episodes = mutableMapOf<String, Long>()
         for (index in 0 until array.length()) {
@@ -162,7 +192,7 @@ object CalendarTvmaze {
                 ?: continue
             episodes["$season:$episode"] = airtime
         }
-        return ShowCache(now, showId, episodes)
+        return ShowCache(now, showId, episodes, webOnly)
     }
 
     private fun resolveTvdbId(
@@ -249,7 +279,7 @@ object CalendarTvmaze {
                 if (airtime > 0) episodes[key] = airtime
             }
         }
-        return ShowCache(at, showId, episodes)
+        return ShowCache(at, showId, episodes, value.optBoolean("web_only", false))
     }
 
     private fun writeShowCache(cache: JSONObject, tvdbId: Long, value: ShowCache) {
@@ -260,6 +290,7 @@ object CalendarTvmaze {
             JSONObject().apply {
                 put("at", value.at)
                 put("show_id", value.showId ?: 0L)
+                put("web_only", value.webOnly)
                 put("episodes", episodes)
             },
         )
