@@ -46,7 +46,10 @@ int _showTmdb(Map<String, dynamic> item) =>
 String _showTitle(Map<String, dynamic> item) =>
     item.s('show_title') ?? item.s('title') ?? '';
 
-String? _lastWatched(Map<String, dynamic> item, Map<int, Map<String, dynamic>> progress) {
+String? _lastWatched(
+  Map<String, dynamic> item,
+  Map<int, Map<String, dynamic>> progress,
+) {
   return item.s('last_watched_at') ??
       progress[_showTmdb(item)]?.s('last_watched_at');
 }
@@ -79,7 +82,10 @@ List<Map<String, dynamic>> sortShows(
     int cmp;
     switch (sort) {
       case HomeSort.lastWatched:
-        cmp = _compareText(_lastWatched(b, progress), _lastWatched(a, progress));
+        cmp = _compareText(
+          _lastWatched(b, progress),
+          _lastWatched(a, progress),
+        );
         break;
       case HomeSort.recentlyAdded:
         final aDate = addedAt[_showTmdb(a)] ?? _lastWatched(a, progress);

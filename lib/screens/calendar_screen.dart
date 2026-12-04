@@ -75,16 +75,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     // Server calendar and followed-show details are independent; fetch them
     // together instead of waiting for one before starting the other.
     var followedComplete = true;
-    final followedFuture = followedCalendarEntries(
-      app,
-      days: app.calendarDays,
-    ).catchError((Object error) {
-      followedComplete = false;
-      return <Map<String, dynamic>>[];
-    });
-    final data = asMap(
-      await app.get('/calendar', {'days': app.calendarDays}),
-    );
+    final followedFuture = followedCalendarEntries(app, days: app.calendarDays)
+        .catchError((Object error) {
+          followedComplete = false;
+          return <Map<String, dynamic>>[];
+        });
+    final data = asMap(await app.get('/calendar', {'days': app.calendarDays}));
     final calendar = asMap(data['calendar']);
     final merged = mergeCalendarNotificationSources(
       server: calendar.maps('entries'),
@@ -96,11 +92,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _saveCache(app, data);
     // The native scheduler only sees /calendar on its own; this is the only
     // path that also hands it followed-only movies and shows.
-    unawaited(syncCalendarNotificationsForApp(
-      app,
-      entries: merged,
-      replace: followedComplete,
-    ));
+    unawaited(
+      syncCalendarNotificationsForApp(
+        app,
+        entries: merged,
+        replace: followedComplete,
+      ),
+    );
     return data;
   }
 
@@ -139,7 +137,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not refresh calendar: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not refresh calendar: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -192,8 +192,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 const Expanded(
                   child: EmptyState(
                     title: 'Nothing airing',
-                    body:
-                        'Collect or follow a show, or mark an episode watched, and its upcoming episodes will appear here.',
+                    body: 'Collect or follow a show, or mark an episode watched, and its upcoming episodes will appear here.',
                     icon: Icons.calendar_month_outlined,
                   ),
                 ),
@@ -285,11 +284,7 @@ class _CalendarShowGroup extends StatelessWidget {
           SizedBox(
             width: 46,
             height: 69,
-            child: Poster(
-              url: poster,
-              title: first.s('show_title'),
-              radius: 7,
-            ),
+            child: Poster(url: poster, title: first.s('show_title'), radius: 7),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -316,14 +311,14 @@ class _CalendarShowGroup extends StatelessWidget {
                     onTap: showId == null || season == null || episode == null
                         ? null
                         : () => pushScreen(
-                              context,
-                              EpisodeScreen(
-                                showTmdbId: showId,
-                                seasonNumber: season,
-                                episodeNumber: episode,
-                                showTitle: entry.s('show_title'),
-                              ),
+                            context,
+                            EpisodeScreen(
+                              showTmdbId: showId,
+                              seasonNumber: season,
+                              episodeNumber: episode,
+                              showTitle: entry.s('show_title'),
                             ),
+                          ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(
@@ -383,11 +378,7 @@ class _CalendarMovieGroup extends StatelessWidget {
             SizedBox(
               width: 46,
               height: 69,
-              child: Poster(
-                url: poster,
-                title: entry.s('title'),
-                radius: 7,
-              ),
+              child: Poster(url: poster, title: entry.s('title'), radius: 7),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -433,12 +424,27 @@ class _DateHeader extends StatelessWidget {
   final int count;
 
   static const _weekdays = [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-    'Friday', 'Saturday', 'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
   ];
   static const _months = [
-    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+    'JAN',
+    'FEB',
+    'MAR',
+    'APR',
+    'MAY',
+    'JUN',
+    'JUL',
+    'AUG',
+    'SEP',
+    'OCT',
+    'NOV',
+    'DEC',
   ];
 
   @override
@@ -510,7 +516,6 @@ class _DateHeader extends StatelessWidget {
     );
   }
 }
-
 
 /// Status marker, not a button: a bell on a soft accent tint, so it no longer
 /// shares the grey tag look of tappable chips.

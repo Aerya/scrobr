@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
 import '../core/nav.dart';
+import '../core/timing.dart';
 import '../widgets/common.dart';
 import '../core/friendly_error.dart';
 
@@ -43,10 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _type = widget.initialType;
     _focus.requestFocus();
     _loadRecent();
-    _speech.initialize(
-      onStatus: (_) {},
-      onError: (_) {},
-    ).then((available) {
+    _speech.initialize(onStatus: (_) {}, onError: (_) {}).then((available) {
       if (mounted) setState(() => _speechAvailable = available);
     });
     _scroll.addListener(() {
@@ -106,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     if (q == _query) return;
     _query = q;
-    _debounce = Timer(const Duration(milliseconds: 350), () {
+    _debounce = Timer(searchDebounce, () {
       if (mounted) _search(reset: true);
     });
   }
@@ -149,20 +147,20 @@ class _SearchScreenState extends State<SearchScreen> {
     final app = ScrobScope.of(context);
     try {
       if (type == 'user') {
-        final data = asMap(
-          await app.get('/profile/search', {'q': query}),
-        );
+        final data = asMap(await app.get('/profile/search', {'q': query}));
         if (!mounted || requestId != _requestId) return;
         setState(() {
           _users = data.maps('results');
           _totalPages = 1;
         });
       } else {
-        final data = asMap(await app.get('/media/search', {
-          'q': query,
-          'type': type,
-          'page': page,
-        }));
+        final data = asMap(
+          await app.get('/media/search', {
+            'q': query,
+            'type': type,
+            'page': page,
+          }),
+        );
         if (!mounted || requestId != _requestId) return;
         setState(() {
           _results.addAll(data.maps('results'));
@@ -222,7 +220,9 @@ class _SearchScreenState extends State<SearchScreen> {
             _search(reset: true);
           },
           decoration: InputDecoration(
-            hintText: _type == 'user' ? 'Search people' : 'Search movies, shows, people',
+            hintText: _type == 'user'
+                ? 'Search people'
+                : 'Search movies, shows, people',
             prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
             suffixIcon: _controller.text.isEmpty
@@ -249,15 +249,16 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SegmentedTabs<String>(segments: const [
-                  ButtonSegment(value: 'movie', label: Text('Movies')),
-                  ButtonSegment(value: 'series', label: Text('Shows')),
-                  ButtonSegment(value: 'person', label: Text('People')),
-                  ButtonSegment(value: 'user', label: Text('Users')),
-                ],
-                selected: {_type},
-                onSelectionChanged: (value) => _setType(value.first),
-              ),
+            child: SegmentedTabs<String>(
+              segments: const [
+                ButtonSegment(value: 'movie', label: Text('Movies')),
+                ButtonSegment(value: 'series', label: Text('Shows')),
+                ButtonSegment(value: 'person', label: Text('People')),
+                ButtonSegment(value: 'user', label: Text('Users')),
+              ],
+              selected: {_type},
+              onSelectionChanged: (value) => _setType(value.first),
+            ),
           ),
           Expanded(child: _buildResults()),
         ],
@@ -270,8 +271,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (_recent.isEmpty) {
         return const EmptyState(
           title: 'Find something to watch',
-          body:
-              'Search TMDB for movies, shows and people, or find other Scrob users.',
+          body: 'Search TMDB for movies, shows and people, or find other Scrob users.',
           icon: Icons.search_rounded,
         );
       }
@@ -293,8 +293,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   label: Text(query),
                   onPressed: () {
                     _controller.text = query;
-                    _controller.selection =
-                        TextSelection.collapsed(offset: query.length);
+                    _controller.selection = TextSelection.collapsed(
+                      offset: query.length,
+                    );
                     _query = query;
                     _search(reset: true);
                   },
@@ -389,10 +390,8 @@ class _SearchScreenState extends State<SearchScreen> {
         }
         final item = _results[index];
         return LayoutBuilder(
-          builder: (context, constraints) => MediaCard(
-            item: item,
-            width: constraints.maxWidth,
-          ),
+          builder: (context, constraints) =>
+              MediaCard(item: item, width: constraints.maxWidth),
         );
       },
     );

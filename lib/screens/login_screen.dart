@@ -87,7 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
         if (result['requires_2fa'] == true) {
           final temp = result.s('temp_token');
           if (temp == null || temp.isEmpty) {
-            throw ApiException(0, 'Server did not return a 2FA challenge token');
+            throw ApiException(
+              0,
+              'Server did not return a 2FA challenge token',
+            );
           }
           final ok = await _promptTwoFactor(temp);
           if (!ok) return;
@@ -197,9 +200,9 @@ class _LoginScreenState extends State<LoginScreen> {
       _registrationChecked = false;
       await _checkRegistration();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Server set to ${app.server}')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Server set to ${app.server}')));
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -237,15 +240,13 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     if (ok == true) {
       try {
-        final result = asMap(await ApiClient(baseUrl: app.proxyUrl).post(
-          '/auth/forgot-password',
-          {'email': email.text.trim()},
-        ));
+        final result = asMap(
+          await ApiClient(baseUrl: app.proxyUrl)
+              .post('/auth/forgot-password', {'email': email.text.trim()}),
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result.s('message') ?? 'Check your email'),
-            ),
+            SnackBar(content: Text(result.s('message') ?? 'Check your email')),
           );
         }
       } on ApiException catch (e) {
@@ -314,7 +315,9 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Account created. Check your email if validation is on.'),
+          content: Text(
+            'Account created. Check your email if validation is on.',
+          ),
         ),
       );
       _username.text = username.text.trim();
@@ -342,7 +345,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const _BrandHeader(
-                    subtitle: 'Connect to your own Scrob server to get started.',
+                    subtitle:
+                        'Connect to your own Scrob server to get started.',
                   ),
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -501,115 +505,124 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                        SegmentedTabs<bool>(segments: const [
-                            ButtonSegment(value: false, label: Text('Password')),
-                            ButtonSegment(value: true, label: Text('API key')),
-                          ],
-                          selected: {_apiKeyMode},
-                          onSelectionChanged: (value) => setState(() {
-                            _apiKeyMode = value.first;
-                            _error = null;
-                          }),
-                        ),
-                        const SizedBox(height: 18),
-                        if (_apiKeyMode) ...[
-                          TextField(
-                            controller: _apiKey,
-                            obscureText: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Scrob API key',
-                              hintText: 'Paste your API key',
-                              prefixIcon: Icon(Icons.key_rounded),
+                          SegmentedTabs<bool>(
+                            segments: const [
+                              ButtonSegment(
+                                value: false,
+                                label: Text('Password'),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text('API key'),
+                              ),
+                            ],
+                            selected: {_apiKeyMode},
+                            onSelectionChanged: (value) => setState(() {
+                              _apiKeyMode = value.first;
+                              _error = null;
+                            }),
+                          ),
+                          const SizedBox(height: 18),
+                          if (_apiKeyMode) ...[
+                            TextField(
+                              controller: _apiKey,
+                              obscureText: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Scrob API key',
+                                hintText: 'Paste your API key',
+                                prefixIcon: Icon(Icons.key_rounded),
+                              ),
+                              onSubmitted: (_) => _submit(),
                             ),
-                            onSubmitted: (_) => _submit(),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'API-key sessions can browse, track and sync data. '
-                            'Account, comments and admin settings need a password login.',
-                            style: TextStyle(color: kMuted, fontSize: 11),
-                          ),
-                        ] else ...[
-                          TextField(
-                            controller: _username,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.username],
-                            decoration: const InputDecoration(
-                              labelText: 'Username',
-                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'API-key sessions can browse, track and sync data. '
+                              'Account, comments and admin settings need a password login.',
+                              style: TextStyle(color: kMuted, fontSize: 11),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: _password,
-                            obscureText: _obscure,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.password],
-                            onSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
-                              suffixIcon: IconButton(
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
-                                icon: Icon(
-                                  _obscure
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
+                          ] else ...[
+                            TextField(
+                              controller: _username,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.username],
+                              decoration: const InputDecoration(
+                                labelText: 'Username',
+                                prefixIcon: Icon(Icons.person_outline_rounded),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _password,
+                              obscureText: _obscure,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              onSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                ),
+                                suffixIcon: IconButton(
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
+                                  icon: Icon(
+                                    _obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            dense: true,
-                            value: _remember,
-                            onChanged: (v) =>
-                                setState(() => _remember = v ?? true),
-                            title: const Text(
-                              'Stay logged in',
-                              style: TextStyle(fontSize: 12),
+                            const SizedBox(height: 4),
+                            CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              value: _remember,
+                              onChanged: (v) =>
+                                  setState(() => _remember = v ?? true),
+                              title: const Text(
+                                'Stay logged in',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              controlAffinity: ListTileControlAffinity.leading,
                             ),
-                            controlAffinity: ListTileControlAffinity.leading,
-                          ),
-                        ],
-                        if (_error != null) ...[
-                          const SizedBox(height: 10),
-                          _ErrorBanner(_error!),
-                        ],
-                        const SizedBox(height: 14),
-                        FilledButton(
-                          onPressed: _busy ? null : _submit,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(52),
-                          ),
-                          child: _busy
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(_apiKeyMode ? 'Connect' : 'Sign in'),
-                        ),
-                        if (_registrationEnabled && !_apiKeyMode) ...[
-                          const SizedBox(height: 8),
-                          TextButton(
-                            onPressed: _busy ? null : _register,
-                            child: const Text('Create an account'),
-                          ),
-                        ],
-                        if (!_apiKeyMode)
-                          TextButton(
-                            onPressed: _busy ? null : _forgotPassword,
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(fontSize: 11),
+                          ],
+                          if (_error != null) ...[
+                            const SizedBox(height: 10),
+                            _ErrorBanner(_error!),
+                          ],
+                          const SizedBox(height: 14),
+                          FilledButton(
+                            onPressed: _busy ? null : _submit,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
                             ),
+                            child: _busy
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(_apiKeyMode ? 'Connect' : 'Sign in'),
                           ),
+                          if (_registrationEnabled && !_apiKeyMode) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _busy ? null : _register,
+                              child: const Text('Create an account'),
+                            ),
+                          ],
+                          if (!_apiKeyMode)
+                            TextButton(
+                              onPressed: _busy ? null : _forgotPassword,
+                              child: const Text(
+                                'Forgot password?',
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -771,11 +784,8 @@ class _BrandHeader extends StatelessWidget {
               'assets/scrobr.svg',
               width: 84,
               height: 84,
-              placeholderBuilder: (_) => Icon(
-                Icons.movie_filter_rounded,
-                size: 76,
-                color: kAccent,
-              ),
+              placeholderBuilder: (_) =>
+                  Icon(Icons.movie_filter_rounded, size: 76, color: kAccent),
             ),
           ],
         ),

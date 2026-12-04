@@ -37,10 +37,10 @@ class _PersonScreenState extends State<PersonScreen> {
     if (_loading) return;
     setState(() => _loading = true);
     try {
-      final data = asMap(await ScrobScope.of(context).get(
-        '/media/person/${widget.personId}',
-        {'page': _page},
-      ));
+      final data = asMap(
+        await ScrobScope.of(context)
+            .get('/media/person/${widget.personId}', {'page': _page}),
+      );
       if (!mounted) return;
       setState(() {
         _person = data;
@@ -134,14 +134,19 @@ class _PersonScreenState extends State<PersonScreen> {
               ],
             ),
           ),
-          if (person.s('biography') != null && person.s('biography')!.isNotEmpty)
+          if (person.s('biography') != null &&
+              person.s('biography')!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: const Text(
                   'Biography',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
                 ),
                 childrenPadding: const EdgeInsets.only(bottom: 8),
                 children: [

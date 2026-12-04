@@ -128,10 +128,8 @@ class _NextUpScreenState extends State<NextUpScreen> {
         item.s('show_title'),
         item.s('title'),
         item.s('episode_name'),
-        if (item.i('season_number') != null)
-          's${item.i('season_number')}',
-        if (item.i('episode_number') != null)
-          'e${item.i('episode_number')}',
+        if (item.i('season_number') != null) 's${item.i('season_number')}',
+        if (item.i('episode_number') != null) 'e${item.i('episode_number')}',
       ].whereType<String>().join(' ').toLowerCase();
       return text.contains(query);
     }).toList();
@@ -164,10 +162,12 @@ class _NextUpScreenState extends State<NextUpScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final data = asMap(await ScrobScope.of(context).get(
-      '/history/next-up',
-      {'limit': 100, 'include_hidden': _includeHidden},
-    ));
+    final data = asMap(
+      await ScrobScope.of(context).get('/history/next-up', {
+        'limit': 100,
+        'include_hidden': _includeHidden,
+      }),
+    );
     return data.maps('next_up');
   }
 
@@ -270,8 +270,7 @@ class _NextUpScreenState extends State<NextUpScreen> {
                 if (all.isEmpty) {
                   return const EmptyState(
                     title: 'You are all caught up',
-                    body:
-                        'Watch an episode and the next one will appear here.',
+                    body: 'Watch an episode and the next one will appear here.',
                   );
                 }
                 if (items.isEmpty) {
@@ -350,12 +349,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Future<List<Map<String, dynamic>>> _load() async {
     final app = ScrobScope.of(context);
-    final data = asMap(await app.get('/history/progress', {
-      'type': _type,
-      'sort': 'recent',
-      'hide_complete': _hideComplete,
-      'page_size': 200,
-    }));
+    final data = asMap(
+      await app.get('/history/progress', {
+        'type': _type,
+        'sort': 'recent',
+        'hide_complete': _hideComplete,
+        'page_size': 200,
+      }),
+    );
     return data.maps('shows');
   }
 
@@ -371,7 +372,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'watched', label: Text('Watched')),
                 ButtonSegment(value: 'collection', label: Text('Collected')),
               ],

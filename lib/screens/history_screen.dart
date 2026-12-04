@@ -109,12 +109,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       }
     });
     try {
-      final data = asMap(await ScrobScope.of(context).get('/history', {
-        'page': feed.page,
-        'page_size': 30,
-        if (type.isNotEmpty) 'type': type,
-        if (_query.isNotEmpty) 'q': _query,
-      }));
+      final data = asMap(
+        await ScrobScope.of(context).get('/history', {
+          'page': feed.page,
+          'page_size': 30,
+          if (type.isNotEmpty) 'type': type,
+          if (_query.isNotEmpty) 'q': _query,
+        }),
+      );
       if (!mounted) return;
       setState(() {
         feed.events.addAll(data.maps('results'));
@@ -157,8 +159,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (value == _type) return;
     setState(() => _type = value);
     unawaited(
-      SharedPreferences.getInstance()
-          .then((prefs) => prefs.setString('scrobr_history_type', value)),
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setString('scrobr_history_type', value),
+      ),
     );
   }
 
@@ -171,7 +174,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete entry: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not delete entry: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -279,9 +284,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               if (!_selecting) _selected.clear();
             }),
             icon: Icon(
-              _selecting
-                  ? Icons.close_rounded
-                  : Icons.checklist_rounded,
+              _selecting ? Icons.close_rounded : Icons.checklist_rounded,
             ),
           ),
           IconButton(
@@ -293,9 +296,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 _reload();
               }
             },
-            icon: Icon(
-              _searching ? Icons.close_rounded : Icons.search_rounded,
-            ),
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
           ),
         ],
       ),
@@ -317,7 +318,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: '', label: Text('All')),
                 ButtonSegment(value: 'movie', label: Text('Movies')),
                 ButtonSegment(value: 'episode', label: Text('Episodes')),
@@ -362,7 +364,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
     if (feed.events.isEmpty && feed.error != null) {
       return ListView(
-        children: [ErrorView(message: feed.error!, onRetry: () => _load(type, reset: true))],
+        children: [
+          ErrorView(
+            message: feed.error!,
+            onRetry: () => _load(type, reset: true),
+          ),
+        ],
       );
     }
     if (feed.events.isEmpty) {
@@ -406,8 +413,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         onSelect: id == null
             ? null
             : () => setState(() {
-                  if (!_selected.add(id)) _selected.remove(id);
-                }),
+                if (!_selected.add(id)) _selected.remove(id);
+              }),
         onTap: () => openMedia(context, asMap(event['media'])),
         onDelete: () {
           final id = event.i('id');
@@ -539,7 +546,7 @@ class _HistoryTile extends StatelessWidget {
     final title = media.s('show_title') ?? media.s('title') ?? '';
     final episode = isEpisode
         ? 'S${media.i('season_number')}E${media.i('episode_number')}'
-            '${(media.s('title') ?? '').isEmpty ? '' : ' · ${media.s('title')}'}'
+              '${(media.s('title') ?? '').isEmpty ? '' : ' · ${media.s('title')}'}'
         : yearOf(media.s('release_date'));
     final time = event.s('watched_at') != null
         ? fmtDateTime(event.s('watched_at')).split(', ').last
@@ -556,97 +563,100 @@ class _HistoryTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(kRadius),
           onTap: selectable ? onSelect : onTap,
           child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(kRadius),
-          border: Border.all(color: kBorder),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (selectable)
-              Checkbox(
-                value: selected,
-                onChanged: (_) => onSelect?.call(),
-              ),
-            SizedBox(
-              width: compact ? 44 : 58,
-              height: compact ? 66 : 87,
-              child: Poster(url: poster, title: title, radius: 7),
+            padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(kRadius),
+              border: Border.all(color: kBorder),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (episode.isNotEmpty)
-                    Text(
-                      episode,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: kMuted),
-                    ),
-                  const SizedBox(height: 4),
-                  Row(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (selectable)
+                  Checkbox(value: selected, onChanged: (_) => onSelect?.call()),
+                SizedBox(
+                  width: compact ? 44 : 58,
+                  height: compact ? 66 : 87,
+                  child: Poster(url: poster, title: title, radius: 7),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.schedule_rounded, size: 12, color: kMuted),
-                      const SizedBox(width: 4),
                       Text(
-                        time,
-                        style: const TextStyle(fontSize: 11, color: kMuted),
-                      ),
-                      if (source != null &&
-                          source.isNotEmpty &&
-                          source != 'import' &&
-                          source != 'manual') ...[
-                        const SizedBox(width: 6),
-                        TagChip(label: source),
-                      ],
-                      if (progress != null && progress > 0 && progress < 95)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                            child: Text(
-                            '${progress.round()}% watched',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: kMuted,
-                            ),
-                          ),
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
+                      ),
+                      if (episode.isNotEmpty)
+                        Text(
+                          episode,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, color: kMuted),
+                        ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 12,
+                            color: kMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            time,
+                            style: const TextStyle(fontSize: 11, color: kMuted),
+                          ),
+                          if (source != null &&
+                              source.isNotEmpty &&
+                              source != 'import' &&
+                              source != 'manual') ...[
+                            const SizedBox(width: 6),
+                            TagChip(label: source),
+                          ],
+                          if (progress != null && progress > 0 && progress < 95)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: Text(
+                                '${progress.round()}% watched',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: kMuted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            PopupMenuButton<String>(
-              iconSize: 18,
-              onSelected: (value) {
-                if (value == 'delete') onDelete();
-                if (value == 'unwatch') onUnwatch();
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'unwatch', child: Text('Unwatch title')),
-                PopupMenuItem(value: 'delete', child: Text('Delete entry')),
+                ),
+                PopupMenuButton<String>(
+                  iconSize: 18,
+                  onSelected: (value) {
+                    if (value == 'delete') onDelete();
+                    if (value == 'unwatch') onUnwatch();
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'unwatch',
+                      child: Text('Unwatch title'),
+                    ),
+                    PopupMenuItem(value: 'delete', child: Text('Delete entry')),
+                  ],
+                ),
               ],
             ),
-          ],
-        ),
           ),
         ),
       ),
     );
   }
 }
-
 
 /// One row standing in for several consecutive episodes of the same show.
 /// Collapsed: poster, show title, "4 episodes · S1E1–E4" and the time span.
@@ -673,7 +683,9 @@ class _HistoryGroupTileState extends State<_HistoryGroupTile> {
       if (season != null && episode != null) codes.add((season, episode));
     }
     if (codes.isEmpty) return '';
-    codes.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    codes.sort(
+      (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
+    );
     final first = codes.first;
     final last = codes.last;
     if (first.$1 == last.$1) {

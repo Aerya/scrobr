@@ -67,9 +67,6 @@ void main() {
 
   test('malformed account data is ignored', () {
     expect(SavedAccount.decode('not json'), isEmpty);
-    expect(
-      SavedAccount.decode('[{"server": "", "name": "Bad"}]'),
-      isEmpty,
-    );
+    expect(SavedAccount.decode('[{"server": "", "name": "Bad"}]'), isEmpty);
   });
 }

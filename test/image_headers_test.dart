@@ -32,10 +32,7 @@ void main() {
       size: 'w342',
     );
 
-    expect(
-      url,
-      'https://example.test/api/proxy/media/image/w342/poster.jpg',
-    );
+    expect(url, 'https://example.test/api/proxy/media/image/w342/poster.jpg');
     expect(state.imageHeaders(url)?['Authorization'], 'Bearer jwt-token');
   });
 

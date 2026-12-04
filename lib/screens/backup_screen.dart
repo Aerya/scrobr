@@ -136,9 +136,8 @@ class _BackupScreenState extends State<BackupScreen> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -210,10 +209,7 @@ class _BackupScreenState extends State<BackupScreen> {
                     ),
                     items: [
                       for (final count in backupKeepOptions)
-                        DropdownMenuItem(
-                          value: count,
-                          child: Text('$count'),
-                        ),
+                        DropdownMenuItem(value: count, child: Text('$count')),
                     ],
                     onChanged: _busy ? null : _setKeep,
                   ),

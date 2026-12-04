@@ -57,10 +57,7 @@ class _ShowScreenState extends State<ShowScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Scaffold(
-              appBar: AppBar(),
-              body: const DetailSkeleton(),
-            );
+            return Scaffold(appBar: AppBar(), body: const DetailSkeleton());
           }
           if (snapshot.hasError) {
             return Scaffold(
@@ -98,7 +95,10 @@ class _ShowBody extends StatelessWidget {
   final _ShowData data;
   final VoidCallback reload;
 
-  Future<void> _act(BuildContext context, Future<bool> Function() action) async {
+  Future<void> _act(
+    BuildContext context,
+    Future<bool> Function() action,
+  ) async {
     final changed = await action();
     if (changed) reload();
   }
@@ -160,8 +160,7 @@ class _ShowBody extends StatelessWidget {
                           (season) => season.i('season_number') != null,
                         ))
                           CheckboxListTile(
-                            value:
-                                selected.contains(season.i('season_number')),
+                            value: selected.contains(season.i('season_number')),
                             title: Text(
                               season.s('name') ??
                                   'Season ${season.i('season_number')}',
@@ -192,9 +191,9 @@ class _ShowBody extends StatelessWidget {
                             onPressed: selected.isEmpty
                                 ? null
                                 : () => Navigator.pop(context, {
-                                      'watched': true,
-                                      'seasons': selected.toList(),
-                                    }),
+                                    'watched': true,
+                                    'seasons': selected.toList(),
+                                  }),
                             child: const Text('Mark watched'),
                           ),
                         ),
@@ -204,9 +203,9 @@ class _ShowBody extends StatelessWidget {
                             onPressed: selected.isEmpty
                                 ? null
                                 : () => Navigator.pop(context, {
-                                      'watched': false,
-                                      'seasons': selected.toList(),
-                                    }),
+                                    'watched': false,
+                                    'seasons': selected.toList(),
+                                  }),
                             child: const Text('Unwatch'),
                           ),
                         ),
@@ -249,7 +248,6 @@ class _ShowBody extends StatelessWidget {
       showSnack(context, 'Could not update seasons: ${friendlyError(e)}');
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -373,8 +371,10 @@ class _ShowBody extends StatelessWidget {
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
-                        children:
-                            show.strings('genres').map((g) => TagChip(label: g)).toList(),
+                        children: show
+                            .strings('genres')
+                            .map((g) => TagChip(label: g))
+                            .toList(),
                       ),
                       if (networks.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -391,10 +391,10 @@ class _ShowBody extends StatelessWidget {
                               onPressed: id == null
                                   ? null
                                   : () => openStudio(
-                                        context,
-                                        id,
-                                        isNetwork: true,
-                                      ),
+                                      context,
+                                      id,
+                                      isNetwork: true,
+                                    ),
                             );
                           }).toList(),
                         ),
@@ -416,7 +416,10 @@ class _ShowBody extends StatelessWidget {
                   children: [
                     const Text(
                       'Watch progress',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const Spacer(),
                     Text(
@@ -476,28 +479,27 @@ class _ShowBody extends StatelessWidget {
                 ActionGrid(
                   children: [
                     _ShowAction(
-                      icon: show.d('user_rating') != null &&
+                      icon:
+                          show.d('user_rating') != null &&
                               show.d('user_rating')! > 0
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
-                      label: show.d('user_rating') != null &&
+                      label:
+                          show.d('user_rating') != null &&
                               show.d('user_rating')! > 0
                           ? 'Rated ${fmtRating(show.d('user_rating'))}'
                           : 'Rate',
-                      active: show.d('user_rating') != null &&
+                      active:
+                          show.d('user_rating') != null &&
                           show.d('user_rating')! > 0,
-                      onTap: () => _act(
-                        context,
-                        () => openRatingDialog(context, show),
-                      ),
+                      onTap: () =>
+                          _act(context, () => openRatingDialog(context, show)),
                     ),
                     _ShowAction(
                       icon: Icons.playlist_add_rounded,
                       label: 'Add to list',
-                      onTap: () => _act(
-                        context,
-                        () => addToListDialog(context, show),
-                      ),
+                      onTap: () =>
+                          _act(context, () => addToListDialog(context, show)),
                     ),
                     _ShowAction(
                       icon: show.b('in_library')
@@ -505,10 +507,8 @@ class _ShowBody extends StatelessWidget {
                           : Icons.library_add_outlined,
                       label: show.b('in_library') ? 'In library' : 'Collect',
                       active: show.b('in_library'),
-                      onTap: () => _act(
-                        context,
-                        () => toggleCollect(context, show),
-                      ),
+                      onTap: () =>
+                          _act(context, () => toggleCollect(context, show)),
                     ),
                     FollowAction(
                       type: 'series',
@@ -586,7 +586,10 @@ class _ShowBody extends StatelessWidget {
                   ? null
                   : () => _bulkSeasons(context, seasons, showId, number),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 7,
+                ),
                 child: Row(
                   children: [
                     SizedBox(
@@ -608,7 +611,9 @@ class _ShowBody extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   season.s('name') ??
-                                      (number == 0 ? 'Specials' : 'Season $number'),
+                                      (number == 0
+                                          ? 'Specials'
+                                          : 'Season $number'),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13,
@@ -737,14 +742,11 @@ class _ShowBody extends StatelessWidget {
     final key = order.s('key');
     if (key == null || key == data.selectedOrder) return;
     try {
-      await app.post(
-        '/shows/$showId/episode-order',
-        {
-          'episode_order': key,
-          'order_label': order.s('label'),
-          'force_refresh': true,
-        },
-      );
+      await app.post('/shows/$showId/episode-order', {
+        'episode_order': key,
+        'order_label': order.s('label'),
+        'force_refresh': true,
+      });
       showSnack(context, 'Episode order updated');
       reload();
     } catch (e) {

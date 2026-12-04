@@ -56,10 +56,7 @@ class _MovieScreenState extends State<MovieScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Scaffold(
-              appBar: AppBar(),
-              body: const DetailSkeleton(),
-            );
+            return Scaffold(appBar: AppBar(), body: const DetailSkeleton());
           }
           if (snapshot.hasError) {
             return Scaffold(
@@ -71,10 +68,7 @@ class _MovieScreenState extends State<MovieScreen> {
             );
           }
           final data = snapshot.data!;
-          return _MovieBody(
-            data: data,
-            reload: _reload,
-          );
+          return _MovieBody(data: data, reload: _reload);
         },
       ),
     );
@@ -94,7 +88,10 @@ class _MovieBody extends StatelessWidget {
   final _MovieData data;
   final VoidCallback reload;
 
-  Future<void> _act(BuildContext context, Future<bool> Function() action) async {
+  Future<void> _act(
+    BuildContext context,
+    Future<bool> Function() action,
+  ) async {
     final changed = await action();
     if (changed) reload();
   }
@@ -212,7 +209,8 @@ class _MovieBody extends StatelessWidget {
                       Text(
                         [
                           if (media.s('status') != null) media.s('status')!,
-                          if (media.s('age_rating') != null) media.s('age_rating')!,
+                          if (media.s('age_rating') != null)
+                            media.s('age_rating')!,
                           if (playCount > 0) '$playCount plays',
                         ].join(' · '),
                         style: const TextStyle(fontSize: 11, color: kMuted),
@@ -232,13 +230,13 @@ class _MovieBody extends StatelessWidget {
                 // One obvious main action; everything else is secondary.
                 _ActionPill(
                   primary: !watched,
-                  icon: watched ? Icons.check_circle : Icons.check_circle_outline,
+                  icon: watched
+                      ? Icons.check_circle
+                      : Icons.check_circle_outline,
                   label: watched ? 'Watched' : 'Mark watched',
                   active: watched,
-                  onTap: () => _act(
-                    context,
-                    () => toggleWatched(context, media),
-                  ),
+                  onTap: () =>
+                      _act(context, () => toggleWatched(context, media)),
                 ),
                 const SizedBox(height: 8),
                 ActionGrid(
@@ -251,18 +249,14 @@ class _MovieBody extends StatelessWidget {
                           ? 'Rated ${fmtRating(userRating)}'
                           : 'Rate',
                       active: userRating != null && userRating > 0,
-                      onTap: () => _act(
-                        context,
-                        () => openRatingDialog(context, media),
-                      ),
+                      onTap: () =>
+                          _act(context, () => openRatingDialog(context, media)),
                     ),
                     _ActionPill(
                       icon: Icons.playlist_add_rounded,
                       label: 'Add to list',
-                      onTap: () => _act(
-                        context,
-                        () => addToListDialog(context, media),
-                      ),
+                      onTap: () =>
+                          _act(context, () => addToListDialog(context, media)),
                     ),
                     _ActionPill(
                       icon: media.b('in_library')
@@ -270,10 +264,8 @@ class _MovieBody extends StatelessWidget {
                           : Icons.library_add_outlined,
                       label: media.b('in_library') ? 'In library' : 'Collect',
                       active: media.b('in_library'),
-                      onTap: () => _act(
-                        context,
-                        () => toggleCollect(context, media),
-                      ),
+                      onTap: () =>
+                          _act(context, () => toggleCollect(context, media)),
                     ),
                     FollowAction(
                       type: 'movie',
@@ -284,10 +276,8 @@ class _MovieBody extends StatelessWidget {
                       _ActionPill(
                         icon: Icons.download_rounded,
                         label: media.s('request_status') ?? 'Request',
-                        onTap: () => _act(
-                          context,
-                          () => requestMedia(context, media),
-                        ),
+                        onTap: () =>
+                            _act(context, () => requestMedia(context, media)),
                       ),
                     _ActionPill(
                       icon: Icons.more_horiz_rounded,
@@ -305,7 +295,11 @@ class _MovieBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Text(
               media.s('overview') ?? 'No overview available.',
-              style: const TextStyle(fontSize: 13, height: 1.5, color: Color(0xFFD4D4D8)),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: Color(0xFFD4D4D8),
+              ),
             ),
           ),
         ),
@@ -317,7 +311,8 @@ class _MovieBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 onTap: () {
                   final id = collection.i('id');
-                  if (id != null) pushScreen(context, BrowseScreen.collection(id));
+                  if (id != null)
+                    pushScreen(context, BrowseScreen.collection(id));
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),
@@ -351,7 +346,11 @@ class _MovieBody extends StatelessWidget {
                 children: [
                   const Text(
                     'Release dates',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   ...releaseDates.entries.map(
@@ -380,10 +379,16 @@ class _MovieBody extends StatelessWidget {
                 children: [
                   const Text(
                     'Crew',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                   const SizedBox(height: 6),
-                  ...crew.take(8).map(
+                  ...crew
+                      .take(8)
+                      .map(
                         (c) => Padding(
                           padding: const EdgeInsets.only(bottom: 3),
                           child: Text(
@@ -405,7 +410,11 @@ class _MovieBody extends StatelessWidget {
                 children: [
                   const Text(
                     'Where to watch',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -433,7 +442,11 @@ class _MovieBody extends StatelessWidget {
                 children: [
                   const Text(
                     'Production companies',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -448,11 +461,7 @@ class _MovieBody extends StatelessWidget {
                         ),
                         onPressed: id == null
                             ? null
-                            : () => openStudio(
-                                  context,
-                                  id,
-                                  isNetwork: false,
-                                ),
+                            : () => openStudio(context, id, isNetwork: false),
                       );
                     }).toList(),
                   ),
@@ -561,5 +570,3 @@ class _ActionPill extends StatelessWidget {
     );
   }
 }
-
-

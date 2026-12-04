@@ -98,9 +98,9 @@ class _AdminScreenState extends State<AdminScreen>
           ),
           IconButton(
             tooltip: 'Requests',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const RequestsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const RequestsScreen())),
             icon: const Icon(Icons.inbox_outlined),
           ),
           IconButton(
@@ -119,11 +119,7 @@ class _AdminScreenState extends State<AdminScreen>
       ),
       body: TabBarView(
         controller: _tabs,
-        children: [
-          _settingsTab(),
-          _usersTab(),
-          _maintenanceTab(),
-        ],
+        children: [_settingsTab(), _usersTab(), _maintenanceTab()],
       ),
     );
   }
@@ -155,9 +151,10 @@ class _AdminScreenState extends State<AdminScreen>
       final app = ScrobScope.of(context);
       final bytes = await app.getBytes('/admin/backup');
       final dir = await getTemporaryDirectory();
-      final stamp = DateTime.now()
-          .toIso8601String()
-          .replaceAll(RegExp(r'[:.]'), '-');
+      final stamp = DateTime.now().toIso8601String().replaceAll(
+        RegExp(r'[:.]'),
+        '-',
+      );
       final file = File('${dir.path}/scrob_backup_$stamp.bak');
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
@@ -170,7 +167,9 @@ class _AdminScreenState extends State<AdminScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not back up database: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not back up database: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -229,7 +228,8 @@ class _AdminScreenState extends State<AdminScreen>
   Future<void> _restoreDatabase() async {
     final ok = await _confirmTyped(
       title: 'Restore database?',
-      body: 'This replaces all server data with the selected .bak backup. '
+      body:
+          'This replaces all server data with the selected .bak backup. '
           'This cannot be undone.',
       word: 'RESTORE',
       action: 'Choose file',
@@ -243,25 +243,31 @@ class _AdminScreenState extends State<AdminScreen>
     setState(() => _restoring = true);
     try {
       final bytes = await picked.readAsBytes();
-      final response = asMap(await ScrobScope.of(context).postMultipart(
-        '/admin/restore',
-        field: 'file',
-        bytes: bytes,
-        filename: picked.name.isEmpty ? 'scrob-backup.bak' : picked.name,
-      ));
+      final response = asMap(
+        await ScrobScope.of(context).postMultipart(
+          '/admin/restore',
+          field: 'file',
+          bytes: bytes,
+          filename: picked.name.isEmpty ? 'scrob-backup.bak' : picked.name,
+        ),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(response.s('status') == 'restored'
-                ? 'Database restored'
-                : (response.s('message') ?? 'Restore finished')),
+            content: Text(
+              response.s('status') == 'restored'
+                  ? 'Database restored'
+                  : (response.s('message') ?? 'Restore finished'),
+            ),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not restore database: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not restore database: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -333,7 +339,9 @@ class _AdminScreenState extends State<AdminScreen>
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not create user: ${friendlyError(e)}')),
+            SnackBar(
+              content: Text('Could not create user: ${friendlyError(e)}'),
+            ),
           );
         }
       }
@@ -371,13 +379,16 @@ class _AdminScreenState extends State<AdminScreen>
     );
     if (ok == true) {
       try {
-        await ScrobScope.of(context)
-            .post('/admin/users/$id/reset-password', {'password': password.text});
+        await ScrobScope.of(
+          context,
+        ).post('/admin/users/$id/reset-password', {'password': password.text});
         _reload();
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not reset password: ${friendlyError(e)}')),
+            SnackBar(
+              content: Text('Could not reset password: ${friendlyError(e)}'),
+            ),
           );
         }
       }
@@ -407,8 +418,7 @@ class _AdminScreenState extends State<AdminScreen>
     );
     if (ok != true) return;
     try {
-      await ScrobScope.of(context)
-          .post('/admin/users/$id/disable-2fa');
+      await ScrobScope.of(context).post('/admin/users/$id/disable-2fa');
       _reload();
     } catch (e) {
       if (mounted) {
@@ -476,7 +486,8 @@ class _AdminScreenState extends State<AdminScreen>
                       final username = user.s('username') ?? 'DELETE';
                       final ok = await _confirmTyped(
                         title: 'Delete user?',
-                        body: 'This permanently deletes $username and their '
+                        body:
+                            'This permanently deletes $username and their '
                             'library data.',
                         word: username,
                         action: 'Delete',
@@ -488,7 +499,9 @@ class _AdminScreenState extends State<AdminScreen>
                   } catch (e) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Action failed: ${friendlyError(e)}')),
+                        SnackBar(
+                          content: Text('Action failed: ${friendlyError(e)}'),
+                        ),
                       );
                     }
                   }
@@ -558,7 +571,11 @@ class _AdminScreenState extends State<AdminScreen>
                 } catch (e) {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not clear cache: ${friendlyError(e)}')),
+                      SnackBar(
+                        content: Text(
+                          'Could not clear cache: ${friendlyError(e)}',
+                        ),
+                      ),
                     );
                   }
                 }
@@ -570,19 +587,26 @@ class _AdminScreenState extends State<AdminScreen>
               onPressed: () async {
                 try {
                   final result = asMap(
-                    await ScrobScope.of(context).post('/admin/maintenance/heal'),
+                    await ScrobScope.of(context)
+                        .post('/admin/maintenance/heal'),
                   );
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(result.s('message') ?? 'Metadata heal started'),
+                        content: Text(
+                          result.s('message') ?? 'Metadata heal started',
+                        ),
                       ),
                     );
                   }
                 } catch (e) {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not heal metadata: ${friendlyError(e)}')),
+                      SnackBar(
+                        content: Text(
+                          'Could not heal metadata: ${friendlyError(e)}',
+                        ),
+                      ),
                     );
                   }
                 }
@@ -633,27 +657,36 @@ class _AdminSettingsForm extends StatefulWidget {
 }
 
 class _AdminSettingsFormState extends State<_AdminSettingsForm> {
-  late final _tmdb =
-      TextEditingController(text: widget.settings.s('tmdb_api_key'));
-  late final _tvdb =
-      TextEditingController(text: widget.settings.s('tvdb_api_key'));
-  late final _tvdbPin =
-      TextEditingController(text: widget.settings.s('tvdb_subscriber_pin'));
-  late final _mdblist =
-      TextEditingController(text: widget.settings.s('mdblist_api_key'));
-  late final _radarrUrl =
-      TextEditingController(text: widget.settings.s('radarr_url'));
-  late final _radarrToken =
-      TextEditingController(text: widget.settings.s('radarr_token'));
-  late final _sonarrUrl =
-      TextEditingController(text: widget.settings.s('sonarr_url'));
-  late final _sonarrToken =
-      TextEditingController(text: widget.settings.s('sonarr_token'));
+  late final _tmdb = TextEditingController(
+    text: widget.settings.s('tmdb_api_key'),
+  );
+  late final _tvdb = TextEditingController(
+    text: widget.settings.s('tvdb_api_key'),
+  );
+  late final _tvdbPin = TextEditingController(
+    text: widget.settings.s('tvdb_subscriber_pin'),
+  );
+  late final _mdblist = TextEditingController(
+    text: widget.settings.s('mdblist_api_key'),
+  );
+  late final _radarrUrl = TextEditingController(
+    text: widget.settings.s('radarr_url'),
+  );
+  late final _radarrToken = TextEditingController(
+    text: widget.settings.s('radarr_token'),
+  );
+  late final _sonarrUrl = TextEditingController(
+    text: widget.settings.s('sonarr_url'),
+  );
+  late final _sonarrToken = TextEditingController(
+    text: widget.settings.s('sonarr_token'),
+  );
   late final _cacheLimit = TextEditingController(
     text: widget.settings.d('image_cache_limit_gb')?.toString() ?? '',
   );
-  late final _defaultOrder =
-      TextEditingController(text: widget.settings.s('default_episode_order'));
+  late final _defaultOrder = TextEditingController(
+    text: widget.settings.s('default_episode_order'),
+  );
   late bool _loggedOut = widget.settings.b('enable_logged_out_navigation');
   late bool _disableComments = widget.settings.b('disable_comments');
   late bool _imageCache = widget.settings.b('image_cache_enabled');
@@ -682,20 +715,27 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
       await ScrobScope.of(context).patch('/admin/settings', {
         'tmdb_api_key': _tmdb.text.trim().isEmpty ? null : _tmdb.text.trim(),
         'tvdb_api_key': _tvdb.text.trim().isEmpty ? null : _tvdb.text.trim(),
-        'tvdb_subscriber_pin':
-            _tvdbPin.text.trim().isEmpty ? null : _tvdbPin.text.trim(),
-        'mdblist_api_key':
-            _mdblist.text.trim().isEmpty ? null : _mdblist.text.trim(),
-        'radarr_url': _radarrUrl.text.trim().isEmpty ? null : _radarrUrl.text.trim(),
-        'radarr_token':
-            _radarrToken.text.trim().isEmpty ? null : _radarrToken.text.trim(),
-        'sonarr_url': _sonarrUrl.text.trim().isEmpty ? null : _sonarrUrl.text.trim(),
-        'sonarr_token':
-            _sonarrToken.text.trim().isEmpty ? null : _sonarrToken.text.trim(),
+        'tvdb_subscriber_pin': _tvdbPin.text.trim().isEmpty
+            ? null
+            : _tvdbPin.text.trim(),
+        'mdblist_api_key': _mdblist.text.trim().isEmpty
+            ? null
+            : _mdblist.text.trim(),
+        'radarr_url': _radarrUrl.text.trim().isEmpty
+            ? null
+            : _radarrUrl.text.trim(),
+        'radarr_token': _radarrToken.text.trim().isEmpty
+            ? null
+            : _radarrToken.text.trim(),
+        'sonarr_url': _sonarrUrl.text.trim().isEmpty
+            ? null
+            : _sonarrUrl.text.trim(),
+        'sonarr_token': _sonarrToken.text.trim().isEmpty
+            ? null
+            : _sonarrToken.text.trim(),
         'radarr_require_approval': _radarrApproval,
         'sonarr_require_approval': _sonarrApproval,
-        'image_cache_limit_gb':
-            double.tryParse(_cacheLimit.text.trim()),
+        'image_cache_limit_gb': double.tryParse(_cacheLimit.text.trim()),
         'default_episode_order': _defaultOrder.text.trim().isEmpty
             ? null
             : _defaultOrder.text.trim(),
@@ -705,14 +745,16 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
       });
       widget.onSaved();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Server settings saved')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Server settings saved')));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save settings: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not save settings: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -720,23 +762,16 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
     }
   }
 
-  Future<void> _testKey(
-    String path,
-    String key, {
-    String? pin,
-  }) async {
+  Future<void> _testKey(String path, String key, {String? pin}) async {
     if (key.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter an API key first')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter an API key first')));
       return;
     }
     try {
       final result = asMap(
-        await ScrobScope.of(context).post(
-          path,
-          apiKeyTestBody(key, pin: pin),
-        ),
+        await ScrobScope.of(context).post(path, apiKeyTestBody(key, pin: pin)),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -777,7 +812,9 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
         TextField(
           controller: _tvdbPin,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'TheTVDB subscriber PIN'),
+          decoration: const InputDecoration(
+            labelText: 'TheTVDB subscriber PIN',
+          ),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -791,10 +828,8 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
           runSpacing: 4,
           children: [
             OutlinedButton(
-              onPressed: () => _testKey(
-                '/admin/settings/test-tmdb',
-                _tmdb.text,
-              ),
+              onPressed: () =>
+                  _testKey('/admin/settings/test-tmdb', _tmdb.text),
               child: const Text('Test TMDB'),
             ),
             OutlinedButton(
@@ -806,10 +841,8 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
               child: const Text('Test TVDB'),
             ),
             OutlinedButton(
-              onPressed: () => _testKey(
-                '/admin/settings/test-mdblist',
-                _mdblist.text,
-              ),
+              onPressed: () =>
+                  _testKey('/admin/settings/test-mdblist', _mdblist.text),
               child: const Text('Test MDBList'),
             ),
           ],

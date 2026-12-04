@@ -52,8 +52,7 @@ extension JsonMapX on Map<String, dynamic> {
 /// Portrait slot artwork. Episodes use the show's poster so horizontal stills
 /// are never cropped into a 2:3 card.
 String? posterPathFor(Map<String, dynamic> item) {
-  final isEpisode =
-      (item.s('type') ?? item.s('media_type')) == 'episode';
+  final isEpisode = (item.s('type') ?? item.s('media_type')) == 'episode';
   return isEpisode
       ? (item.s('show_poster_path') ?? item.s('poster_path'))
       : (item.s('poster_path') ?? item.s('show_poster_path'));
@@ -68,13 +67,14 @@ String? normalizedMediaType(Map<String, dynamic> item) {
     'series' || 'show' || 'tv' => 'series',
     'episode' => 'episode',
     'person' => 'person',
-    _ => item.s('first_air_date') != null ||
-            item['seasons_meta'] != null ||
-            item.s('show_tmdb_id') != null
-        ? 'series'
-        : item.s('release_date') != null
-            ? 'movie'
-            : null,
+    _ =>
+      item.s('first_air_date') != null ||
+              item['seasons_meta'] != null ||
+              item.s('show_tmdb_id') != null
+          ? 'series'
+          : item.s('release_date') != null
+          ? 'movie'
+          : null,
   };
 }
 
@@ -89,7 +89,8 @@ String fmtDateTime(String? iso, {bool use24h = false}) {
   if (iso == null || iso.isEmpty) return '';
   final d = AppTime.parse(iso);
   if (d == null) return iso;
-  return DateFormat(use24h ? 'd MMM yyyy, HH:mm' : 'd MMM yyyy, h:mm a').format(d);
+  return DateFormat(use24h ? 'd MMM yyyy, HH:mm' : 'd MMM yyyy, h:mm a')
+      .format(d);
 }
 
 String fmtDay(DateTime d) => DateFormat('EEE, d MMM').format(d);

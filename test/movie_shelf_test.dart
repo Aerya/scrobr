@@ -5,8 +5,7 @@ Map<String, dynamic> media({
   required int id,
   required String type,
   String title = 'Movie',
-}) =>
-    {'tmdb_id': id, 'type': type, 'title': title};
+}) => {'tmdb_id': id, 'type': type, 'title': title};
 
 void main() {
   test('merges watchlist and following movies without duplicates', () {

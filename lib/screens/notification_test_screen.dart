@@ -131,7 +131,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     if (picked == null) return;
     await _act(
       'Release time',
-      () => app.setCalendarNotificationMinutes(picked.hour * 60 + picked.minute),
+      () =>
+          app.setCalendarNotificationMinutes(picked.hour * 60 + picked.minute),
     );
   }
 
@@ -144,10 +145,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
   Future<void> _shareLogs() async {
     final text = _diagnosticText();
     await SharePlus.instance.share(
-      ShareParams(
-        text: text,
-        subject: 'Scrobr release notification debug log',
-      ),
+      ShareParams(text: text, subject: 'Scrobr release notification debug log'),
     );
   }
 
@@ -159,14 +157,18 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
       ..writeln('Feature enabled: ${status.enabled}')
       ..writeln('Android notification permission: ${status.permissionLabel}')
       ..writeln('Exact alarms: ${status.exactAlarmLabel}')
-      ..writeln('Release time for date-only items: '
-          '${formatCalendarNotificationTime(status.fallbackMinutes)}')
+      ..writeln(
+        'Release time for date-only items: '
+        '${formatCalendarNotificationTime(status.fallbackMinutes)}',
+      )
       ..writeln('Exact episode times (TVmaze): ${status.exactEpisodeTimes}')
       ..writeln('Time zone: ${status.timeZone}')
       ..writeln('Scheduled alarms: ${status.scheduledCount}')
       ..writeln('Channel importance: ${status.channelImportanceLabel}')
-      ..writeln('Battery optimization ignored: '
-          '${status.batteryOptimizationsIgnored}')
+      ..writeln(
+        'Battery optimization ignored: '
+        '${status.batteryOptimizationsIgnored}',
+      )
       ..writeln('Last sync: ${_stamp(status.lastSyncAt)}')
       ..writeln('Sign-in required: ${status.needsSignIn}')
       ..writeln('Last error: ${status.lastError ?? 'none'}')
@@ -177,9 +179,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   // Status timestamps are epoch milliseconds; Dart turns them into phone-local
@@ -195,7 +196,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     if (diff.isNegative) return 'past';
     if (diff.inDays > 0) return 'in ${diff.inDays}d ${diff.inHours % 24}h';
     if (diff.inHours > 0) return 'in ${diff.inHours}h ${diff.inMinutes % 60}m';
-    if (diff.inMinutes > 0) return 'in ${diff.inMinutes}m ${diff.inSeconds % 60}s';
+    if (diff.inMinutes > 0)
+      return 'in ${diff.inMinutes}m ${diff.inSeconds % 60}s';
     return 'in ${diff.inSeconds}s';
   }
 
@@ -223,7 +225,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   const SizedBox(height: 10),
                   _WarningCard(
                     icon: Icons.notifications_off_rounded,
-                    text: 'Android is blocking Scrobr notifications. Enable '
+                    text:
+                        'Android is blocking Scrobr notifications. Enable '
                         'them in system settings, then run a test again.',
                     actionLabel: 'Open notification settings',
                     onAction: CalendarNotifications.openNotificationSettings,
@@ -233,18 +236,21 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   const SizedBox(height: 10),
                   _WarningCard(
                     icon: Icons.lock_clock_rounded,
-                    text: 'Calendar notifications stopped because the session '
+                    text:
+                        'Calendar notifications stopped because the session '
                         'expired. Sign in again to resume the background '
                         'refresh.',
                     actionLabel: 'Back to settings',
                     onAction: () async => Navigator.pop(context),
                   ),
                 ],
-                if (_status.exactAlarmRequired && !_status.exactAlarmAllowed) ...[
+                if (_status.exactAlarmRequired &&
+                    !_status.exactAlarmAllowed) ...[
                   const SizedBox(height: 10),
                   _WarningCard(
                     icon: Icons.alarm_off_rounded,
-                    text: 'Exact alarms are not allowed. Alerts still arrive, '
+                    text:
+                        'Exact alarms are not allowed. Alerts still arrive, '
                         'but Android may delay them.',
                     actionLabel: 'Allow exact alarms',
                     onAction: CalendarNotifications.requestExactAlarmPermission,
@@ -260,7 +266,11 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                         'These use the real alarm, receiver and notification '
                         'path. “Now” posts immediately; the others schedule a '
                         'one-off exact alarm.',
-                        style: TextStyle(fontSize: 12, color: kMuted, height: 1.4),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: kMuted,
+                          height: 1.4,
+                        ),
                       ),
                     ),
                     Padding(
@@ -271,12 +281,18 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                         children: [
                           FilledButton.icon(
                             onPressed: _busy ? null : () => _sendNow('episode'),
-                            icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 18,
+                            ),
                             label: const Text('Episode now'),
                           ),
                           FilledButton.icon(
                             onPressed: _busy ? null : () => _sendNow('movie'),
-                            icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 18,
+                            ),
                             label: const Text('Movie now'),
                           ),
                           OutlinedButton(
@@ -286,8 +302,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                             child: const Text('Episode +10s'),
                           ),
                           OutlinedButton(
-                            onPressed:
-                                _busy ? null : () => _scheduleTest('movie', 10),
+                            onPressed: _busy
+                                ? null
+                                : () => _scheduleTest('movie', 10),
                             child: const Text('Movie +10s'),
                           ),
                           OutlinedButton(
@@ -297,8 +314,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                             child: const Text('Episode +60s'),
                           ),
                           OutlinedButton(
-                            onPressed:
-                                _busy ? null : () => _scheduleTest('movie', 60),
+                            onPressed: _busy
+                                ? null
+                                : () => _scheduleTest('movie', 60),
                             child: const Text('Movie +60s'),
                           ),
                         ],
@@ -320,12 +338,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                           : const Icon(Icons.chevron_right_rounded),
                       onTap: _busy
                           ? null
-                          : () => _act(
-                                'Background sync',
-                                () async {
-                                  await CalendarNotifications.runSyncNow();
-                                },
-                              ),
+                          : () => _act('Background sync', () async {
+                              await CalendarNotifications.runSyncNow();
+                            }),
                     ),
                     ListTile(
                       leading: const Icon(Icons.event_repeat_rounded),
@@ -338,12 +353,12 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                       onTap: _busy
                           ? null
                           : () => _act(
-                                'App calendar sync',
-                                () => syncCalendarNotificationsForApp(
-                                  app,
-                                  force: true,
-                                ),
+                              'App calendar sync',
+                              () => syncCalendarNotificationsForApp(
+                                app,
+                                force: true,
                               ),
+                            ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_sweep_outlined),
@@ -352,9 +367,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                       onTap: _busy
                           ? null
                           : () => _act(
-                                'Cancel test alerts',
-                                CalendarNotifications.cancelTests,
-                              ),
+                              'Cancel test alerts',
+                              CalendarNotifications.cancelTests,
+                            ),
                     ),
                   ],
                 ),
@@ -383,9 +398,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                       onChanged: _busy
                           ? null
                           : (value) => _act(
-                                'Exact episode times',
-                                () => app.setCalendarExactTimes(value),
-                              ),
+                              'Exact episode times',
+                              () => app.setCalendarExactTimes(value),
+                            ),
                     ),
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -418,30 +433,30 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                           ),
                         ]
                       : _scheduled
-                          .map(
-                            (item) => ListTile(
-                              dense: true,
-                              leading: Icon(
-                                item.exact
-                                    ? Icons.bolt_rounded
-                                    : Icons.schedule_rounded,
-                                color: item.exact ? kAccent : kMuted,
+                            .map(
+                              (item) => ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  item.exact
+                                      ? Icons.bolt_rounded
+                                      : Icons.schedule_rounded,
+                                  color: item.exact ? kAccent : kMuted,
+                                ),
+                                title: Text(
+                                  item.title.isEmpty ? item.key : item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Text(
+                                  '${item.subtitle} · ${_stamp(item.at)} · '
+                                  '${_relative(item.at)}'
+                                  '${item.source == 'test' ? ' · TEST' : ''}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              title: Text(
-                                item.title.isEmpty ? item.key : item.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                '${item.subtitle} · ${_stamp(item.at)} · '
-                                '${_relative(item.at)}'
-                                '${item.source == 'test' ? ' · TEST' : ''}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
+                            )
+                            .toList(),
                 ),
                 const SizedBox(height: 18),
                 _section('Next real releases'),
@@ -459,30 +474,30 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                           ),
                         ]
                       : _status.upcoming
-                          .map(
-                            (item) => ListTile(
-                              dense: true,
-                              leading: Icon(
-                                item.exact
-                                    ? Icons.bolt_rounded
-                                    : Icons.calendar_today_rounded,
-                                color: item.exact ? kAccent : kMuted,
+                            .map(
+                              (item) => ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  item.exact
+                                      ? Icons.bolt_rounded
+                                      : Icons.calendar_today_rounded,
+                                  color: item.exact ? kAccent : kMuted,
+                                ),
+                                title: Text(
+                                  item.title.isEmpty ? item.key : item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Text(
+                                  '${item.subtitle} · ${_stamp(item.at)} · '
+                                  '${_relative(item.at)}'
+                                  '${item.exact ? ' · exact' : ' · date fallback'}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              title: Text(
-                                item.title.isEmpty ? item.key : item.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                '${item.subtitle} · ${_stamp(item.at)} · '
-                                '${_relative(item.at)}'
-                                '${item.exact ? ' · exact' : ' · date fallback'}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
+                            )
+                            .toList(),
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -500,10 +515,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                     ),
                     IconButton(
                       tooltip: 'Clear log',
-                      onPressed: () => _act(
-                        'Clear log',
-                        CalendarNotifications.clearLogs,
-                      ),
+                      onPressed: () =>
+                          _act('Clear log', CalendarNotifications.clearLogs),
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                     ),
                   ],
@@ -556,26 +569,27 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                 onChanged: _busy
                     ? null
                     : (value) => _act(
-                          value
-                              ? 'Calendar notifications on'
-                              : 'Calendar notifications off',
-                          () async {
-                            final granted =
-                                await app.setCalendarNotifications(value);
-                            if (value && !granted) {
-                              _snack(
-                                'Enabled, but Android has not granted the '
-                                'notification permission.',
-                              );
-                            }
-                            if (value) {
-                              await syncCalendarNotificationsForApp(
-                                app,
-                                force: true,
-                              );
-                            }
-                          },
-                        ),
+                        value
+                            ? 'Calendar notifications on'
+                            : 'Calendar notifications off',
+                        () async {
+                          final granted = await app.setCalendarNotifications(
+                            value,
+                          );
+                          if (value && !granted) {
+                            _snack(
+                              'Enabled, but Android has not granted the '
+                              'notification permission.',
+                            );
+                          }
+                          if (value) {
+                            await syncCalendarNotificationsForApp(
+                              app,
+                              force: true,
+                            );
+                          }
+                        },
+                      ),
               ),
             ],
           ),
@@ -689,10 +703,7 @@ class _WarningCard extends StatelessWidget {
           ),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: onAction,
-              child: Text(actionLabel),
-            ),
+            child: TextButton(onPressed: onAction, child: Text(actionLabel)),
           ),
         ],
       ),

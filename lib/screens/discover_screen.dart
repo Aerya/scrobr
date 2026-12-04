@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/api.dart';
 import '../core/app_state.dart';
+import '../core/timing.dart';
 import '../core/format.dart';
 import '../core/nav.dart';
 import '../widgets/swipe_pages.dart';
@@ -36,12 +37,28 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Future<_DiscoverData> _load(String type) async {
     final app = ScrobScope.read(context);
     final isMovie = type == 'movie';
-    const ttl = Duration(minutes: 5);
+    const ttl = discoverCacheTtl;
     final results = await Future.wait([
-      app.tryGet(isMovie ? '/media/trending/movies' : '/media/trending/shows', null, ttl),
-      app.tryGet(isMovie ? '/media/now-playing' : '/media/on-air-this-week', null, ttl),
-      app.tryGet(isMovie ? '/media/upcoming' : '/media/new-episodes', null, ttl),
-      app.tryGet(isMovie ? '/media/top-rated-movies' : '/media/top-rated-shows', null, ttl),
+      app.tryGet(
+        isMovie ? '/media/trending/movies' : '/media/trending/shows',
+        null,
+        ttl,
+      ),
+      app.tryGet(
+        isMovie ? '/media/now-playing' : '/media/on-air-this-week',
+        null,
+        ttl,
+      ),
+      app.tryGet(
+        isMovie ? '/media/upcoming' : '/media/new-episodes',
+        null,
+        ttl,
+      ),
+      app.tryGet(
+        isMovie ? '/media/top-rated-movies' : '/media/top-rated-shows',
+        null,
+        ttl,
+      ),
       app.tryGet('/media/hidden-gems', {'type': type}, ttl),
       app.tryGet('/media/for-you', null, ttl),
       app.tryGet('/media/streaming', {'type': type}, ttl),
@@ -101,9 +118,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       // service or media-server source. Fall back to public trending titles
       // so the button still does something useful.
       try {
-        final data = asMap(await app.get(
-          _type == 'movie' ? '/media/trending/movies' : '/media/trending/shows',
-        ));
+        final data = asMap(
+          await app.get(
+            _type == 'movie'
+                ? '/media/trending/movies'
+                : '/media/trending/shows',
+          ),
+        );
         final items = data.maps('results');
         if (items.isEmpty) {
           if (mounted) {
@@ -143,96 +164,85 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget _buildPage(String type) {
     final future = _futures.putIfAbsent(type, () => _load(type));
     return FutureBuilder<_DiscoverData>(
-              future: future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const DashboardSkeleton();
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(
-                    message: friendlyError(snapshot.error),
-                    onRetry: _reload,
-                  );
-                }
-                final data = snapshot.data;
-                if (data == null) {
-                  return const EmptyState(title: 'Nothing to discover');
-                }
-                return RefreshIndicator(
-                  onRefresh: _reload,
-                  child: ListView(
-                    key: PageStorageKey<String>('discover-$type'),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 28),
-                    children: [
-                      MediaRow(
-                        title: 'Trending ${type == 'movie' ? 'Movies' : 'Shows'}',
-                        items: data.trending,
-                        onSeeAll: () => pushScreen(
-                          context,
-                          BrowseScreen.trending(type: type),
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const DashboardSkeleton();
+        }
+        if (snapshot.hasError) {
+          return ErrorView(
+            message: friendlyError(snapshot.error),
+            onRetry: _reload,
+          );
+        }
+        final data = snapshot.data;
+        if (data == null) {
+          return const EmptyState(title: 'Nothing to discover');
+        }
+        return RefreshIndicator(
+          onRefresh: _reload,
+          child: ListView(
+            key: PageStorageKey<String>('discover-$type'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 28),
+            children: [
+              MediaRow(
+                title: 'Trending ${type == 'movie' ? 'Movies' : 'Shows'}',
+                items: data.trending,
+                onSeeAll: () =>
+                    pushScreen(context, BrowseScreen.trending(type: type)),
+              ),
+              MediaRow(
+                title: 'Top Rated',
+                items: data.topRated,
+                onSeeAll: () =>
+                    pushScreen(context, BrowseScreen.topRated(type: type)),
+              ),
+              MediaRow(
+                title: type == 'movie' ? 'Now Playing' : 'On Air This Week',
+                items: data.nowPlaying,
+              ),
+              MediaRow(
+                title: type == 'movie' ? 'Upcoming' : 'New Episodes',
+                items: data.upcoming,
+              ),
+              MediaRow(title: 'For You', items: data.forYou),
+              MediaRow(title: 'Hidden Gems', items: data.hiddenGems),
+              MediaRow(title: 'On Your Services', items: data.streaming),
+              if (type == 'movie') _TrailerRow(items: data.trailers),
+              if (data.trending.isEmpty &&
+                  data.nowPlaying.isEmpty &&
+                  data.upcoming.isEmpty &&
+                  data.topRated.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: kSurface,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Metadata is not available',
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
-                      ),
-                      MediaRow(
-                        title: 'Top Rated',
-                        items: data.topRated,
-                        onSeeAll: () => pushScreen(
-                          context,
-                          BrowseScreen.topRated(type: type),
+                        SizedBox(height: 4),
+                        Text(
+                          'An admin needs a TMDB key in the Scrob admin settings to power Discover.',
+                          style: TextStyle(color: kMuted, fontSize: 12),
                         ),
-                      ),
-                      MediaRow(
-                        title: type == 'movie' ? 'Now Playing' : 'On Air This Week',
-                        items: data.nowPlaying,
-                      ),
-                      MediaRow(
-                        title: type == 'movie' ? 'Upcoming' : 'New Episodes',
-                        items: data.upcoming,
-                      ),
-                      MediaRow(title: 'For You', items: data.forYou),
-                      MediaRow(
-                        title: 'Hidden Gems',
-                        items: data.hiddenGems,
-                      ),
-                      MediaRow(
-                        title: 'On Your Services',
-                        items: data.streaming,
-                      ),
-                      if (type == 'movie')
-                        _TrailerRow(items: data.trailers),
-                      if (data.trending.isEmpty &&
-                          data.nowPlaying.isEmpty &&
-                          data.upcoming.isEmpty &&
-                          data.topRated.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: kSurface,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Metadata is not available',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'An admin needs a TMDB key in the Scrob admin settings to power Discover.',
-                                  style: TextStyle(color: kMuted, fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                );
-              },
-              );
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -262,7 +272,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'movie', label: Text('Movies')),
                 ButtonSegment(value: 'series', label: Text('Shows')),
               ],
@@ -306,7 +317,6 @@ class _DiscoverData {
   final List<Map<String, dynamic>> streaming;
   final List<Map<String, dynamic>> trailers;
 }
-
 
 class _TrailerRow extends StatelessWidget {
   const _TrailerRow({required this.items});

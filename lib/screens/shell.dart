@@ -145,7 +145,8 @@ class _AppShellState extends State<AppShell> {
   Widget _profileIcon(AppState app, {bool selected = false}) {
     // `/auth/me` does not always include avatar_url, so fall back to the
     // stable profile-avatar endpoint when we know the user id.
-    final avatarPath = app.me?.s('avatar_url') ??
+    final avatarPath =
+        app.me?.s('avatar_url') ??
         (app.userId == null ? null : '/profile/avatar/${app.userId}');
     final avatar = app.imageUrl(avatarPath);
     final picture = app.me == null
@@ -170,10 +171,10 @@ class _ConnectionBanner extends StatelessWidget {
     final message = app.sessionError != null
         ? "Can't reach your server"
         : app.watchSyncError != null
-            ? 'Watch sync failed — retrying'
-            : pending == 1
-                ? '1 action queued'
-                : '$pending actions queued';
+        ? 'Watch sync failed — retrying'
+        : pending == 1
+        ? '1 action queued'
+        : '$pending actions queued';
     return Material(
       color: kSurface,
       child: SafeArea(

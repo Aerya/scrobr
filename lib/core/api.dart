@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
+import 'timing.dart';
+
 dynamic _decodeJsonBytes(Uint8List bytes) {
   final text = utf8.decode(bytes, allowMalformed: true);
   if (text.isEmpty) return null;
@@ -34,9 +36,9 @@ class ApiClient {
     this.token,
     this.apiKey,
     http.Client? client,
-    this.timeout = const Duration(seconds: 20),
-  })  : baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
-        _http = client ?? http.Client();
+    this.timeout = apiTimeout,
+  }) : baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
+       _http = client ?? http.Client();
 
   /// The web app's `/api/proxy` middleware only skips its cookie gate when an
   /// `X-Api-Key` header is present; the backend still enforces the real JWT or
@@ -49,14 +51,12 @@ class ApiClient {
   final Duration timeout;
   final http.Client _http;
 
-  Future<http.StreamedResponse> _sendRequest(http.BaseRequest request) =>
-      _http.send(request).timeout(
+  Future<http.StreamedResponse> _sendRequest(http.BaseRequest request) => _http
+      .send(request)
+      .timeout(
         timeout,
-        onTimeout: () => throw ApiException(
-          0,
-          'Request timed out',
-          request.url.path,
-        ),
+        onTimeout: () =>
+            throw ApiException(0, 'Request timed out', request.url.path),
       );
 
   /// Completes a request and gives every transport failure the same
@@ -92,7 +92,10 @@ class ApiClient {
     }
     if (detail is List) {
       detail = detail
-          .map((entry) => entry is Map ? (entry['msg'] ?? entry.toString()) : '$entry')
+          .map(
+            (entry) =>
+                entry is Map ? (entry['msg'] ?? entry.toString()) : '$entry',
+          )
           .join('\n');
     }
     return ApiException(
@@ -105,12 +108,12 @@ class ApiClient {
   }
 
   Map<String, String> get _headers => {
-        'Accept': 'application/json',
-        if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
-        'X-Api-Key': (apiKey != null && apiKey!.isNotEmpty)
-            ? apiKey!
-            : proxyGateKey,
-      };
+    'Accept': 'application/json',
+    if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
+    'X-Api-Key': (apiKey != null && apiKey!.isNotEmpty)
+        ? apiKey!
+        : proxyGateKey,
+  };
 
   Uri _uri(String path, [Map<String, dynamic>? query]) {
     final clean = path.startsWith('/') ? path : '/$path';
@@ -139,8 +142,7 @@ class ApiClient {
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _send('POST', _uri(path, query), body: body);
+  ]) => _send('POST', _uri(path, query), body: body);
 
   Future<dynamic> postForm(String path, Map<String, Object?> form) =>
       _send('POST', _uri(path), body: form, form: true);
@@ -149,15 +151,13 @@ class ApiClient {
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _send('PATCH', _uri(path, query), body: body);
+  ]) => _send('PATCH', _uri(path, query), body: body);
 
   Future<dynamic> put(
     String path, [
     Object? body,
     Map<String, dynamic>? query,
-  ]) =>
-      _send('PUT', _uri(path, query), body: body);
+  ]) => _send('PUT', _uri(path, query), body: body);
 
   Future<dynamic> delete(String path, [Map<String, dynamic>? query]) =>
       _send('DELETE', _uri(path, query));
@@ -170,7 +170,7 @@ class ApiClient {
       response = await _response(request);
     } on ApiException catch (error) {
       if (!_isRetryable(error)) rethrow;
-      await Future<void>.delayed(const Duration(milliseconds: 450));
+      await Future<void>.delayed(getRetryDelay);
       response = await _response(request);
     }
     if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -222,7 +222,7 @@ class ApiClient {
       return await _sendAttempt(method, uri, body: body, form: form);
     } on ApiException catch (error) {
       if (method != 'GET' || !_isRetryable(error)) rethrow;
-      await Future<void>.delayed(const Duration(milliseconds: 450));
+      await Future<void>.delayed(getRetryDelay);
       return _sendAttempt(method, uri, body: body, form: form);
     }
   }
@@ -237,10 +237,11 @@ class ApiClient {
     if (body != null) {
       if (form) {
         request.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-        request.body = (body as Map)
-            .entries
-            .map((e) =>
-                '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent('${e.value}')}')
+        request.body = (body as Map).entries
+            .map(
+              (e) =>
+                  '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent('${e.value}')}',
+            )
             .join('&');
       } else {
         request.headers['Content-Type'] = 'application/json';

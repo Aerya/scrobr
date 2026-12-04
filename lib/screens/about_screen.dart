@@ -26,11 +26,8 @@ class AboutScreen extends StatelessWidget {
               'assets/scrobr.svg',
               width: 84,
               height: 84,
-              placeholderBuilder: (_) => Icon(
-                Icons.movie_filter_rounded,
-                size: 72,
-                color: kAccent,
-              ),
+              placeholderBuilder: (_) =>
+                  Icon(Icons.movie_filter_rounded, size: 72, color: kAccent),
             ),
           ),
           const SizedBox(height: 12),
@@ -110,8 +107,9 @@ class _AboutTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 11),
       ),
-      trailing:
-          onTap == null ? null : const Icon(Icons.open_in_new_rounded, size: 16),
+      trailing: onTap == null
+          ? null
+          : const Icon(Icons.open_in_new_rounded, size: 16),
       onTap: onTap,
     );
   }

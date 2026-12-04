@@ -73,6 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
   bool _exporting = false;
   bool _importing = false;
 
@@ -88,31 +89,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not read the selected file: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(
+              'Could not read the selected file: ${friendlyError(e)}',
+            ),
+          ),
         );
       }
       return;
     }
     setState(() => _importing = true);
     try {
-      final response = asMap(await ScrobScope.of(context).postMultipart(
-        '/export/import',
-        field: 'file',
-        bytes: bytes,
-        filename: picked.name.isEmpty ? 'scrob-export.zip' : picked.name,
-        fields: const {
-          'watched': 'true',
-          'ratings': 'true',
-          'collection': 'true',
-          'lists': 'true',
-          'comments': 'true',
-        },
-      ));
+      final response = asMap(
+        await ScrobScope.of(context).postMultipart(
+          '/export/import',
+          field: 'file',
+          bytes: bytes,
+          filename: picked.name.isEmpty ? 'scrob-export.zip' : picked.name,
+          fields: const {
+            'watched': 'true',
+            'ratings': 'true',
+            'collection': 'true',
+            'lists': 'true',
+            'comments': 'true',
+          },
+        ),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response.s('message') ?? 'Import started'),
-          ),
+          SnackBar(content: Text(response.s('message') ?? 'Import started')),
         );
       }
     } catch (e) {
@@ -139,27 +144,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not read the selected file: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(
+              'Could not read the selected file: ${friendlyError(e)}',
+            ),
+          ),
         );
       }
       return;
     }
     try {
-      final response = asMap(await ScrobScope.of(context).postMultipart(
-        isTrakt ? traktImportPath : yamtrackImportPath,
-        field: 'file',
-        bytes: bytes,
-        filename: picked.name.isEmpty
-            ? (isTrakt ? 'trakt-export.zip' : 'yamtrack-export.zip')
-            : picked.name,
-        fields: isTrakt ? traktImportFields : yamtrackImportFields,
-      ));
+      final response = asMap(
+        await ScrobScope.of(context).postMultipart(
+          isTrakt ? traktImportPath : yamtrackImportPath,
+          field: 'file',
+          bytes: bytes,
+          filename: picked.name.isEmpty
+              ? (isTrakt ? 'trakt-export.zip' : 'yamtrack-export.zip')
+              : picked.name,
+          fields: isTrakt ? traktImportFields : yamtrackImportFields,
+        ),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               response.s('message') ??
-                  (isTrakt ? 'Trakt import started' : 'Yamtrack import started'),
+                  (isTrakt
+                      ? 'Trakt import started'
+                      : 'Yamtrack import started'),
             ),
           ),
         );
@@ -167,7 +180,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not import $kind: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not import $kind: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -188,7 +203,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not push to Bingebase: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not push to Bingebase: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -200,9 +217,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final app = ScrobScope.of(context);
       final bytes = await app.getBytes('/export/data');
       final dir = await getTemporaryDirectory();
-      final stamp = DateTime.now()
-          .toIso8601String()
-          .replaceAll(RegExp(r'[:.]'), '-');
+      final stamp = DateTime.now().toIso8601String().replaceAll(
+        RegExp(r'[:.]'),
+        '-',
+      );
       final file = File('${dir.path}/scrob-export-$stamp.zip');
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
@@ -230,7 +248,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save setting: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not save setting: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -279,15 +299,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'new_password': next.text,
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Password changed')),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Password changed')));
         }
       } on ApiException catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
         }
       }
     }
@@ -333,24 +351,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (ok == true) {
       try {
-        final result = asMap(await app.post('/auth/change-email', {
-          'new_email': email.text.trim(),
-          'current_password': password.text,
-        }));
+        final result = asMap(
+          await app.post('/auth/change-email', {
+            'new_email': email.text.trim(),
+            'current_password': password.text,
+          }),
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                result.s('message') ?? 'Check your inbox to confirm the change.',
+                result.s('message') ??
+                    'Check your inbox to confirm the change.',
               ),
             ),
           );
         }
       } on ApiException catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
         }
       }
     }
@@ -385,14 +405,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await app.refresh();
       if (mounted) {
         setState(() => _showKey = true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('API key regenerated')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('API key regenerated')));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not regenerate key: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not regenerate key: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -448,10 +469,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
       if (ok == true) {
-        final result = asMap(await app.post('/auth/2fa/enable', {
-          'secret': secret,
-          'code': code.text.trim(),
-        }));
+        final result = asMap(
+          await app.post('/auth/2fa/enable', {
+            'secret': secret,
+            'code': code.text.trim(),
+          }),
+        );
         await app.refresh();
         final codes = result.maps('codes');
         if (mounted) {
@@ -530,14 +553,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         await app.post('/auth/2fa/disable', {'code': code.text.trim()});
         await app.refresh();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('2FA disabled')),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('2FA disabled')));
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not disable 2FA: ${friendlyError(e)}')),
+            SnackBar(
+              content: Text('Could not disable 2FA: ${friendlyError(e)}'),
+            ),
           );
         }
       }
@@ -608,14 +632,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(allowed ? 'Device approved' : 'Device denied'),
-        ),
+        SnackBar(content: Text(allowed ? 'Device approved' : 'Device denied')),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not check device code: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not check device code: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -664,7 +688,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load connected apps: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not load connected apps: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -731,8 +757,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         job.s('status') == 'running'
                             ? Icons.sync_rounded
                             : job.s('status') == 'completed'
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.error_outline_rounded,
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.error_outline_rounded,
                       ),
                       title: Text(
                         '${job.s('source') ?? ''} · ${job.s('status') ?? ''}',
@@ -749,7 +775,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load sync status: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not load sync status: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -760,9 +788,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await app.post(path);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sync started')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Sync started')));
       }
     } catch (e) {
       if (mounted) {
@@ -863,7 +890,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 title: Text(preset.name),
-                trailing: (solid
+                trailing:
+                    (solid
                         ? app.accentSolidId == preset.id
                         : preset.id == app.accentId)
                     ? Icon(
@@ -1047,443 +1075,458 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.only(bottom: 28),
         children: [
           _buildSearch(),
-          ...groupSettingsTiles(context, _filterSettings([
-          if (app.isApiKeyMode)
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: kSurface,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'API-key sessions cannot change account settings. Sign in with a password for this screen.',
-                style: TextStyle(fontSize: 12, color: kMuted),
-              ),
-            ),
-          if (!app.isApiKeyMode) ...[
-            const _Section('Account'),
-            ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
-              title: Text(me.s('display_name') ?? me.s('username') ?? ''),
-              subtitle: Text(me.s('email') ?? ''),
-            ),
-            ListTile(
-              leading: const Icon(Icons.switch_account_rounded),
-              title: const Text('Switch account'),
-              subtitle: Text(
-                app.accounts.length <= 1
-                    ? 'Add another Scrob account'
-                    : '${app.accounts.length} saved accounts',
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => showAccountSwitcher(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.key_rounded),
-              title: const Text('API key'),
-              subtitle: Text(
-                _showKey
-                    ? (me.s('api_key') ?? '')
-                    : '••••••••••••••••',
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    onPressed: () => setState(() => _showKey = !_showKey),
-                    icon: Icon(
-                      _showKey
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+          ...groupSettingsTiles(
+            context,
+            _filterSettings([
+              if (app.isApiKeyMode)
+                Container(
+                  margin: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: kSurface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'API-key sessions cannot change account settings. Sign in with a password for this screen.',
+                    style: TextStyle(fontSize: 12, color: kMuted),
+                  ),
+                ),
+              if (!app.isApiKeyMode) ...[
+                const _Section('Account'),
+                ListTile(
+                  leading: const Icon(Icons.person_outline_rounded),
+                  title: Text(me.s('display_name') ?? me.s('username') ?? ''),
+                  subtitle: Text(me.s('email') ?? ''),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.switch_account_rounded),
+                  title: const Text('Switch account'),
+                  subtitle: Text(
+                    app.accounts.length <= 1
+                        ? 'Add another Scrob account'
+                        : '${app.accounts.length} saved accounts',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => showAccountSwitcher(context),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.key_rounded),
+                  title: const Text('API key'),
+                  subtitle: Text(
+                    _showKey ? (me.s('api_key') ?? '') : '••••••••••••••••',
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
                     ),
                   ),
-                  IconButton(
-                    onPressed: _regenerateKey,
-                    icon: const Icon(Icons.refresh_rounded),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () => setState(() => _showKey = !_showKey),
+                        icon: Icon(
+                          _showKey
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _regenerateKey,
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+                ListTile(
+                  leading: const Icon(Icons.lock_outline_rounded),
+                  title: const Text('Change password'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _changePassword,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.mail_outline_rounded),
+                  title: const Text('Change email'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _changeEmail,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.archive_outlined),
+                  title: const Text('Export my data'),
+                  subtitle: const Text(
+                    'ZIP of history, ratings, collection, lists and comments',
+                  ),
+                  trailing: _exporting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.ios_share_rounded),
+                  onTap: _exporting ? null : _exportData,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.unarchive_outlined),
+                  title: const Text('Import data'),
+                  subtitle: const Text('Restore a Scrob ZIP export'),
+                  trailing: _importing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.file_open_outlined),
+                  onTap: _importing ? null : _importData,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.security_rounded),
+                  title: const Text('Two-factor authentication'),
+                  subtitle: Text(me.b('totp_enabled') ? 'Enabled' : 'Disabled'),
+                  trailing: Switch(
+                    value: me.b('totp_enabled'),
+                    onChanged: (value) {
+                      if (value) {
+                        _setup2fa();
+                      } else {
+                        _disable2fa();
+                      }
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.phonelink_lock_outlined),
+                  title: const Text('Connected apps'),
+                  subtitle: const Text(
+                    'Device grants with access to your data',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _deviceGrants,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.verified_user_outlined),
+                  title: const Text('Approve device login'),
+                  subtitle: const Text('Enter the code shown on a new device'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _approveDevice,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout_rounded, color: kDanger),
+                  title: const Text(
+                    'Sign out',
+                    style: TextStyle(color: kDanger),
+                  ),
+                  onTap: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Sign out?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(context, true),
+                            child: const Text('Sign out'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) await signOut(context);
+                  },
+                ),
+              ],
+              if (!app.isApiKeyMode) ...[
+                const _Section('Navigation'),
+                SwitchListTile(
+                  title: const Text('Show Library tab'),
+                  subtitle: const Text(
+                    'Adds Library to the bottom navigation (off by default)',
+                  ),
+                  value: app.showLibraryTab,
+                  onChanged: (v) => app.setShowLibraryTab(v),
+                ),
+                const _Section('Preferences'),
+                SwitchListTile(
+                  title: const Text('Blur explicit artwork'),
+                  value: settings.b('blur_explicit'),
+                  onChanged: (v) => _set('blur_explicit', v),
+                ),
+                SwitchListTile(
+                  title: const Text('24-hour time'),
+                  value: settings.b('time_format_24h'),
+                  onChanged: (v) => _set('time_format_24h', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Prompt to rate movies after watching'),
+                  value: settings.b('rate_prompt_movies'),
+                  onChanged: (v) => _set('rate_prompt_movies', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Prompt to rate episodes after watching'),
+                  value: settings.b('rate_prompt_episodes'),
+                  onChanged: (v) => _set('rate_prompt_episodes', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Show play button'),
+                  value: settings.b('show_play_button'),
+                  onChanged: (v) => _set('show_play_button', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Shuffle Next Up'),
+                  value: settings.b('shuffle_next_up'),
+                  onChanged: (v) => _set('shuffle_next_up', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Minimalist Next Up'),
+                  value: settings.b('minimalist_next_up'),
+                  onChanged: (v) => _set('minimalist_next_up', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Hide watched from Recently Added'),
+                  value: settings.b('hide_watched_from_recently_added'),
+                  onChanged: (v) => _set('hide_watched_from_recently_added', v),
+                ),
+                SwitchListTile(
+                  title: const Text('Condense history by show'),
+                  value: settings.b('condense_history_by_show'),
+                  onChanged: (v) => _set('condense_history_by_show', v),
+                ),
+              ],
+              const _Section('Appearance'),
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: const Text('Gradient highlight'),
+                subtitle: Text(accentById(app.accentId).name),
+                trailing: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: kAccentGradient,
+                  ),
+                ),
+                onTap: () => _chooseAccent(solid: false),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline_rounded),
-              title: const Text('Change password'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _changePassword,
-            ),
-            ListTile(
-              leading: const Icon(Icons.mail_outline_rounded),
-              title: const Text('Change email'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _changeEmail,
-            ),
-            ListTile(
-              leading: const Icon(Icons.archive_outlined),
-              title: const Text('Export my data'),
-              subtitle: const Text(
-                'ZIP of history, ratings, collection, lists and comments',
+              ListTile(
+                leading: const Icon(Icons.smart_button_outlined),
+                title: const Text('Solid buttons'),
+                subtitle: Text(
+                  app.accentSolidId == null
+                      ? 'Matches highlight'
+                      : accentById(app.accentSolidId).name,
+                ),
+                trailing: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: kAccentSolid,
+                  ),
+                ),
+                onTap: () => _chooseAccent(solid: true),
               ),
-              trailing: _exporting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.ios_share_rounded),
-              onTap: _exporting ? null : _exportData,
-            ),
-            ListTile(
-              leading: const Icon(Icons.unarchive_outlined),
-              title: const Text('Import data'),
-              subtitle: const Text('Restore a Scrob ZIP export'),
-              trailing: _importing
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.file_open_outlined),
-              onTap: _importing ? null : _importData,
-            ),
-            ListTile(
-              leading: const Icon(Icons.security_rounded),
-              title: const Text('Two-factor authentication'),
-              subtitle: Text(me.b('totp_enabled') ? 'Enabled' : 'Disabled'),
-              trailing: Switch(
-                value: me.b('totp_enabled'),
-                onChanged: (value) {
-                  if (value) {
-                    _setup2fa();
-                  } else {
-                    _disable2fa();
+              ListTile(
+                leading: const Icon(Icons.text_fields_rounded),
+                title: const Text('Font'),
+                subtitle: Text(appFontById(app.fontId).label),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _chooseFont,
+              ),
+              ListTile(
+                leading: const Icon(Icons.public_rounded),
+                title: const Text('Time zone'),
+                subtitle: Text(AppTime.label),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => pushScreen(context, const TimeZoneScreen()),
+              ),
+              const _Section('Home'),
+              ListTile(
+                leading: const Icon(Icons.dashboard_customize_outlined),
+                title: const Text('Home shortcuts'),
+                subtitle: const Text('Reorder or hide the quick links'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => pushScreen(context, const HomeShortcutsScreen()),
+              ),
+              const _Section('Notifications'),
+              ..._notificationTiles(app),
+              const _Section('Library'),
+              ListTile(
+                leading: const Icon(Icons.dns_outlined),
+                title: const Text('Connections'),
+                subtitle: const Text(
+                  'Jellyfin, Plex, Emby, Nuvio, Stremio, Arvio',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => pushScreen(context, const ConnectionsScreen()),
+              ),
+              ListTile(
+                leading: const Icon(Icons.sync_rounded),
+                title: const Text('Sync status'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _syncStatus,
+              ),
+              ListTile(
+                leading: const Icon(Icons.import_export_rounded),
+                title: const Text('Export / import data'),
+                subtitle: const Text('Opens the Scrob web settings'),
+                trailing: const Icon(Icons.open_in_new_rounded, size: 16),
+                onTap: _openWebSettings,
+              ),
+              const _Section('Integrations'),
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: const Text('Trakt'),
+                subtitle: Text(
+                  settings.b('trakt_connected') ? 'Connected' : 'Not connected',
+                ),
+                trailing: settings.b('trakt_connected')
+                    ? PopupMenuButton<String>(
+                        onSelected: (value) => _sync('/trakt/$value'),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'sync', child: Text('Sync now')),
+                          PopupMenuItem(value: 'push', child: Text('Push now')),
+                        ],
+                      )
+                    : TextButton(
+                        onPressed: _openWebConnections,
+                        child: const Text('Manage on web'),
+                      ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: const Text('Simkl'),
+                subtitle: Text(
+                  settings.b('simkl_connected') ? 'Connected' : 'Not connected',
+                ),
+                trailing: settings.b('simkl_connected')
+                    ? PopupMenuButton<String>(
+                        onSelected: (value) => _sync('/simkl/$value'),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'sync', child: Text('Sync now')),
+                          PopupMenuItem(value: 'push', child: Text('Push now')),
+                        ],
+                      )
+                    : TextButton(
+                        onPressed: _openWebConnections,
+                        child: const Text('Manage on web'),
+                      ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: const Text('MDBList'),
+                subtitle: Text(
+                  settings.b('mdblist_connected')
+                      ? 'Connected'
+                      : 'Not connected',
+                ),
+                trailing: settings.b('mdblist_connected')
+                    ? PopupMenuButton<String>(
+                        onSelected: (value) => _sync('/mdblist/$value'),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'sync', child: Text('Sync now')),
+                          PopupMenuItem(value: 'push', child: Text('Push now')),
+                        ],
+                      )
+                    : TextButton(
+                        onPressed: _openWebConnections,
+                        child: const Text('Connect'),
+                      ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_upload_outlined),
+                title: const Text('Import from Trakt'),
+                subtitle: const Text('Upload a Trakt export file'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _importTracker('trakt'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_upload_outlined),
+                title: const Text('Import from Yamtrack'),
+                subtitle: const Text('Upload a Yamtrack export file'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _importTracker('yamtrack'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.settings_input_antenna_rounded),
+                title: const Text('Kodi / webhooks'),
+                subtitle: const Text(
+                  'Configure media-server webhooks on the web',
+                ),
+                trailing: const Icon(Icons.open_in_new_rounded, size: 16),
+                onTap: _openWebConnections,
+              ),
+              ListTile(
+                leading: const Icon(Icons.webhook_rounded),
+                title: const Text('Bingebase'),
+                subtitle: const Text('Webhook setup opens the web settings'),
+                trailing: TextButton(
+                  onPressed: _bingebasePush,
+                  child: const Text('Push now'),
+                ),
+                onTap: _openWebConnections,
+              ),
+              if (app.isAdmin) ...[
+                const _Section('Administration'),
+                ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: const Text('Automatic backups'),
+                  subtitle: const Text('Scheduled local .bak backups'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => pushScreen(context, const BackupScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: const Text('Admin panel'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => pushScreen(context, const AdminScreen()),
+                ),
+              ],
+              const _Section('About'),
+              ListTile(
+                leading: const Icon(Icons.public_rounded),
+                title: const Text('Open Scrob web UI'),
+                subtitle: Text(app.server),
+                trailing: const Icon(Icons.open_in_new_rounded, size: 16),
+                onTap: _openWebUi,
+              ),
+              ListTile(
+                leading: const Icon(Icons.info_outline_rounded),
+                title: const Text('Scrobr for Android'),
+                subtitle: Text(app.server),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => openAbout(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.bug_report_outlined),
+                title: const Text('Copy diagnostics'),
+                subtitle: const Text(
+                  'Server, account, queue and notification state',
+                ),
+                onTap: () async {
+                  const version = String.fromEnvironment(
+                    'APP_VERSION',
+                    defaultValue: 'dev',
+                  );
+                  final text = [
+                    'Scrobr $version',
+                    'Server: ${app.server}',
+                    'User: ${app.displayName} (${app.userId ?? 'no id'})',
+                    'API-key mode: ${app.isApiKeyMode}',
+                    'Queued watches: ${app.watchPendingCount}',
+                    'Watch sync error: ${app.watchSyncError ?? 'none'}',
+                    'Session error: ${app.sessionError ?? 'none'}',
+                    'Notifications: ${app.calendarNotifications}',
+                  ].join('\n');
+                  await Clipboard.setData(ClipboardData(text: text));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Diagnostics copied')),
+                    );
                   }
                 },
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.phonelink_lock_outlined),
-              title: const Text('Connected apps'),
-              subtitle: const Text('Device grants with access to your data'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _deviceGrants,
-            ),
-            ListTile(
-              leading: const Icon(Icons.verified_user_outlined),
-              title: const Text('Approve device login'),
-              subtitle: const Text('Enter the code shown on a new device'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _approveDevice,
-            ),
-            ListTile(
-              leading: const Icon(Icons.logout_rounded, color: kDanger),
-              title: const Text('Sign out', style: TextStyle(color: kDanger)),
-              onTap: () async {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Sign out?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancel'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Sign out'),
-                      ),
-                    ],
-                  ),
-                );
-                if (ok == true) await signOut(context);
-              },
-            ),
-          ],
-          if (!app.isApiKeyMode) ...[
-            const _Section('Navigation'),
-            SwitchListTile(
-              title: const Text('Show Library tab'),
-              subtitle: const Text(
-                'Adds Library to the bottom navigation (off by default)',
-              ),
-              value: app.showLibraryTab,
-              onChanged: (v) => app.setShowLibraryTab(v),
-            ),
-            const _Section('Preferences'),
-            SwitchListTile(
-              title: const Text('Blur explicit artwork'),
-              value: settings.b('blur_explicit'),
-              onChanged: (v) => _set('blur_explicit', v),
-            ),
-            SwitchListTile(
-              title: const Text('24-hour time'),
-              value: settings.b('time_format_24h'),
-              onChanged: (v) => _set('time_format_24h', v),
-            ),
-            SwitchListTile(
-              title: const Text('Prompt to rate movies after watching'),
-              value: settings.b('rate_prompt_movies'),
-              onChanged: (v) => _set('rate_prompt_movies', v),
-            ),
-            SwitchListTile(
-              title: const Text('Prompt to rate episodes after watching'),
-              value: settings.b('rate_prompt_episodes'),
-              onChanged: (v) => _set('rate_prompt_episodes', v),
-            ),
-            SwitchListTile(
-              title: const Text('Show play button'),
-              value: settings.b('show_play_button'),
-              onChanged: (v) => _set('show_play_button', v),
-            ),
-            SwitchListTile(
-              title: const Text('Shuffle Next Up'),
-              value: settings.b('shuffle_next_up'),
-              onChanged: (v) => _set('shuffle_next_up', v),
-            ),
-            SwitchListTile(
-              title: const Text('Minimalist Next Up'),
-              value: settings.b('minimalist_next_up'),
-              onChanged: (v) => _set('minimalist_next_up', v),
-            ),
-            SwitchListTile(
-              title: const Text('Hide watched from Recently Added'),
-              value: settings.b('hide_watched_from_recently_added'),
-              onChanged: (v) => _set('hide_watched_from_recently_added', v),
-            ),
-            SwitchListTile(
-              title: const Text('Condense history by show'),
-              value: settings.b('condense_history_by_show'),
-              onChanged: (v) => _set('condense_history_by_show', v),
-            ),
-          ],
-          const _Section('Appearance'),
-          ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Gradient highlight'),
-            subtitle: Text(accentById(app.accentId).name),
-            trailing: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: kAccentGradient,
-              ),
-            ),
-            onTap: () => _chooseAccent(solid: false),
+            ], _query),
           ),
-          ListTile(
-            leading: const Icon(Icons.smart_button_outlined),
-            title: const Text('Solid buttons'),
-            subtitle: Text(
-              app.accentSolidId == null
-                  ? 'Matches highlight'
-                  : accentById(app.accentSolidId).name,
-            ),
-            trailing: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: kAccentSolid,
-              ),
-            ),
-            onTap: () => _chooseAccent(solid: true),
-          ),
-          ListTile(
-            leading: const Icon(Icons.text_fields_rounded),
-            title: const Text('Font'),
-            subtitle: Text(appFontById(app.fontId).label),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _chooseFont,
-          ),
-          ListTile(
-            leading: const Icon(Icons.public_rounded),
-            title: const Text('Time zone'),
-            subtitle: Text(AppTime.label),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => pushScreen(context, const TimeZoneScreen()),
-          ),
-          const _Section('Home'),
-          ListTile(
-            leading: const Icon(Icons.dashboard_customize_outlined),
-            title: const Text('Home shortcuts'),
-            subtitle: const Text('Reorder or hide the quick links'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => pushScreen(context, const HomeShortcutsScreen()),
-          ),
-          const _Section('Notifications'),
-          ..._notificationTiles(app),
-          const _Section('Library'),
-          ListTile(
-            leading: const Icon(Icons.dns_outlined),
-            title: const Text('Connections'),
-            subtitle: const Text('Jellyfin, Plex, Emby, Nuvio, Stremio, Arvio'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => pushScreen(context, const ConnectionsScreen()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.sync_rounded),
-            title: const Text('Sync status'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _syncStatus,
-          ),
-          ListTile(
-            leading: const Icon(Icons.import_export_rounded),
-            title: const Text('Export / import data'),
-            subtitle: const Text('Opens the Scrob web settings'),
-            trailing: const Icon(Icons.open_in_new_rounded, size: 16),
-            onTap: _openWebSettings,
-          ),
-          const _Section('Integrations'),
-          ListTile(
-            leading: const Icon(Icons.link_rounded),
-            title: const Text('Trakt'),
-            subtitle: Text(
-              settings.b('trakt_connected') ? 'Connected' : 'Not connected',
-            ),
-            trailing: settings.b('trakt_connected')
-                ? PopupMenuButton<String>(
-                    onSelected: (value) => _sync('/trakt/$value'),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'sync', child: Text('Sync now')),
-                      PopupMenuItem(value: 'push', child: Text('Push now')),
-                    ],
-                  )
-                : TextButton(
-                    onPressed: _openWebConnections,
-                    child: const Text('Manage on web'),
-                  ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.link_rounded),
-            title: const Text('Simkl'),
-            subtitle: Text(
-              settings.b('simkl_connected') ? 'Connected' : 'Not connected',
-            ),
-            trailing: settings.b('simkl_connected')
-                ? PopupMenuButton<String>(
-                    onSelected: (value) => _sync('/simkl/$value'),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'sync', child: Text('Sync now')),
-                      PopupMenuItem(value: 'push', child: Text('Push now')),
-                    ],
-                  )
-                : TextButton(
-                    onPressed: _openWebConnections,
-                    child: const Text('Manage on web'),
-                  ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.link_rounded),
-            title: const Text('MDBList'),
-            subtitle: Text(
-              settings.b('mdblist_connected') ? 'Connected' : 'Not connected',
-            ),
-            trailing: settings.b('mdblist_connected')
-                ? PopupMenuButton<String>(
-                    onSelected: (value) => _sync('/mdblist/$value'),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'sync', child: Text('Sync now')),
-                      PopupMenuItem(value: 'push', child: Text('Push now')),
-                    ],
-                  )
-                : TextButton(
-                    onPressed: _openWebConnections,
-                    child: const Text('Connect'),
-                  ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.file_upload_outlined),
-            title: const Text('Import from Trakt'),
-            subtitle: const Text('Upload a Trakt export file'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _importTracker('trakt'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.file_upload_outlined),
-            title: const Text('Import from Yamtrack'),
-            subtitle: const Text('Upload a Yamtrack export file'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _importTracker('yamtrack'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.settings_input_antenna_rounded),
-            title: const Text('Kodi / webhooks'),
-            subtitle: const Text('Configure media-server webhooks on the web'),
-            trailing: const Icon(Icons.open_in_new_rounded, size: 16),
-            onTap: _openWebConnections,
-          ),
-          ListTile(
-            leading: const Icon(Icons.webhook_rounded),
-            title: const Text('Bingebase'),
-            subtitle: const Text('Webhook setup opens the web settings'),
-            trailing: TextButton(
-              onPressed: _bingebasePush,
-              child: const Text('Push now'),
-            ),
-            onTap: _openWebConnections,
-          ),
-          if (app.isAdmin) ...[
-            const _Section('Administration'),
-            ListTile(
-              leading: const Icon(Icons.backup_outlined),
-              title: const Text('Automatic backups'),
-              subtitle: const Text('Scheduled local .bak backups'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => pushScreen(context, const BackupScreen()),
-            ),
-            ListTile(
-              leading: const Icon(Icons.admin_panel_settings_outlined),
-              title: const Text('Admin panel'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => pushScreen(context, const AdminScreen()),
-            ),
-          ],
-          const _Section('About'),
-          ListTile(
-            leading: const Icon(Icons.public_rounded),
-            title: const Text('Open Scrob web UI'),
-            subtitle: Text(app.server),
-            trailing: const Icon(Icons.open_in_new_rounded, size: 16),
-            onTap: _openWebUi,
-          ),
-          ListTile(
-            leading: const Icon(Icons.info_outline_rounded),
-            title: const Text('Scrobr for Android'),
-            subtitle: Text(app.server),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => openAbout(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Copy diagnostics'),
-            subtitle: const Text(
-              'Server, account, queue and notification state',
-            ),
-            onTap: () async {
-              const version = String.fromEnvironment(
-                'APP_VERSION',
-                defaultValue: 'dev',
-              );
-              final text = [
-                'Scrobr $version',
-                'Server: ${app.server}',
-                'User: ${app.displayName} (${app.userId ?? 'no id'})',
-                'API-key mode: ${app.isApiKeyMode}',
-                'Queued watches: ${app.watchPendingCount}',
-                'Watch sync error: ${app.watchSyncError ?? 'none'}',
-                'Session error: ${app.sessionError ?? 'none'}',
-                'Notifications: ${app.calendarNotifications}',
-              ].join('\n');
-              await Clipboard.setData(ClipboardData(text: text));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Diagnostics copied')),
-                );
-              }
-            },
-          ),
-        ], _query)),
         ],
       ),
     );

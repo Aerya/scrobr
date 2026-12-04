@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+
 import 'friendly_error.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,10 +16,7 @@ void showSnack(BuildContext context, String message) {
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
+        content: Text(message, style: const TextStyle(color: Colors.white)),
       ),
     );
 }
@@ -32,10 +31,7 @@ void showUndoSnack(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
+        content: Text(message, style: const TextStyle(color: Colors.white)),
         action: SnackBarAction(
           label: 'Undo',
           onPressed: () async {
@@ -136,8 +132,8 @@ Future<bool> toggleWatched(
       final promptKey = type == 'episode'
           ? 'rate_prompt_episodes'
           : type == 'movie'
-              ? 'rate_prompt_movies'
-              : null;
+          ? 'rate_prompt_movies'
+          : null;
       if (promptRating &&
           promptKey != null &&
           (app.settings?.b(promptKey) ?? false) &&
@@ -235,9 +231,11 @@ Future<bool> openRatingDialog(
         if (seasonNumber == null) 'tmdb_id': media.i('tmdb_id'),
         if (seasonNumber != null) 'tmdb_id': media.i('tmdb_id'),
         if (seasonNumber != null) 'season_number': seasonNumber,
-        if (media.i('id') != null && seasonNumber == null) 'media_id': media.i('id'),
+        if (media.i('id') != null && seasonNumber == null)
+          'media_id': media.i('id'),
         'rating': result,
-        if (media.s('episode_order') != null) 'episode_order': media.s('episode_order'),
+        if (media.s('episode_order') != null)
+          'episode_order': media.s('episode_order'),
       });
       showSnack(context, 'Rated ${result.toStringAsFixed(1)} / 10');
     }
@@ -328,10 +326,10 @@ Future<bool> addToListDialog(
                           : null,
                       onTap: listId == null
                           ? null
-                          : () => Navigator.pop(
-                                context,
-                                (listId: listId, remove: already),
-                              ),
+                          : () => Navigator.pop(context, (
+                              listId: listId,
+                              remove: already,
+                            )),
                     );
                   },
                 ),
@@ -363,7 +361,10 @@ Future<bool> addToListDialog(
   }
 }
 
-Future<void> openTrailer(BuildContext context, Map<String, dynamic> media) async {
+Future<void> openTrailer(
+  BuildContext context,
+  Map<String, dynamic> media,
+) async {
   final app = ScrobScope.read(context);
   try {
     final type = media.s('type') == 'series' ? 'series' : 'movie';
@@ -398,9 +399,7 @@ Future<bool> toggleCollect(
           'tmdb_id': media.i('tmdb_id'),
         });
       } else {
-        await app.post('/media/collect-show', {
-          'tmdb_id': media.i('tmdb_id'),
-        });
+        await app.post('/media/collect-show', {'tmdb_id': media.i('tmdb_id')});
       }
       // The calendar's candidate list is collection-driven; force a recompute
       // so a newly collected show appears without waiting for the daily cache.
@@ -473,9 +472,8 @@ Future<bool> unmarkSeasonWatched(
 
 Future<bool> markShowWatched(BuildContext context, int showTmdbId) async {
   try {
-    await ScrobScope.read(context).post('/history/show-all', {
-      'series_tmdb_id': showTmdbId,
-    });
+    await ScrobScope.read(context)
+        .post('/history/show-all', {'series_tmdb_id': showTmdbId});
     ScrobScope.read(context).bumpHistory();
     showSnack(context, 'Show marked watched');
     return true;
@@ -509,11 +507,7 @@ Future<bool> toggleRewatch(
       await app.delete('/history/rewatch', {'series_tmdb_id': showTmdbId});
       showSnack(context, 'Rewatch cancelled');
     } else {
-      await app.post(
-        '/history/rewatch',
-        null,
-        {'series_tmdb_id': showTmdbId},
-      );
+      await app.post('/history/rewatch', null, {'series_tmdb_id': showTmdbId});
       showSnack(context, 'Rewatch started');
     }
     return true;
@@ -570,8 +564,6 @@ Future<bool> requestMedia(
     return false;
   }
 }
-
-
 
 Future<void> _removeFromList(
   AppState app,

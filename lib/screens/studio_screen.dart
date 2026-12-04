@@ -8,11 +8,7 @@ import '../widgets/common.dart';
 import '../core/friendly_error.dart';
 
 class StudioScreen extends StatefulWidget {
-  const StudioScreen({
-    super.key,
-    required this.id,
-    required this.isNetwork,
-  });
+  const StudioScreen({super.key, required this.id, required this.isNetwork});
 
   final int id;
   final bool isNetwork;
@@ -31,8 +27,9 @@ class _StudioScreenState extends State<StudioScreen> {
   bool _started = false;
   String? _error;
 
-  String get _headerPath =>
-      widget.isNetwork ? '/media/network/${widget.id}' : '/media/company/${widget.id}';
+  String get _headerPath => widget.isNetwork
+      ? '/media/network/${widget.id}'
+      : '/media/company/${widget.id}';
 
   @override
   void didChangeDependencies() {
@@ -103,58 +100,45 @@ class _StudioScreenState extends State<StudioScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          header?.s('name') ??
-              (widget.isNetwork ? 'Network' : 'Studio'),
+          header?.s('name') ?? (widget.isNetwork ? 'Network' : 'Studio'),
         ),
       ),
       body: _items.isEmpty && _loading
           ? const LoadingView()
           : _items.isEmpty && _error != null
-              ? ErrorView(
-                  message: _error!,
-                  onRetry: () => _load(reset: true),
-                )
-              : CustomScrollView(
-                  controller: _scroll,
-                  slivers: [
-                    if (header != null)
-                      SliverToBoxAdapter(
-                        child: _StudioHeader(header: header),
-                      ),
-                    SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 150,
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.50,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          if (index >= _items.length) {
-                            return const Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            );
-                          }
-                          final item = _items[index];
-                          return LayoutBuilder(
-                            builder: (context, constraints) => MediaCard(
-                              item: item,
-                              width: constraints.maxWidth,
-                            ),
-                          );
-                        },
-                        childCount:
-                            _items.length + (_loading ? 1 : 0),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                  ],
+          ? ErrorView(message: _error!, onRetry: () => _load(reset: true))
+          : CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                if (header != null)
+                  SliverToBoxAdapter(child: _StudioHeader(header: header)),
+                SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 150,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.50,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    if (index >= _items.length) {
+                      return const Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      );
+                    }
+                    final item = _items[index];
+                    return LayoutBuilder(
+                      builder: (context, constraints) =>
+                          MediaCard(item: item, width: constraints.maxWidth),
+                    );
+                  }, childCount: _items.length + (_loading ? 1 : 0)),
                 ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
     );
   }
 }

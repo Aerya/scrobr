@@ -28,8 +28,9 @@ class SwipePages extends StatefulWidget {
 }
 
 class _SwipePagesState extends State<SwipePages> {
-  late final PageController _controller =
-      PageController(initialPage: widget.index);
+  late final PageController _controller = PageController(
+    initialPage: widget.index,
+  );
   bool _programmatic = false;
 
   @override

@@ -43,3 +43,8 @@ play-store/raw/
 # Machine-local skill values
 .skills/local/
 
+
+# Local tooling and scratch files
+.tmp_*/
+.tmp_*.zip
+.tmp_*.py

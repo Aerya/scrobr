@@ -67,7 +67,7 @@ Future<List<Map<String, dynamic>>> followedCalendarEntries(
       final key = entry.s('media_type') == 'movie'
           ? 'movie:${entry.i('tmdb_id')}'
           : '${entry.i('show_tmdb_id') ?? entry.s('show_title')}:'
-              '${entry.i('season_number')}:${entry.i('episode_number')}';
+                '${entry.i('season_number')}:${entry.i('episode_number')}';
       if (seen.add(key)) entries.add(entry);
     }
   }

@@ -32,19 +32,23 @@ class _StatsScreenState extends State<StatsScreen> {
     if (_range == 'year') {
       since = DateTime(now.year, 1, 1).toIso8601String().substring(0, 10);
     } else if (_range == 'month') {
-      since = DateTime(now.year, now.month, 1)
-          .toIso8601String()
-          .substring(0, 10);
+      since = DateTime(
+        now.year,
+        now.month,
+        1,
+      ).toIso8601String().substring(0, 10);
     } else if (_range == 'week') {
       since = now
           .subtract(const Duration(days: 7))
           .toIso8601String()
           .substring(0, 10);
     }
-    return asMap(await ScrobScope.of(context).get(
-      '/profile/${widget.userId}/stats',
-      since == null ? null : {'since': since},
-    ));
+    return asMap(
+      await ScrobScope.of(context).get(
+        '/profile/${widget.userId}/stats',
+        since == null ? null : {'since': since},
+      ),
+    );
   }
 
   void _reload() => setState(() => _future = _load());
@@ -57,18 +61,19 @@ class _StatsScreenState extends State<StatsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SegmentedTabs<String>(segments: const [
-                  ButtonSegment(value: 'all', label: Text('All time')),
-                  ButtonSegment(value: 'year', label: Text('Year')),
-                  ButtonSegment(value: 'month', label: Text('Month')),
-                  ButtonSegment(value: 'week', label: Text('7 days')),
-                ],
-                selected: {_range},
-                onSelectionChanged: (value) {
-                  setState(() => _range = value.first);
-                  _reload();
-                },
-              ),
+            child: SegmentedTabs<String>(
+              segments: const [
+                ButtonSegment(value: 'all', label: Text('All time')),
+                ButtonSegment(value: 'year', label: Text('Year')),
+                ButtonSegment(value: 'month', label: Text('Month')),
+                ButtonSegment(value: 'week', label: Text('7 days')),
+              ],
+              selected: {_range},
+              onSelectionChanged: (value) {
+                setState(() => _range = value.first);
+                _reload();
+              },
+            ),
           ),
           Expanded(
             child: FutureBuilder<Map<String, dynamic>>(
@@ -100,11 +105,11 @@ class _StatsBody extends StatelessWidget {
   final Map<String, dynamic> stats;
 
   Map<String, dynamic> _media(Map<String, dynamic> item, String type) => {
-        ...item,
-        'type': type,
-        'release_date': item.s('release_date'),
-        'poster_path': item.s('poster_path'),
-      };
+    ...item,
+    'type': type,
+    'release_date': item.s('release_date'),
+    'poster_path': item.s('poster_path'),
+  };
 
   /// Long histories collapse to one bar per year so the chart stays readable;
   /// shorter ranges show one bar per month.
@@ -122,7 +127,9 @@ class _StatsBody extends StatelessWidget {
       final years = byYear.keys.toList()..sort();
       return _BarChart(
         values: [for (final y in years) byYear[y]!],
-        labels: [for (final y in years) y.length == 4 ? "'${y.substring(2)}" : y],
+        labels: [
+          for (final y in years) y.length == 4 ? "'${y.substring(2)}" : y,
+        ],
       );
     }
     return _BarChart(
@@ -133,7 +140,8 @@ class _StatsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activity = stats.maps('watch_activity')
+    final activity = stats
+        .maps('watch_activity')
         .where((e) => e.s('month') != '1969-12')
         .toList();
     final ratings = stats.maps('rating_distribution');
@@ -233,8 +241,10 @@ class _StatsBody extends StatelessWidget {
           _ChipsSection(
             title: 'Top actors',
             items: asMaps(people['actors'])
-                .map((e) =>
-                    '${e.s('name')} · ${e.i('count') ?? e.i('plays') ?? 0}')
+                .map(
+                  (e) =>
+                      '${e.s('name')} · ${e.i('count') ?? e.i('plays') ?? 0}',
+                )
                 .toList(),
           ),
       ],
@@ -266,10 +276,7 @@ class _StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
           ),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 9, color: kMuted),
-          ),
+          Text(label, style: const TextStyle(fontSize: 9, color: kMuted)),
         ],
       ),
     );
@@ -291,7 +298,11 @@ class _ChartSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
           ),
           const SizedBox(height: 8),
           Container(
@@ -309,11 +320,7 @@ class _ChartSection extends StatelessWidget {
 }
 
 class _BarChart extends StatelessWidget {
-  _BarChart({
-    required this.values,
-    required this.labels,
-    this.color,
-  });
+  _BarChart({required this.values, required this.labels, this.color});
 
   final List<double> values;
   final List<String> labels;
@@ -423,7 +430,11 @@ class _ChipsSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(

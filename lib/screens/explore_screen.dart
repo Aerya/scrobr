@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/timing.dart';
 import '../core/format.dart';
 import '../core/genres.dart';
 import '../core/theme.dart';
@@ -68,9 +69,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       }
     });
     try {
-      final data = asMap(await ScrobScope.read(context).get(
-        '/media/tmdb/list',
-        {
+      final data = asMap(
+        await ScrobScope.read(context).get('/media/tmdb/list', {
           'type': _type,
           'category': _category,
           'page': page,
@@ -80,9 +80,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
           if (_filters.watch != null) 'watch': [_filters.watch!],
           if (_filters.inList != null) 'in_list': [_filters.inList!],
           if (_filters.myRating != null) 'my_rating': [_filters.myRating!],
-        },
-        const Duration(minutes: 2),
-      ));
+        }, exploreCacheTtl),
+      );
       if (!mounted || loadId != _loadId) return;
       setState(() {
         _items.addAll(data.maps('results'));
@@ -119,10 +118,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final result = await showModalBottomSheet<_ExploreFilters>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _ExploreFilterSheet(
-        initial: _filters,
-        type: _type,
-      ),
+      builder: (_) => _ExploreFilterSheet(initial: _filters, type: _type),
     );
     if (result == null) return;
     setState(() => _filters = result);
@@ -149,7 +145,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'movie', label: Text('Movies')),
                 ButtonSegment(value: 'series', label: Text('Shows')),
               ],
@@ -216,7 +213,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     if (_items.isEmpty && _error != null) {
       return ListView(
-        children: [ErrorView(message: _error!, onRetry: () => _load(reset: true))],
+        children: [
+          ErrorView(message: _error!, onRetry: () => _load(reset: true)),
+        ],
       );
     }
     if (_items.isEmpty) {
@@ -254,10 +253,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
           }
           final item = _items[index];
           return LayoutBuilder(
-            builder: (context, constraints) => MediaCard(
-              item: item,
-              width: constraints.maxWidth,
-            ),
+            builder: (context, constraints) =>
+                MediaCard(item: item, width: constraints.maxWidth),
           );
         },
       ),
@@ -293,9 +290,11 @@ class _ExploreFilters {
   String summary(String type) {
     final parts = <String>[];
     if (watch != null) parts.add(watch == 'watched' ? 'Watched' : 'Unwatched');
-    if (inList != null) parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
+    if (inList != null)
+      parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
     if (myRating != null) parts.add('My rating $myRating');
-    if (minRating != null) parts.add('${minRating!.toStringAsFixed(0)}+ rating');
+    if (minRating != null)
+      parts.add('${minRating!.toStringAsFixed(0)}+ rating');
     if (year != null) parts.add('$year');
     parts.addAll(genres);
     return parts.join(' · ');
@@ -319,8 +318,9 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
   late String? _watch = widget.initial.watch;
   late String? _inList = widget.initial.inList;
   late int? _myRating = widget.initial.myRating;
-  late final _yearController =
-      TextEditingController(text: _year?.toString() ?? '');
+  late final _yearController = TextEditingController(
+    text: _year?.toString() ?? '',
+  );
 
   List<String> get _genresList =>
       widget.type == 'movie' ? movieGenres : showGenres;
@@ -365,7 +365,10 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                 ),
               ],
             ),
-            const Text('Watched', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Watched',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 4),
             Wrap(
               spacing: 8,
@@ -445,7 +448,10 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                     items: const [
                       DropdownMenuItem(value: null, child: Text('Any')),
                       DropdownMenuItem(value: 'in', child: Text('In a list')),
-                      DropdownMenuItem(value: 'out', child: Text('Not in a list')),
+                      DropdownMenuItem(
+                        value: 'out',
+                        child: Text('Not in a list'),
+                      ),
                     ],
                     onChanged: (v) => setState(() => _inList = v),
                   ),

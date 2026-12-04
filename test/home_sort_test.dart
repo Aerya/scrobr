@@ -7,14 +7,13 @@ Map<String, dynamic> show(
   String? lastWatched,
   int? tmdbRating,
   int? myRating,
-}) =>
-    {
-      'show_tmdb_id': id,
-      'show_title': title,
-      'last_watched_at': lastWatched,
-      if (tmdbRating != null) 'tmdb_rating': tmdbRating,
-      if (myRating != null) 'user_rating': myRating,
-    };
+}) => {
+  'show_tmdb_id': id,
+  'show_title': title,
+  'last_watched_at': lastWatched,
+  if (tmdbRating != null) 'tmdb_rating': tmdbRating,
+  if (myRating != null) 'user_rating': myRating,
+};
 
 Map<String, dynamic> movie(int id, {String title = 'Movie', String? addedAt}) =>
     {
@@ -29,8 +28,10 @@ void main() {
       show(2, title: 'Newer', lastWatched: '2026-05-01'),
     ];
     expect(
-      sortShows(items, sort: HomeSort.lastWatched)
-          .map((item) => item['show_tmdb_id']),
+      sortShows(
+        items,
+        sort: HomeSort.lastWatched,
+      ).map((item) => item['show_tmdb_id']),
       [2, 1],
     );
 
@@ -39,17 +40,17 @@ void main() {
       2: {'tmdb_rating': null},
     };
     expect(
-      sortShows(items, sort: HomeSort.tmdbRating, ratings: ratings)
-          .map((item) => item['show_tmdb_id']),
+      sortShows(
+        items,
+        sort: HomeSort.tmdbRating,
+        ratings: ratings,
+      ).map((item) => item['show_tmdb_id']),
       [1, 2],
     );
   });
 
   test('recently added uses list dates for shows and movies', () {
-    final shows = [
-      show(1, title: 'A'),
-      show(2, title: 'B'),
-    ];
+    final shows = [show(1, title: 'A'), show(2, title: 'B')];
     expect(
       sortShows(
         shows,
@@ -64,8 +65,10 @@ void main() {
       movie(2, title: 'B', addedAt: '2026-06-01'),
     ];
     expect(
-      sortMovies(movies, sort: HomeSort.recentlyAdded)
-          .map((row) => (row['media'] as Map)['tmdb_id']),
+      sortMovies(
+        movies,
+        sort: HomeSort.recentlyAdded,
+      ).map((row) => (row['media'] as Map)['tmdb_id']),
       [2, 1],
     );
   });

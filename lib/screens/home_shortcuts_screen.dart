@@ -7,11 +7,7 @@ import '../core/theme.dart';
 class HomeShortcutsScreen extends StatelessWidget {
   const HomeShortcutsScreen({super.key});
 
-  Future<void> _save(
-    AppState app,
-    List<String> order,
-    Set<String> hidden,
-  ) =>
+  Future<void> _save(AppState app, List<String> order, Set<String> hidden) =>
       app.saveHomeShortcuts(order, hidden);
 
   @override
@@ -22,11 +18,8 @@ class HomeShortcutsScreen extends StatelessWidget {
         title: const Text('Home shortcuts'),
         actions: [
           TextButton(
-            onPressed: () => _save(
-              app,
-              [...defaultHomeShortcutIds],
-              <String>{},
-            ),
+            onPressed: () =>
+                _save(app, [...defaultHomeShortcutIds], <String>{}),
             child: const Text('Reset'),
           ),
         ],

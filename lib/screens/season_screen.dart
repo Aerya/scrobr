@@ -130,25 +130,18 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (mounted) _reload();
     } catch (e) {
       if (mounted) {
-        showSnack(
-          context,
-          'Could not update collection: ${friendlyError(e)}',
-        );
+        showSnack(context, 'Could not update collection: ${friendlyError(e)}');
       }
     }
   }
 
   Future<void> _rateSeason(Map<String, dynamic> season) async {
-    final changed = await openRatingDialog(
-      context,
-      {
-        'type': 'series',
-        'tmdb_id': widget.showTmdbId,
-        'title': season.s('name') ?? 'Season',
-        'user_rating': season.d('season_user_rating'),
-      },
-      seasonNumber: widget.seasonNumber,
-    );
+    final changed = await openRatingDialog(context, {
+      'type': 'series',
+      'tmdb_id': widget.showTmdbId,
+      'title': season.s('name') ?? 'Season',
+      'user_rating': season.d('season_user_rating'),
+    }, seasonNumber: widget.seasonNumber);
     if (changed) _reload();
   }
 
@@ -254,9 +247,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             onPressed: selected.isEmpty
                                 ? null
                                 : () => Navigator.pop(context, {
-                                      'watched': true,
-                                      'episodes': selected.toList(),
-                                    }),
+                                    'watched': true,
+                                    'episodes': selected.toList(),
+                                  }),
                             child: const Text('Mark watched'),
                           ),
                         ),
@@ -266,9 +259,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             onPressed: selected.isEmpty
                                 ? null
                                 : () => Navigator.pop(context, {
-                                      'watched': false,
-                                      'episodes': selected.toList(),
-                                    }),
+                                    'watched': false,
+                                    'episodes': selected.toList(),
+                                  }),
                             child: const Text('Unwatch'),
                           ),
                         ),
@@ -297,8 +290,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             'completed': true,
             'tmdb_id': episode.i('tmdb_id'),
             'series_tmdb_id': widget.showTmdbId,
-            'season_number':
-                episode.i('season_number') ?? widget.seasonNumber,
+            'season_number': episode.i('season_number') ?? widget.seasonNumber,
             'episode_number': number,
           });
         } else {
@@ -358,10 +350,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             itemBuilder: (_) {
               final inLibrary = _cached?.b('season_in_library') ?? false;
               return [
-                const PopupMenuItem(
-                  value: 'rate',
-                  child: Text('Rate season'),
-                ),
+                const PopupMenuItem(value: 'rate', child: Text('Rate season')),
                 PopupMenuItem(
                   value: 'collect',
                   child: Text(
@@ -397,11 +386,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
           final season = data ?? const <String, dynamic>{};
           final episodes = season.maps('episodes');
           final app = ScrobScope.of(context);
-          final pct = season.d('season_watch_pct') ??
-              season.d('watch_pct') ??
-              0;
-          final poster =
-              app.imageUrl(season.s('poster_path'), size: 'w342');
+          final pct =
+              season.d('season_watch_pct') ?? season.d('watch_pct') ?? 0;
+          final poster = app.imageUrl(season.s('poster_path'), size: 'w342');
 
           bool watchedOf(Map<String, dynamic> episode) =>
               _override[episode.i('episode_number') ?? -1] ??
@@ -446,299 +433,307 @@ class _SeasonScreenState extends State<SeasonScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 30),
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 78,
-                        height: 117,
-                        child: Poster(
-                          url: poster,
-                          title: season.s('name'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 78,
+                          height: 117,
+                          child: Poster(url: poster, title: season.s('name')),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              season.s('name') ??
-                                  'Season ${widget.seasonNumber}',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: [
-                                if (season.s('air_date') != null)
-                                  TagChip(
-                                    label: yearOf(season.s('air_date')),
-                                  ),
-                                if (season.d('tmdb_rating') != null)
-                                  RatingChip(rating: season.d('tmdb_rating')),
-                                if (season.d('season_user_rating') != null)
-                                  RatingChip(
-                                    rating: season.d('season_user_rating'),
-                                    label:
-                                        'You ${fmtRating(season.d('season_user_rating'))}',
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            ProgressBar(value: pct),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${pct.round()}% watched',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: kMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: ActionPill(
-                    primary: pct < 100,
-                    active: pct >= 100,
-                    icon: Icons.done_all_rounded,
-                    label: pct >= 100 ? 'Season watched' : 'Mark season watched',
-                    onTap: pct >= 100
-                        ? null
-                        : () async {
-                            final ok = await markSeasonWatched(
-                              context,
-                              widget.showTmdbId,
-                              widget.seasonNumber,
-                            );
-                            if (ok) _reload();
-                          },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                  child: Row(
-                    children: [
-                      const Expanded(child: SectionHeader(title: 'Episodes')),
-                      if (episodes.isNotEmpty)
-                        TextButton.icon(
-                          onPressed: () =>
-                              _bulkEpisodes(context, episodes, null),
-                          icon: const Icon(Icons.checklist_rounded, size: 16),
-                          label: const Text(
-                            'Select',
-                            style: TextStyle(fontSize: 11),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (episodes.isEmpty)
-                  const EmptyState(
-                    title: 'No episodes listed',
-                    body: 'Pull down to refresh, or check back closer to the air date.',
-                  ),
-                ...episodes.map((episode) {
-                  final still = app.imageUrl(
-                    episode.s('still_path') ?? episode.s('poster_path'),
-                    size: 'w300',
-                  );
-                  final number = episode.i('episode_number') ?? 0;
-                  final watched = watchedOf(episode);
-                  final aired = _isAired(episode);
-                  final isNext = number == nextNumber;
-                  return Padding(
-                    key: isNext ? _nextKey : null,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    child: Material(
-                      color: kSurface,
-                      borderRadius: BorderRadius.circular(kRadius),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(kRadius),
-                        onTap: () async {
-                          await pushScreen(
-                            context,
-                            EpisodeScreen(
-                              showTmdbId: widget.showTmdbId,
-                              seasonNumber: widget.seasonNumber,
-                              episodeNumber: number,
-                              showTitle: widget.showTitle,
-                              seasonTitle: season.s('name'),
-                            ),
-                          );
-                          if (mounted) _reload();
-                        },
-                        onLongPress: () =>
-                            _bulkEpisodes(context, episodes, number),
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(kRadius),
-                            border: Border.all(
-                              color: isNext
-                                  ? kAccentSolid.withValues(alpha: 0.7)
-                                  : kBorder,
-                            ),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(
-                                width: 112,
-                                height: 63,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    Opacity(
-                                      opacity: watched ? 0.55 : 1,
-                                      child: Poster(url: still, radius: 8),
-                                    ),
-                                    Positioned(
-                                      left: 4,
-                                      bottom: 4,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 4,
-                                          vertical: 1,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.7),
-                                          borderRadius:
-                                              BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          'E$number',
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              Text(
+                                season.s('name') ??
+                                    'Season ${widget.seasonNumber}',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (isNext)
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 3),
-                                        child: Text(
-                                          'UP NEXT',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 1,
-                                            color: kAccentSoft,
-                                          ),
-                                        ),
-                                      ),
-                                    Text(
-                                      episode.s('title') ?? 'Episode $number',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: watched
-                                            ? kMuted
-                                            : Colors.white,
-                                      ),
+                              const SizedBox(height: 4),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  if (season.s('air_date') != null)
+                                    TagChip(
+                                      label: yearOf(season.s('air_date')),
                                     ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      [
-                                        if (!aired) 'Upcoming',
-                                        if (episode.s('air_date') != null)
-                                          fmtDate(episode.s('air_date')),
-                                        if (episode.i('runtime') != null)
-                                          fmtRuntime(episode.i('runtime')),
-                                        if (episode.d('tmdb_rating') != null &&
-                                            episode.d('tmdb_rating')! > 0)
-                                          '★ ${fmtRating(episode.d('tmdb_rating'))}',
-                                      ].join(' · '),
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: kMuted,
-                                      ),
+                                  if (season.d('tmdb_rating') != null)
+                                    RatingChip(rating: season.d('tmdb_rating')),
+                                  if (season.d('season_user_rating') != null)
+                                    RatingChip(
+                                      rating: season.d('season_user_rating'),
+                                      label:
+                                          'You ${fmtRating(season.d('season_user_rating'))}',
                                     ),
-                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              ProgressBar(value: pct),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${pct.round()}% watched',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: kMuted,
                                 ),
                               ),
-                              // One tap marks or unmarks the episode without
-                              // opening it or entering "Select" mode.
-                              if (aired)
-                                IconButton(
-                                  tooltip: watched
-                                      ? 'Mark unwatched'
-                                      : 'Mark watched',
-                                  onPressed: () =>
-                                      _toggleEpisode(episode, number, !watched),
-                                  icon: Icon(
-                                    watched
-                                        ? Icons.check_circle_rounded
-                                        : Icons.radio_button_unchecked_rounded,
-                                    size: 26,
-                                    color: watched ? kGreen : kMuted,
-                                  ),
-                                )
-                              else
-                                const SizedBox(width: 12),
                             ],
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                }),
-                if (season.s('overview') != null &&
-                    season.s('overview')!.trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                    child: Text(
-                      season.s('overview')!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.45,
-                        color: Color(0xFFD4D4D8),
-                      ),
+                      ],
                     ),
                   ),
-                if (widget.cast.isNotEmpty)
-                  PeopleRow(title: 'Series cast', people: widget.cast),
-                CommentsSection(
-                  mediaType: 'series',
-                  tmdbId: widget.showTmdbId,
-                  seasonNumber: widget.seasonNumber,
-                  title: 'Season comments',
-                ),
-                TraktCommentsSection(
-                  mediaType: 'series',
-                  tmdbId: widget.showTmdbId,
-                  seasonNumber: widget.seasonNumber,
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: ActionPill(
+                      primary: pct < 100,
+                      active: pct >= 100,
+                      icon: Icons.done_all_rounded,
+                      label: pct >= 100
+                          ? 'Season watched'
+                          : 'Mark season watched',
+                      onTap: pct >= 100
+                          ? null
+                          : () async {
+                              final ok = await markSeasonWatched(
+                                context,
+                                widget.showTmdbId,
+                                widget.seasonNumber,
+                              );
+                              if (ok) _reload();
+                            },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                    child: Row(
+                      children: [
+                        const Expanded(child: SectionHeader(title: 'Episodes')),
+                        if (episodes.isNotEmpty)
+                          TextButton.icon(
+                            onPressed: () =>
+                                _bulkEpisodes(context, episodes, null),
+                            icon: const Icon(Icons.checklist_rounded, size: 16),
+                            label: const Text(
+                              'Select',
+                              style: TextStyle(fontSize: 11),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (episodes.isEmpty)
+                    const EmptyState(
+                      title: 'No episodes listed',
+                      body: 'Pull down to refresh, or check back closer to the air date.',
+                    ),
+                  ...episodes.map((episode) {
+                    final still = app.imageUrl(
+                      episode.s('still_path') ?? episode.s('poster_path'),
+                      size: 'w300',
+                    );
+                    final number = episode.i('episode_number') ?? 0;
+                    final watched = watchedOf(episode);
+                    final aired = _isAired(episode);
+                    final isNext = number == nextNumber;
+                    return Padding(
+                      key: isNext ? _nextKey : null,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Material(
+                        color: kSurface,
+                        borderRadius: BorderRadius.circular(kRadius),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(kRadius),
+                          onTap: () async {
+                            await pushScreen(
+                              context,
+                              EpisodeScreen(
+                                showTmdbId: widget.showTmdbId,
+                                seasonNumber: widget.seasonNumber,
+                                episodeNumber: number,
+                                showTitle: widget.showTitle,
+                                seasonTitle: season.s('name'),
+                              ),
+                            );
+                            if (mounted) _reload();
+                          },
+                          onLongPress: () =>
+                              _bulkEpisodes(context, episodes, number),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(kRadius),
+                              border: Border.all(
+                                color: isNext
+                                    ? kAccentSolid.withValues(alpha: 0.7)
+                                    : kBorder,
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 112,
+                                  height: 63,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Opacity(
+                                        opacity: watched ? 0.55 : 1,
+                                        child: Poster(url: still, radius: 8),
+                                      ),
+                                      Positioned(
+                                        left: 4,
+                                        bottom: 4,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'E$number',
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (isNext)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 3,
+                                          ),
+                                          child: Text(
+                                            'UP NEXT',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 1,
+                                              color: kAccentSoft,
+                                            ),
+                                          ),
+                                        ),
+                                      Text(
+                                        episode.s('title') ?? 'Episode $number',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: watched
+                                              ? kMuted
+                                              : Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        [
+                                          if (!aired) 'Upcoming',
+                                          if (episode.s('air_date') != null)
+                                            fmtDate(episode.s('air_date')),
+                                          if (episode.i('runtime') != null)
+                                            fmtRuntime(episode.i('runtime')),
+                                          if (episode.d('tmdb_rating') !=
+                                                  null &&
+                                              episode.d('tmdb_rating')! > 0)
+                                            '★ ${fmtRating(episode.d('tmdb_rating'))}',
+                                        ].join(' · '),
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: kMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // One tap marks or unmarks the episode without
+                                // opening it or entering "Select" mode.
+                                if (aired)
+                                  IconButton(
+                                    tooltip: watched
+                                        ? 'Mark unwatched'
+                                        : 'Mark watched',
+                                    onPressed: () => _toggleEpisode(
+                                      episode,
+                                      number,
+                                      !watched,
+                                    ),
+                                    icon: Icon(
+                                      watched
+                                          ? Icons.check_circle_rounded
+                                          : Icons
+                                                .radio_button_unchecked_rounded,
+                                      size: 26,
+                                      color: watched ? kGreen : kMuted,
+                                    ),
+                                  )
+                                else
+                                  const SizedBox(width: 12),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  if (season.s('overview') != null &&
+                      season.s('overview')!.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                      child: Text(
+                        season.s('overview')!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          height: 1.45,
+                          color: Color(0xFFD4D4D8),
+                        ),
+                      ),
+                    ),
+                  if (widget.cast.isNotEmpty)
+                    PeopleRow(title: 'Series cast', people: widget.cast),
+                  CommentsSection(
+                    mediaType: 'series',
+                    tmdbId: widget.showTmdbId,
+                    seasonNumber: widget.seasonNumber,
+                    title: 'Season comments',
+                  ),
+                  TraktCommentsSection(
+                    mediaType: 'series',
+                    tmdbId: widget.showTmdbId,
+                    seasonNumber: widget.seasonNumber,
+                  ),
+                ],
               ),
             ),
           );

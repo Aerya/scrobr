@@ -6,24 +6,20 @@ Map<String, dynamic> _episode({
   int season = 1,
   int episode = 2,
   String name = 'The Test',
-}) =>
-    {
-      'media_type': 'episode',
-      'air_date': date,
-      'show_tmdb_id': 100,
-      'show_title': 'Test Show',
-      'season_number': season,
-      'episode_number': episode,
-      'episode_name': name,
-    };
+}) => {
+  'media_type': 'episode',
+  'air_date': date,
+  'show_tmdb_id': 100,
+  'show_title': 'Test Show',
+  'season_number': season,
+  'episode_number': episode,
+  'episode_name': name,
+};
 
 void main() {
   group('calendar entry identity', () {
     test('episode keys use show, season and episode', () {
-      expect(
-        calendarEntryKeyFor(_episode()),
-        'episode:100:1:2',
-      );
+      expect(calendarEntryKeyFor(_episode()), 'episode:100:1:2');
     });
 
     test('server rows without media_type are classified by shape', () {
@@ -161,10 +157,7 @@ void main() {
       final now = DateTime(2026, 12, 3, 10, 0);
       final planned = upcomingCalendarNotificationEntries(
         [
-          {
-            ..._episode(date: '2026-12-03'),
-            'exact_at': '2026-12-02T00:00:00Z',
-          },
+          {..._episode(date: '2026-12-03'), 'exact_at': '2026-12-02T00:00:00Z'},
         ],
         now: now,
         fallbackMinutes: 9 * 60,
@@ -174,30 +167,24 @@ void main() {
 
     test('duplicate rows keep the richer one', () {
       final now = DateTime(2026, 12, 3, 8, 0);
-      final planned = upcomingCalendarNotificationEntries(
-        [
-          _episode(date: '2026-12-05'),
-          {
-            ..._episode(date: '2026-12-05'),
-            'poster_path': '/poster.jpg',
-            'show_tvdb_id': 55,
-          },
-        ],
-        now: now,
-      );
+      final planned = upcomingCalendarNotificationEntries([
+        _episode(date: '2026-12-05'),
+        {
+          ..._episode(date: '2026-12-05'),
+          'poster_path': '/poster.jpg',
+          'show_tvdb_id': 55,
+        },
+      ], now: now);
       expect(planned, hasLength(1));
       expect(planned.first.showTvdbId, 55);
     });
 
     test('the 14-day horizon is inclusive of the release date', () {
       final now = DateTime(2026, 12, 3, 8, 0);
-      final planned = upcomingCalendarNotificationEntries(
-        [
-          _episode(date: '2026-12-17'),
-          _episode(date: '2026-12-18'),
-        ],
-        now: now,
-      );
+      final planned = upcomingCalendarNotificationEntries([
+        _episode(date: '2026-12-17'),
+        _episode(date: '2026-12-18'),
+      ], now: now);
       expect(planned.map((entry) => entry.releaseDate), ['2026-12-17']);
     });
   });
@@ -205,9 +192,7 @@ void main() {
   group('merging sources', () {
     test('server rows win and followed rows fill gaps', () {
       final merged = mergeCalendarNotificationSources(
-        server: [
-          _episode(date: '2026-12-05', season: 1, episode: 1),
-        ],
+        server: [_episode(date: '2026-12-05', season: 1, episode: 1)],
         followed: [
           _episode(date: '2026-12-05', season: 1, episode: 1),
           _episode(date: '2026-12-06', season: 1, episode: 2),

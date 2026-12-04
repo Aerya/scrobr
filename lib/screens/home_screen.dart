@@ -134,8 +134,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (value == _tab) return;
     setState(() => _tab = value);
     unawaited(
-      SharedPreferences.getInstance()
-          .then((prefs) => prefs.setString('scrobr_home_tab', value)),
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setString('scrobr_home_tab', value),
+      ),
     );
   }
 
@@ -274,8 +275,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _movieSort = sort;
       }
       _randomSeed = DateTime.now().microsecondsSinceEpoch;
-      _sortLoading = shows &&
-          (sort == HomeSort.tmdbRating || sort == HomeSort.myRating);
+      _sortLoading =
+          shows && (sort == HomeSort.tmdbRating || sort == HomeSort.myRating);
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -426,9 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<Map<String, dynamic>?> _nextEpisode(
-    Map<String, dynamic> item,
-  ) async {
+  Future<Map<String, dynamic>?> _nextEpisode(Map<String, dynamic> item) async {
     final app = ScrobScope.of(context);
     final showId = item.i('show_tmdb_id');
     final season = item.i('season_number');
@@ -436,14 +435,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (showId == null || season == null || episode == null) return null;
 
     Map<String, dynamic> merge(Map<String, dynamic> next) => {
-          ...item,
-          ...next,
-          'type': 'episode',
-          'show_tmdb_id': showId,
-          'show_title': item.s('show_title') ?? item.s('title'),
-          'show_poster_path': item.s('show_poster_path'),
-          'watched': false,
-        };
+      ...item,
+      ...next,
+      'type': 'episode',
+      'show_tmdb_id': showId,
+      'show_title': item.s('show_title') ?? item.s('title'),
+      'show_poster_path': item.s('show_poster_path'),
+      'watched': false,
+    };
 
     final current = await _seasonEpisodes(showId, season);
     for (final next in current) {
@@ -459,9 +458,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final show = asMap(await app.tryGet('/shows/$showId'));
     final seasons = show.maps('seasons_meta')
       ..sort(
-        (a, b) => (a.i('season_number') ?? 0).compareTo(
-          b.i('season_number') ?? 0,
-        ),
+        (a, b) =>
+            (a.i('season_number') ?? 0).compareTo(b.i('season_number') ?? 0),
       );
     for (final meta in seasons) {
       final number = meta.i('season_number');
@@ -592,10 +590,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 app.watchSyncing
                     ? Icons.sync_rounded
                     : app.watchPendingCount > 0
-                        ? Icons.schedule_rounded
-                        : app.watchSyncError != null
-                            ? Icons.cloud_off_rounded
-                            : Icons.cloud_done_outlined,
+                    ? Icons.schedule_rounded
+                    : app.watchSyncError != null
+                    ? Icons.cloud_off_rounded
+                    : Icons.cloud_done_outlined,
               ),
             ),
           ),
@@ -616,11 +614,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: !_showsLoaded && _shows.isEmpty
           ? (_showsError == null
-              ? const _UpNextSkeleton()
-              : ErrorView(
-                  message: friendlyError(_showsError),
-                  onRetry: _reload,
-                ))
+                ? const _UpNextSkeleton()
+                : ErrorView(
+                    message: friendlyError(_showsError),
+                    onRetry: _reload,
+                  ))
           : Column(
               children: [
                 if (app.isApiKeyMode) _ApiKeyBanner(),
@@ -629,8 +627,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final tabsWidth =
-                          (constraints.maxWidth * 0.56).clamp(160.0, 260.0).toDouble();
+                      final tabsWidth = (constraints.maxWidth * 0.56)
+                          .clamp(160.0, 260.0)
+                          .toDouble();
                       return Row(
                         children: [
                           SizedBox(
@@ -663,8 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
-                if (_sortLoading)
-                  const LinearProgressIndicator(minHeight: 2),
+                if (_sortLoading) const LinearProgressIndicator(minHeight: 2),
                 if (app.watchSyncError != null && app.watchPendingCount > 0)
                   _SyncErrorBanner(
                     count: app.watchPendingCount,
@@ -675,8 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: SwipePages(
                     index: _tab == 'shows' ? 0 : 1,
-                    onIndexChanged: (i) =>
-                        _setTab(i == 0 ? 'shows' : 'movies'),
+                    onIndexChanged: (i) => _setTab(i == 0 ? 'shows' : 'movies'),
                     itemCount: 2,
                     itemBuilder: (context, i) => RefreshIndicator(
                       onRefresh: _reload,
@@ -686,7 +683,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-
     );
   }
 
@@ -747,12 +743,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () async {
                   Navigator.pop(sheetContext);
                   try {
-                    final following =
-                        await app.toggleFollowing(followType, followId);
+                    final following = await app.toggleFollowing(
+                      followType,
+                      followId,
+                    );
                     if (context.mounted) {
                       showSnack(
                         context,
-                        following ? 'Added to Following' : 'Removed from Following',
+                        following
+                            ? 'Added to Following'
+                            : 'Removed from Following',
                       );
                     }
                   } catch (error) {
@@ -825,13 +825,11 @@ class _HomeScreenState extends State<HomeScreen> {
         final code = season == null || episode == null
             ? null
             : 'S${season.toString().padLeft(2, '0')}'
-                'E${episode.toString().padLeft(2, '0')}';
+                  'E${episode.toString().padLeft(2, '0')}';
         return UpNextTile(
           title: item.s('show_title') ?? item.s('title') ?? '',
-          posterUrl: ScrobScope.of(context).imageUrl(
-            posterPathFor(item),
-            size: 'w185',
-          ),
+          posterUrl: ScrobScope.of(context)
+              .imageUrl(posterPathFor(item), size: 'w185'),
           episodeCode: code,
           subtitle: item.b('_loading')
               ? null
@@ -869,8 +867,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (movies.isEmpty) {
       return _EmptyUpNext(
         title: 'No movies saved',
-        body:
-            'Add a movie to your watchlist or follow it to see it here.',
+        body: 'Add a movie to your watchlist or follow it to see it here.',
         icon: Icons.movie_outlined,
       );
     }
@@ -1053,7 +1050,6 @@ class _UpNextSkeleton extends StatelessWidget {
     );
   }
 }
-
 
 /// Equal-width row of quick links, so enabled shortcuts are one tap away
 /// instead of hidden in the overflow menu. Hidden cards are omitted entirely;

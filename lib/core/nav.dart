@@ -22,9 +22,8 @@ import 'format.dart';
 import 'app_state.dart';
 
 Future<T?> pushScreen<T>(BuildContext context, Widget screen) {
-  return Navigator.of(context).push<T>(
-    MaterialPageRoute(builder: (_) => screen),
-  );
+  return Navigator.of(context)
+      .push<T>(MaterialPageRoute(builder: (_) => screen));
 }
 
 void openMedia(BuildContext context, Map<String, dynamic> item) {
@@ -91,7 +90,8 @@ void openPerson(BuildContext context, int personId) =>
 void openList(BuildContext context, int id) =>
     pushScreen(context, ListDetailScreen(listId: id));
 
-void openLists(BuildContext context) => pushScreen(context, const ListsScreen());
+void openLists(BuildContext context) =>
+    pushScreen(context, const ListsScreen());
 
 void openProfile(BuildContext context, int userId) =>
     pushScreen(context, ProfileScreen(userId: userId));
@@ -105,15 +105,8 @@ void openHistory(BuildContext context) =>
 void openCalendar(BuildContext context) =>
     pushScreen(context, const CalendarScreen());
 
-void openStudio(
-  BuildContext context,
-  int id, {
-  required bool isNetwork,
-}) =>
-    pushScreen(
-      context,
-      StudioScreen(id: id, isNetwork: isNetwork),
-    );
+void openStudio(BuildContext context, int id, {required bool isNetwork}) =>
+    pushScreen(context, StudioScreen(id: id, isNetwork: isNetwork));
 
 Future<void> openSearch(BuildContext context, {String type = 'movie'}) async {
   await pushScreen(context, SearchScreen(initialType: type));
@@ -145,4 +138,3 @@ void openLogin(BuildContext context) {
     (_) => false,
   );
 }
-

@@ -42,10 +42,10 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
   }
 
   Future<Map<String, dynamic>> _load() async => asMap(
-        await ScrobScope.of(context).get(
-          '/shows/${widget.showTmdbId}/season/${widget.seasonNumber}/${widget.episodeNumber}',
-        ),
-      );
+    await ScrobScope.of(context).get(
+      '/shows/${widget.showTmdbId}/season/${widget.seasonNumber}/${widget.episodeNumber}',
+    ),
+  );
 
   void _reload() => setState(() => _future = _load());
 
@@ -56,10 +56,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Scaffold(
-              appBar: AppBar(),
-              body: const DetailSkeleton(),
-            );
+            return Scaffold(appBar: AppBar(), body: const DetailSkeleton());
           }
           if (snapshot.hasError) {
             return Scaffold(
@@ -169,204 +166,210 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
           return Scaffold(
             bottomNavigationBar: stepBar,
             body: CustomScrollView(
-            slivers: [
-              // With a still image: hero that collapses into a bar carrying the
-              // episode title. Without one the hero would just be a black
-              // block, so use a plain pinned bar naming the show.
-              if (hasStill)
-                DetailSliverAppBar(
-                  title: detail.s('title') ?? 'Episode',
-                  imageUrl: still,
-                  expandedHeight: 220,
-                  showTitleOnHero: false,
-                )
-              else
-                SliverAppBar(
-                  pinned: true,
-                  backgroundColor: kBg,
-                  surfaceTintColor: Colors.transparent,
-                  title: Text(
-                    showName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.left,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
+              slivers: [
+                // With a still image: hero that collapses into a bar carrying the
+                // episode title. Without one the hero would just be a black
+                // block, so use a plain pinned bar naming the show.
+                if (hasStill)
+                  DetailSliverAppBar(
+                    title: detail.s('title') ?? 'Episode',
+                    imageUrl: still,
+                    expandedHeight: 220,
+                    showTitleOnHero: false,
+                  )
+                else
+                  SliverAppBar(
+                    pinned: true,
+                    backgroundColor: kBg,
+                    surfaceTintColor: Colors.transparent,
+                    title: Text(
+                      showName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                      ),
                     ),
                   ),
-                ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: () => openShow(context, widget.showTmdbId),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  'S${widget.seasonNumber}E${widget.episodeNumber} · $showName',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: kAccentSoft,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: kAccentSoft,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        detail.s('title') ?? 'Episode',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          if (detail.s('air_date') != null)
-                            TagChip(label: fmtDate(detail.s('air_date'))),
-                          if (detail.i('runtime') != null)
-                            TagChip(label: fmtRuntime(detail.i('runtime'))),
-                          if (detail.d('tmdb_rating') != null &&
-                              detail.d('tmdb_rating')! > 0)
-                            RatingChip(rating: detail.d('tmdb_rating')),
-                          if (watched)
-                            const TagChip(label: 'Watched'),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Column(
-                    children: [
-                      _EpisodeAction(
-                        primary: !watched,
-                        icon: watched
-                            ? Icons.check_circle
-                            : Icons.check_circle_outline,
-                        label: watched ? 'Watched' : 'Mark watched',
-                        active: watched,
-                        onTap: () async {
-                          final changed =
-                              await toggleWatched(context, episode);
-                          if (changed) _reload();
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      ActionGrid(
-                        children: [
-                          _EpisodeAction(
-                            icon: detail.d('user_rating') != null &&
-                                    detail.d('user_rating')! > 0
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
-                            label: detail.d('user_rating') != null &&
-                                    detail.d('user_rating')! > 0
-                                ? 'Rated ${fmtRating(detail.d('user_rating'))}'
-                                : 'Rate',
-                            active: detail.d('user_rating') != null &&
-                                detail.d('user_rating')! > 0,
-                            onTap: () async {
-                              final changed =
-                                  await openRatingDialog(context, episode);
-                              if (changed) _reload();
-                            },
-                          ),
-                          _EpisodeAction(
-                            icon: Icons.playlist_add_rounded,
-                            label: 'Add show to list',
-                            onTap: () => addToListDialog(context, episode),
-                          ),
-                          _EpisodeAction(
-                            icon: Icons.timer_outlined,
-                            label: 'Session',
-                            onTap: () async {
-                              await startManualSession(context, episode);
-                              _reload();
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (detail.s('overview') != null)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                    child: Text(
-                      detail.s('overview')!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: Color(0xFFD4D4D8),
-                      ),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(6),
+                          onTap: () => openShow(context, widget.showTmdbId),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    'S${widget.seasonNumber}E${widget.episodeNumber} · $showName',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: kAccentSoft,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: kAccentSoft,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          detail.s('title') ?? 'Episode',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            if (detail.s('air_date') != null)
+                              TagChip(label: fmtDate(detail.s('air_date'))),
+                            if (detail.i('runtime') != null)
+                              TagChip(label: fmtRuntime(detail.i('runtime'))),
+                            if (detail.d('tmdb_rating') != null &&
+                                detail.d('tmdb_rating')! > 0)
+                              RatingChip(rating: detail.d('tmdb_rating')),
+                            if (watched) const TagChip(label: 'Watched'),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              if (cast.isNotEmpty)
                 SliverToBoxAdapter(
-                  child: _PeopleRow(
-                    title: 'Cast',
-                    people: cast,
-                    showPoster: showPoster,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Column(
+                      children: [
+                        _EpisodeAction(
+                          primary: !watched,
+                          icon: watched
+                              ? Icons.check_circle
+                              : Icons.check_circle_outline,
+                          label: watched ? 'Watched' : 'Mark watched',
+                          active: watched,
+                          onTap: () async {
+                            final changed = await toggleWatched(
+                              context,
+                              episode,
+                            );
+                            if (changed) _reload();
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        ActionGrid(
+                          children: [
+                            _EpisodeAction(
+                              icon:
+                                  detail.d('user_rating') != null &&
+                                      detail.d('user_rating')! > 0
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              label:
+                                  detail.d('user_rating') != null &&
+                                      detail.d('user_rating')! > 0
+                                  ? 'Rated ${fmtRating(detail.d('user_rating'))}'
+                                  : 'Rate',
+                              active:
+                                  detail.d('user_rating') != null &&
+                                  detail.d('user_rating')! > 0,
+                              onTap: () async {
+                                final changed = await openRatingDialog(
+                                  context,
+                                  episode,
+                                );
+                                if (changed) _reload();
+                              },
+                            ),
+                            _EpisodeAction(
+                              icon: Icons.playlist_add_rounded,
+                              label: 'Add show to list',
+                              onTap: () => addToListDialog(context, episode),
+                            ),
+                            _EpisodeAction(
+                              icon: Icons.timer_outlined,
+                              label: 'Session',
+                              onTap: () async {
+                                await startManualSession(context, episode);
+                                _reload();
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              if (guestStars.isNotEmpty)
+                if (detail.s('overview') != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: Text(
+                        detail.s('overview')!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: Color(0xFFD4D4D8),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (cast.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: _PeopleRow(
+                      title: 'Cast',
+                      people: cast,
+                      showPoster: showPoster,
+                    ),
+                  ),
+                if (guestStars.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: _PeopleRow(
+                      title: 'Guest stars',
+                      people: guestStars,
+                      showPoster: showPoster,
+                    ),
+                  ),
                 SliverToBoxAdapter(
-                  child: _PeopleRow(
-                    title: 'Guest stars',
-                    people: guestStars,
-                    showPoster: showPoster,
+                  child: CommentsSection(
+                    mediaType: 'episode',
+                    tmdbId: detail.i('tmdb_id'),
+                    seasonNumber: widget.seasonNumber,
+                    episodeNumber: widget.episodeNumber,
+                    title: 'Episode comments',
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: CommentsSection(
-                  mediaType: 'episode',
-                  tmdbId: detail.i('tmdb_id'),
-                  seasonNumber: widget.seasonNumber,
-                  episodeNumber: widget.episodeNumber,
-                  title: 'Episode comments',
+                SliverToBoxAdapter(
+                  child: TraktCommentsSection(
+                    mediaType: 'episode',
+                    tmdbId: detail.i('tmdb_id'),
+                    seasonNumber: widget.seasonNumber,
+                    episodeNumber: widget.episodeNumber,
+                  ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: TraktCommentsSection(
-                  mediaType: 'episode',
-                  tmdbId: detail.i('tmdb_id'),
-                  seasonNumber: widget.seasonNumber,
-                  episodeNumber: widget.episodeNumber,
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 30)),
-            ],
+                const SliverToBoxAdapter(child: SizedBox(height: 30)),
+              ],
             ),
           );
         },
@@ -387,8 +390,7 @@ class _PeopleRow extends StatelessWidget {
   final String? showPoster;
 
   @override
-  Widget build(BuildContext context) =>
-      PeopleRow(title: title, people: people);
+  Widget build(BuildContext context) => PeopleRow(title: title, people: people);
 }
 
 class _EpisodeAction extends StatelessWidget {
@@ -417,4 +419,3 @@ class _EpisodeAction extends StatelessWidget {
     );
   }
 }
-

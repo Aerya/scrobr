@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/app_state.dart';
 import 'core/deep_links.dart';
+import 'core/routes.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
-import 'screens/movie_screen.dart';
 import 'screens/shell.dart';
-import 'screens/show_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -65,11 +64,7 @@ class _ScrobAppState extends State<ScrobApp> {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
     navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => target.isShow
-            ? ShowScreen(tmdbId: target.tmdbId)
-            : MovieScreen(tmdbId: target.tmdbId),
-      ),
+      target.isShow ? showRoute(target.tmdbId) : movieRoute(target.tmdbId),
     );
   }
 
@@ -79,14 +74,13 @@ class _ScrobAppState extends State<ScrobApp> {
     super.dispose();
   }
 
-  ThemeData _buildTheme() =>
-      buildTheme(fontFamily: widget.state.fontFamily);
+  ThemeData _buildTheme() => buildTheme(fontFamily: widget.state.fontFamily);
 
   String get _currentThemeKey => [
-        widget.state.fontId,
-        widget.state.accentId,
-        widget.state.accentSolidId ?? '',
-      ].join('|');
+    widget.state.fontId,
+    widget.state.accentId,
+    widget.state.accentSolidId ?? '',
+  ].join('|');
 
   String get _currentAuthKey =>
       '${widget.state.isLoggedIn}|${widget.state.hasServer}';
@@ -109,11 +103,9 @@ class _ScrobAppState extends State<ScrobApp> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final navigator = _navigatorKey.currentState;
         navigator?.push(
-          MaterialPageRoute<void>(
-            builder: (_) => pending.isShow
-                ? ShowScreen(tmdbId: pending.tmdbId)
-                : MovieScreen(tmdbId: pending.tmdbId),
-          ),
+          pending.isShow
+              ? showRoute(pending.tmdbId)
+              : movieRoute(pending.tmdbId),
         );
       });
     }

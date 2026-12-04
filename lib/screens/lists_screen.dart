@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/actions.dart';
 import '../core/app_state.dart';
+import '../core/timing.dart';
 import '../core/format.dart';
 import '../core/list_imports.dart';
 import '../core/nav.dart';
@@ -29,7 +30,7 @@ class _ListsScreenState extends State<ListsScreen> {
 
   Future<List<Map<String, dynamic>>> _load() async {
     final app = ScrobScope.read(context);
-    const ttl = Duration(seconds: 60);
+    const ttl = listCacheTtl;
     if (_tab == 'mine') {
       final data = asMap(await app.get('/lists', null, ttl));
       return data.maps('lists');
@@ -105,27 +106,22 @@ class _ListsScreenState extends State<ListsScreen> {
       final jobId = listImportJobId(response);
       if (jobId == null) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Import started')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Import started')));
         return;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Import started')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Import started')));
       for (var attempt = 0; attempt < 120; attempt++) {
         await Future<void>.delayed(const Duration(seconds: 1));
         if (!mounted) return;
-        final job = asMap(
-          await app.get('/lists/import/jobs/$jobId'),
-        );
+        final job = asMap(await app.get('/lists/import/jobs/$jobId'));
         if (listImportFinished(job)) {
           _reload();
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(listImportSummary(job))),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(listImportSummary(job))));
           return;
         }
       }
@@ -202,13 +198,15 @@ class _ListsScreenState extends State<ListsScreen> {
       return;
     }
     try {
-      final list = asMap(await ScrobScope.of(context).post('/lists', {
-        'name': name.text.trim(),
-        'description': description.text.trim().isEmpty
-            ? null
-            : description.text.trim(),
-        'privacy_level': privacy,
-      }));
+      final list = asMap(
+        await ScrobScope.of(context).post('/lists', {
+          'name': name.text.trim(),
+          'description': description.text.trim().isEmpty
+              ? null
+              : description.text.trim(),
+          'privacy_level': privacy,
+        }),
+      );
       _reload();
       if (mounted && list.i('id') != null) {
         pushScreen(context, ListDetailScreen(listId: list.i('id')!));
@@ -238,16 +236,10 @@ class _ListsScreenState extends State<ListsScreen> {
               onSelected: _startImport,
               itemBuilder: (_) => [
                 for (final source in listImportSources)
-                  PopupMenuItem(
-                    value: source,
-                    child: Text(source.label),
-                  ),
+                  PopupMenuItem(value: source, child: Text(source.label)),
               ],
             ),
-            IconButton(
-              onPressed: _create,
-              icon: const Icon(Icons.add_rounded),
-            ),
+            IconButton(onPressed: _create, icon: const Icon(Icons.add_rounded)),
           ],
         ],
       ),
@@ -255,7 +247,8 @@ class _ListsScreenState extends State<ListsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'mine', label: Text('My lists')),
                 ButtonSegment(value: 'public', label: Text('Public')),
               ],
@@ -292,9 +285,7 @@ class _ListsScreenState extends State<ListsScreen> {
                 final lists = snapshot.data ?? const [];
                 if (lists.isEmpty) {
                   return EmptyState(
-                    title: _tab == 'mine'
-                        ? 'No lists yet'
-                        : 'No public lists',
+                    title: _tab == 'mine' ? 'No lists yet' : 'No public lists',
                     body: _tab == 'mine'
                         ? 'Create a list and add movies and shows from their pages.'
                         : null,
@@ -360,7 +351,8 @@ class _ListsScreenState extends State<ListsScreen> {
                                       'name': deleted.s('name'),
                                       'description': deleted.s('description'),
                                       'privacy_level':
-                                          deleted.s('privacy_level') ?? 'private',
+                                          deleted.s('privacy_level') ??
+                                          'private',
                                     });
                                     _reload();
                                   },
@@ -369,7 +361,9 @@ class _ListsScreenState extends State<ListsScreen> {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Could not delete: ${friendlyError(e)}'),
+                                      content: Text(
+                                        'Could not delete: ${friendlyError(e)}',
+                                      ),
                                     ),
                                   );
                                 }
@@ -436,11 +430,13 @@ class _ListEntry extends StatelessWidget {
                       )
                     : Stack(
                         children: [
-                          for (var i = previews.length < 3
-                                  ? previews.length - 1
-                                  : 2;
-                              i >= 0;
-                              i--)
+                          for (
+                            var i = previews.length < 3
+                                ? previews.length - 1
+                                : 2;
+                            i >= 0;
+                            i--
+                          )
                             Positioned(
                               left: i * 16.0,
                               top: i * 4.0,
@@ -449,7 +445,9 @@ class _ListEntry extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.5),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.5,
+                                      ),
                                       blurRadius: 6,
                                       offset: const Offset(2, 0),
                                     ),

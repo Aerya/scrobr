@@ -115,8 +115,8 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                       color: app.watchSyncError != null
                           ? kDanger
                           : app.watchPendingCount > 0
-                              ? kAccentSolid
-                              : kGreen,
+                          ? kAccentSolid
+                          : kGreen,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -181,10 +181,7 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                       ),
                     if (app.lastWatchBatch.isNotEmpty) ...[
                       _SyncSection(
-                        'Last batch · ${app.lastWatchSyncAt == null ? '—' : fmtDateTime(
-                          app.lastWatchSyncAt!.toUtc().toIso8601String(),
-                          use24h: true,
-                        )}',
+                        'Last batch · ${app.lastWatchSyncAt == null ? '—' : fmtDateTime(app.lastWatchSyncAt!.toUtc().toIso8601String(), use24h: true)}',
                       ),
                       for (final action in app.lastWatchBatch)
                         _ActionRow(
@@ -213,25 +210,21 @@ class _SyncSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 6),
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.1,
-            color: kMuted,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 4, bottom: 6),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.1,
+        color: kMuted,
+      ),
+    ),
+  );
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({
-    required this.action,
-    required this.icon,
-    this.color,
-  });
+  const _ActionRow({required this.action, required this.icon, this.color});
 
   final QueuedWatch action;
   final IconData icon;
@@ -239,24 +232,21 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: color ?? kAccentSoft),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                action.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
-            ),
-            const Text(
-              'Watched',
-              style: TextStyle(fontSize: 10, color: kMuted),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        Icon(icon, size: 16, color: color ?? kAccentSoft),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            action.label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12.5),
+          ),
         ),
-      );
+        const Text('Watched', style: TextStyle(fontSize: 10, color: kMuted)),
+      ],
+    ),
+  );
 }

@@ -27,9 +27,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     super.didChangeDependencies();
     if (!_sortRestored) {
       _sortRestored = true;
-      _sort = listSortFromId(
-        ScrobScope.of(context).listSortFor(widget.listId),
-      );
+      _sort = listSortFromId(ScrobScope.of(context).listSortFor(widget.listId));
     }
     _future ??= _load();
   }
@@ -306,11 +304,11 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     gridDelegate:
                         const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 150,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 0.50,
-                    ),
+                          maxCrossAxisExtent: 150,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: 0.50,
+                        ),
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final entry = items[index];
@@ -360,4 +358,3 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     }
   }
 }
-

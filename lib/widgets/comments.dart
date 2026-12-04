@@ -65,8 +65,9 @@ class _CommentsSectionState extends State<CommentsSection> {
       );
       return;
     }
-    final controller =
-        TextEditingController(text: existing?.s('content') ?? '');
+    final controller = TextEditingController(
+      text: existing?.s('content') ?? '',
+    );
     var spoiler = existing?.b('is_spoiler') ?? false;
     final result = await showDialog<bool>(
       context: context,
@@ -136,7 +137,9 @@ class _CommentsSectionState extends State<CommentsSection> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save comment: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not save comment: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -188,7 +191,9 @@ class _CommentsSectionState extends State<CommentsSection> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete comment: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not delete comment: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -245,8 +250,7 @@ class _CommentsSectionState extends State<CommentsSection> {
               return Column(
                 children: comments.map((comment) {
                   final id = comment.i('id') ?? 0;
-                  final own =
-                      comment.i('user_id') == app.userId || app.isAdmin;
+                  final own = comment.i('user_id') == app.userId || app.isAdmin;
                   final spoiler = comment.b('is_spoiler');
                   final hidden = spoiler && !_revealed.contains(id);
                   return Container(
@@ -263,7 +267,8 @@ class _CommentsSectionState extends State<CommentsSection> {
                           children: [
                             UserAvatar(
                               url: app.imageUrl(comment.s('avatar_url')),
-                              name: comment.s('display_name') ??
+                              name:
+                                  comment.s('display_name') ??
                                   comment.s('username'),
                               size: 28,
                             ),
@@ -313,8 +318,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                         const SizedBox(height: 6),
                         if (hidden)
                           TextButton(
-                            onPressed: () =>
-                                setState(() => _revealed.add(id)),
+                            onPressed: () => setState(() => _revealed.add(id)),
                             child: const Text(
                               'Spoiler — tap to reveal',
                               style: TextStyle(fontSize: 11),

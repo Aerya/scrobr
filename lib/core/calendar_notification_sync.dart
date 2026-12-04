@@ -72,8 +72,10 @@ Future<void> syncCalendarNotificationsForApp(
 
   final signature = [
     app.currentAccountKey,
-    ...planned.map((entry) =>
-        '${entry.key}@${entry.effectiveAt(app.calendarNotificationMinutes).millisecondsSinceEpoch}'),
+    ...planned.map(
+      (entry) =>
+          '${entry.key}@${entry.effectiveAt(app.calendarNotificationMinutes).millisecondsSinceEpoch}',
+    ),
   ].join('|');
   final lastAt = _lastSyncAt;
   if (!force &&
@@ -113,27 +115,22 @@ class _MergedCalendar {
 
 Future<_MergedCalendar> _fetchMergedCalendar(AppState app) async {
   var followedComplete = true;
-  final followedFuture = followedCalendarEntries(
-    app,
-    days: app.calendarDays,
-  ).catchError((Object error) {
-    followedComplete = false;
-    CalendarNotificationDebugLog.add(
-      'following',
-      'followed calendar failed: $error',
-      level: 'WARN',
-    );
-    return <Map<String, dynamic>>[];
-  });
+  final followedFuture = followedCalendarEntries(app, days: app.calendarDays)
+      .catchError((Object error) {
+        followedComplete = false;
+        CalendarNotificationDebugLog.add(
+          'following',
+          'followed calendar failed: $error',
+          level: 'WARN',
+        );
+        return <Map<String, dynamic>>[];
+      });
 
   final data = asMap(await app.get('/calendar', {'days': app.calendarDays}));
   final server = asMap(data['calendar']).maps('entries');
   final followed = await followedFuture;
   return _MergedCalendar(
-    mergeCalendarNotificationSources(
-      server: server,
-      followed: followed,
-    ),
+    mergeCalendarNotificationSources(server: server, followed: followed),
     complete: followedComplete,
   );
 }

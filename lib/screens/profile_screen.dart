@@ -180,13 +180,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       app.bumpAvatar();
       if (!mounted) return;
       _reload();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Avatar updated')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Avatar updated')));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update avatar: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not update avatar: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -220,7 +221,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not remove avatar: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not remove avatar: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -232,10 +235,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final name = TextEditingController(text: profile.s('display_name'));
     final bio = TextEditingController(text: profile.s('bio'));
     final country = TextEditingController(text: profile.s('country'));
-    final metadataLanguage =
-        TextEditingController(text: profile.s('metadata_language'));
-    final contentLanguage =
-        TextEditingController(text: profile.s('content_language'));
+    final metadataLanguage = TextEditingController(
+      text: profile.s('metadata_language'),
+    );
+    final contentLanguage = TextEditingController(
+      text: profile.s('content_language'),
+    );
     var privacy = profile.s('privacy_level') ?? 'private';
     final ok = await showDialog<bool>(
       context: context,
@@ -382,7 +387,9 @@ class _ProfileBody extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update follow: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not update follow: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -475,10 +482,7 @@ class _ProfileBody extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '@${profile.s('username') ?? ''} · Joined ${fmtDate(profile.s('created_at'))}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: kMuted,
-                        ),
+                        style: const TextStyle(fontSize: 12, color: kMuted),
                       ),
                     ],
                   ),
@@ -513,11 +517,7 @@ class _ProfileBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
             child: Text(
               profile.s('bio')!,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                color: kBody,
-              ),
+              style: const TextStyle(fontSize: 13, height: 1.45, color: kBody),
             ),
           ),
         Padding(
@@ -535,7 +535,9 @@ class _ProfileBody extends StatelessWidget {
                         icon: profile.b('is_following')
                             ? Icons.person_remove_alt_1_outlined
                             : Icons.person_add_alt_1_outlined,
-                        label: profile.b('is_following') ? 'Unfollow' : 'Follow',
+                        label: profile.b('is_following')
+                            ? 'Unfollow'
+                            : 'Follow',
                         active: profile.b('is_following'),
                         onTap: () => _follow(context),
                       ),
@@ -585,10 +587,7 @@ class _ProfileBody extends StatelessWidget {
                 value: fmtCount(profile.i('shows_watched')),
               ),
               const _StatDivider(),
-              _Stat(
-                label: 'Rated',
-                value: fmtCount(profile.i('total_rated')),
-              ),
+              _Stat(label: 'Rated', value: fmtCount(profile.i('total_rated'))),
             ],
           ),
         ),
@@ -614,21 +613,15 @@ class _ProfileBody extends StatelessWidget {
           MediaRow(
             title: 'Top Rated Movies',
             items: topMovies.map(_asMedia).toList(),
-            onSeeAll: () => _openMore(
-              context,
-              'top-rated-movies',
-              'Top Rated Movies',
-            ),
+            onSeeAll: () =>
+                _openMore(context, 'top-rated-movies', 'Top Rated Movies'),
           ),
         if (topShows.isNotEmpty)
           MediaRow(
             title: 'Top Rated Shows',
             items: topShows.map(_asMedia).toList(),
-            onSeeAll: () => _openMore(
-              context,
-              'top-rated-shows',
-              'Top Rated Shows',
-            ),
+            onSeeAll: () =>
+                _openMore(context, 'top-rated-shows', 'Top Rated Shows'),
           ),
         if (recentMovies.isNotEmpty)
           MediaRow(
@@ -765,10 +758,7 @@ class _Stat extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: kMuted),
-          ),
+          Text(label, style: const TextStyle(fontSize: 11, color: kMuted)),
         ],
       ),
     );

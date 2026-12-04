@@ -60,19 +60,19 @@ class CalendarNotificationPlanEntry {
   }
 
   Map<String, dynamic> toPayload() => {
-        'key': key,
-        'media_type': mediaType,
-        'title': title,
-        'subtitle': subtitle,
-        'release_date': releaseDate,
-        'exact_at': exactAt?.toUtc().toIso8601String(),
-        'tmdb_id': tmdbId,
-        'show_tmdb_id': showTmdbId,
-        'show_tvdb_id': showTvdbId,
-        'season_number': seasonNumber,
-        'episode_number': episodeNumber,
-        'poster_path': posterPath,
-      };
+    'key': key,
+    'media_type': mediaType,
+    'title': title,
+    'subtitle': subtitle,
+    'release_date': releaseDate,
+    'exact_at': exactAt?.toUtc().toIso8601String(),
+    'tmdb_id': tmdbId,
+    'show_tmdb_id': showTmdbId,
+    'show_tvdb_id': showTvdbId,
+    'season_number': seasonNumber,
+    'episode_number': episodeNumber,
+    'poster_path': posterPath,
+  };
 }
 
 /// Stable identity shared by the app sync, the background calendar refresh and
@@ -165,7 +165,8 @@ CalendarNotificationPlanEntry? calendarNotificationEntryFor(
   final episode = raw.i('episode_number');
   final episodeName = (raw.s('episode_name') ?? raw.s('name') ?? '').trim();
 
-  final title = (mediaType == 'movie'
+  final title =
+      (mediaType == 'movie'
           ? (raw.s('title') ?? raw.s('show_title'))
           : (raw.s('show_title') ?? raw.s('title'))) ??
       '';
@@ -175,7 +176,8 @@ CalendarNotificationPlanEntry? calendarNotificationEntryFor(
       ? 'Movie release'
       : _episodeSubtitle(season, episode, episodeName);
 
-  final exactAt = parseCalendarNotificationInstant(raw.s('exact_at')) ??
+  final exactAt =
+      parseCalendarNotificationInstant(raw.s('exact_at')) ??
       parseCalendarNotificationInstant(rawDate);
 
   return CalendarNotificationPlanEntry(
@@ -207,7 +209,8 @@ String _episodeSubtitle(int? season, int? episode, String name) {
 String? _releaseDate(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
   final text = raw.trim();
-  if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(text)) return text.substring(0, 10);
+  if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(text))
+    return text.substring(0, 10);
   final parsed = DateTime.tryParse(text);
   if (parsed == null) return null;
   return '${parsed.year.toString().padLeft(4, '0')}-'
@@ -294,12 +297,13 @@ List<CalendarNotificationPlanEntry> upcomingCalendarNotificationEntries(
   }
 
   final planned = best.values.toList()
-    ..sort((a, b) => a
-        .effectiveAt(fallbackMinutes, fallbackBuilder: fallbackBuilder)
-        .compareTo(b.effectiveAt(
-          fallbackMinutes,
-          fallbackBuilder: fallbackBuilder,
-        )));
+    ..sort(
+      (a, b) => a
+          .effectiveAt(fallbackMinutes, fallbackBuilder: fallbackBuilder)
+          .compareTo(
+            b.effectiveAt(fallbackMinutes, fallbackBuilder: fallbackBuilder),
+          ),
+    );
   return planned;
 }
 

@@ -24,10 +24,11 @@ void main() {
   });
 
   test('builds movie payloads and ignores incomplete items', () {
-    expect(
-      watchBodyFor({'type': 'movie', 'tmdb_id': 9}),
-      {'media_type': 'movie', 'tmdb_id': 9, 'completed': true},
-    );
+    expect(watchBodyFor({'type': 'movie', 'tmdb_id': 9}), {
+      'media_type': 'movie',
+      'tmdb_id': 9,
+      'completed': true,
+    });
     expect(watchBodyFor({'type': 'episode', 'tmdb_id': 9}), isNull);
     expect(watchKeyFor({'type': 'movie'}), isNull);
   });

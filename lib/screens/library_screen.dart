@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
+import '../core/timing.dart';
 import '../core/format.dart';
 import '../core/genres.dart';
 import '../core/nav.dart';
@@ -83,7 +84,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final result = await app.get(
         type == 'movie' ? '/media' : '/shows',
         query,
-        const Duration(seconds: 60),
+        libraryCacheTtl,
       );
       if (!mounted || loadId != _loadId) return;
       final data = asMap(result);
@@ -130,8 +131,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final activeFilters = _filters.count +
-        (_filters.sort == 'created_at' ? 0 : 1);
+    final activeFilters =
+        _filters.count + (_filters.sort == 'created_at' ? 0 : 1);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Library'),
@@ -159,7 +160,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'movie', label: Text('Movies')),
                 ButtonSegment(value: 'series', label: Text('Shows')),
               ],
@@ -227,8 +229,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             title: _type == 'movie'
                 ? 'Your movie library is empty'
                 : 'Your show library is empty',
-            body:
-                'Connect a media server in Settings and run a sync, or add titles from Discover.',
+            body: 'Connect a media server in Settings and run a sync, or add titles from Discover.',
           ),
         ],
       );
@@ -256,10 +257,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
         }
         final item = _items[index];
         return LayoutBuilder(
-          builder: (context, constraints) => MediaCard(
-            item: item,
-            width: constraints.maxWidth,
-          ),
+          builder: (context, constraints) =>
+              MediaCard(item: item, width: constraints.maxWidth),
         );
       },
     );
@@ -292,9 +291,11 @@ class _Filters {
 
   String get summary {
     final parts = <String>[];
-    if (watched != null) parts.add(watched == 'watched' ? 'Watched' : 'Unwatched');
+    if (watched != null)
+      parts.add(watched == 'watched' ? 'Watched' : 'Unwatched');
     if (rating != null) parts.add('Rated $rating');
-    if (inList != null) parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
+    if (inList != null)
+      parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
     if (year != null) parts.add('$year');
     parts.addAll(genres);
     if (sort != 'created_at') parts.add(_sortLabel(sort));
@@ -353,8 +354,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   List<Map<String, dynamic>> _saved = [];
   bool _savedLoaded = false;
 
-  List<String> get _genres =>
-      widget.type == 'movie' ? movieGenres : showGenres;
+  List<String> get _genres => widget.type == 'movie' ? movieGenres : showGenres;
 
   String get _scope => widget.type == 'movie' ? '/movies' : '/shows';
 
@@ -369,8 +369,8 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   Future<void> _loadSaved() async {
     try {
-      final data =
-          await ScrobScope.of(context).get('/saved-filters', {'scope': _scope});
+      final data = await ScrobScope.of(context)
+          .get('/saved-filters', {'scope': _scope});
       if (!mounted) return;
       setState(() => _saved = asMaps(data));
     } catch (_) {
@@ -447,7 +447,9 @@ class _FilterSheetState extends State<_FilterSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save filters: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not save filters: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -460,7 +462,9 @@ class _FilterSheetState extends State<_FilterSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete filter: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not delete filter: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -493,8 +497,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () =>
-                      setState(() => _value = const _Filters()),
+                  onPressed: () => setState(() => _value = const _Filters()),
                   child: const Text('Reset'),
                 ),
               ],
@@ -516,8 +519,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       style: const TextStyle(fontSize: 11),
                     ),
                     onPressed: () {
-                      final next =
-                          _valueFromParams(asMap(saved['params']));
+                      final next = _valueFromParams(asMap(saved['params']));
                       setState(() {
                         _value = next;
                         _year.text = next.year?.toString() ?? '';
@@ -549,13 +551,18 @@ class _FilterSheetState extends State<_FilterSheet> {
             DropdownButtonFormField<String>(
               initialValue: _value.sort,
               items: _sorts.entries
-                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                  .map(
+                    (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  )
                   .toList(),
               onChanged: (v) =>
                   setState(() => _value = _value.copyWith(sort: v)),
             ),
             const SizedBox(height: 16),
-            const Text('Watched', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Watched',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -584,7 +591,10 @@ class _FilterSheetState extends State<_FilterSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text('My rating', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'My rating',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             DropdownButtonFormField<int?>(
               initialValue: _value.rating,
@@ -605,7 +615,10 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('List membership', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'List membership',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -620,16 +633,14 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ChoiceChip(
                   label: const Text('In a list'),
                   selected: _value.inList == 'in',
-                  onSelected: (_) => setState(
-                    () => _value = _value.copyWith(inList: 'in'),
-                  ),
+                  onSelected: (_) =>
+                      setState(() => _value = _value.copyWith(inList: 'in')),
                 ),
                 ChoiceChip(
                   label: const Text('Not in a list'),
                   selected: _value.inList == 'out',
-                  onSelected: (_) => setState(
-                    () => _value = _value.copyWith(inList: 'out'),
-                  ),
+                  onSelected: (_) =>
+                      setState(() => _value = _value.copyWith(inList: 'out')),
                 ),
               ],
             ),

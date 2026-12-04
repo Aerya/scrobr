@@ -62,8 +62,10 @@ class DetailSliverAppBar extends StatelessWidget {
           final span = expandedHeight - _kBarHeight;
           final t = span <= 0
               ? 0.0
-              : ((constraints.maxHeight - collapsedHeight) / span)
-                  .clamp(0.0, 1.0);
+              : ((constraints.maxHeight - collapsedHeight) / span).clamp(
+                  0.0,
+                  1.0,
+                );
           final heroOpacity = ((t - 0.55) / 0.35).clamp(0.0, 1.0);
           final barOpacity = ((0.4 - t) / 0.3).clamp(0.0, 1.0);
           // Solid background once collapsed so the bar never shows a sliver

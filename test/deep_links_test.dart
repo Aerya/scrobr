@@ -9,16 +9,23 @@ void main() {
       isFalse,
     );
     expect(parseDeepLink('https://scrob.example.com/show/1399')?.tmdbId, 1399);
-    expect(parseDeepLink('https://scrob.example.com/show/1399')?.isShow, isTrue);
     expect(
-      parseDeepLink('https://www.themoviedb.org/tv/1399-game-of-thrones')?.isShow,
+      parseDeepLink('https://scrob.example.com/show/1399')?.isShow,
+      isTrue,
+    );
+    expect(
+      parseDeepLink('https://www.themoviedb.org/tv/1399-game-of-thrones')
+          ?.isShow,
       isTrue,
     );
   });
 
   test('ignores unrelated and malformed links', () {
     expect(parseDeepLink('https://scrob.example.com/profile'), isNull);
-    expect(parseDeepLink('https://scrob.example.com/movie/not-a-number'), isNull);
+    expect(
+      parseDeepLink('https://scrob.example.com/movie/not-a-number'),
+      isNull,
+    );
     expect(parseDeepLink('not a link'), isNull);
     expect(parseDeepLink('mailto:test@example.com'), isNull);
   });

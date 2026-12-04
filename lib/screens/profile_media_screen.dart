@@ -68,10 +68,10 @@ class _ProfileMediaScreenState extends State<ProfileMediaScreen> {
       }
     });
     try {
-      final data = asMap(await ScrobScope.of(context).get(
-        '/profile/${widget.userId}/${widget.kind}',
-        {'page': _page},
-      ));
+      final data = asMap(
+        await ScrobScope.of(context)
+            .get('/profile/${widget.userId}/${widget.kind}', {'page': _page}),
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(data.maps('results'));
@@ -111,7 +111,9 @@ class _ProfileMediaScreenState extends State<ProfileMediaScreen> {
     }
     if (_items.isEmpty && _error != null) {
       return ListView(
-        children: [ErrorView(message: _error!, onRetry: () => _load(reset: true))],
+        children: [
+          ErrorView(message: _error!, onRetry: () => _load(reset: true)),
+        ],
       );
     }
     if (_items.isEmpty) {
@@ -140,10 +142,8 @@ class _ProfileMediaScreenState extends State<ProfileMediaScreen> {
         }
         final item = _asMedia(_items[index]);
         return LayoutBuilder(
-          builder: (context, constraints) => MediaCard(
-            item: item,
-            width: constraints.maxWidth,
-          ),
+          builder: (context, constraints) =>
+              MediaCard(item: item, width: constraints.maxWidth),
         );
       },
     );

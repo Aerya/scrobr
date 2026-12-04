@@ -7,16 +7,15 @@ Map<String, dynamic> item(
   double? tmdbRating,
   double? myRating,
   String? releaseDate,
-}) =>
-    {
-      'added_at': addedAt,
-      'media': {
-        'title': title,
-        'tmdb_rating': tmdbRating,
-        'user_rating': myRating,
-        'release_date': releaseDate,
-      },
-    };
+}) => {
+  'added_at': addedAt,
+  'media': {
+    'title': title,
+    'tmdb_rating': tmdbRating,
+    'user_rating': myRating,
+    'release_date': releaseDate,
+  },
+};
 
 void main() {
   test('restores known sort ids and falls back to list order', () {
@@ -32,13 +31,17 @@ void main() {
       item('Newer', addedAt: '2026-06-01'),
     ];
     expect(
-      sortListItems(items, sort: ListSort.recent)
-          .map((row) => (row['media'] as Map)['title']),
+      sortListItems(
+        items,
+        sort: ListSort.recent,
+      ).map((row) => (row['media'] as Map)['title']),
       ['Newer', 'Older'],
     );
     expect(
-      sortListItems(items, sort: ListSort.title)
-          .map((row) => (row['media'] as Map)['title']),
+      sortListItems(
+        items,
+        sort: ListSort.title,
+      ).map((row) => (row['media'] as Map)['title']),
       ['Newer', 'Older'],
     );
   });
@@ -50,13 +53,17 @@ void main() {
       item('Also rated', tmdbRating: 7.0, releaseDate: '2022-01-01'),
     ];
     expect(
-      sortListItems(items, sort: ListSort.tmdbRating)
-          .map((row) => (row['media'] as Map)['title']),
+      sortListItems(
+        items,
+        sort: ListSort.tmdbRating,
+      ).map((row) => (row['media'] as Map)['title']),
       ['Rated', 'Also rated', 'Unrated'],
     );
     expect(
-      sortListItems(items, sort: ListSort.year)
-          .map((row) => (row['media'] as Map)['title']),
+      sortListItems(
+        items,
+        sort: ListSort.year,
+      ).map((row) => (row['media'] as Map)['title']),
       ['Rated', 'Also rated', 'Unrated'],
     );
   });

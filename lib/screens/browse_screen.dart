@@ -16,33 +16,34 @@ class BrowseScreen extends StatefulWidget {
   });
 
   static BrowseScreen trending({required String type}) => BrowseScreen._(
-        title: type == 'movie' ? 'Trending Movies' : 'Trending Shows',
-        path: type == 'movie' ? '/media/trending/movies' : '/media/trending/shows',
-      );
+    title: type == 'movie' ? 'Trending Movies' : 'Trending Shows',
+    path: type == 'movie' ? '/media/trending/movies' : '/media/trending/shows',
+  );
 
   static BrowseScreen topRated({required String type}) => BrowseScreen._(
-        title: type == 'movie' ? 'Top Rated Movies' : 'Top Rated Shows',
-        path: type == 'movie' ? '/media/top-rated-movies' : '/media/top-rated-shows',
-      );
+    title: type == 'movie' ? 'Top Rated Movies' : 'Top Rated Shows',
+    path: type == 'movie'
+        ? '/media/top-rated-movies'
+        : '/media/top-rated-shows',
+  );
 
   static BrowseScreen recentlyAdded({required String type}) => BrowseScreen._(
-        title: type == 'movie' ? 'Recently Added Movies' : 'Recently Added Episodes',
-        path: '/media/recently-added',
-        query: {'type': type, 'limit': 60},
-        singlePage: true,
-      );
+    title: type == 'movie'
+        ? 'Recently Added Movies'
+        : 'Recently Added Episodes',
+    path: '/media/recently-added',
+    query: {'type': type, 'limit': 60},
+    singlePage: true,
+  );
 
   static BrowseScreen airingToday() => BrowseScreen._(
-        title: 'Airing Today',
-        path: '/media/airing-today/collected',
-        singlePage: true,
-      );
+    title: 'Airing Today',
+    path: '/media/airing-today/collected',
+    singlePage: true,
+  );
 
-  static BrowseScreen collection(int id) => BrowseScreen._(
-        title: 'Collection',
-        collectionId: id,
-        singlePage: true,
-      );
+  static BrowseScreen collection(int id) =>
+      BrowseScreen._(title: 'Collection', collectionId: id, singlePage: true);
 
   final String title;
   final String? path;
@@ -165,27 +166,22 @@ class _BrowseScreenState extends State<BrowseScreen> {
         crossAxisSpacing: 10,
         childAspectRatio: 0.50,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          if (index >= _items.length) {
-            return const Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            );
-          }
-          final item = _items[index];
-          return LayoutBuilder(
-            builder: (context, constraints) => MediaCard(
-              item: item,
-              width: constraints.maxWidth,
+      delegate: SliverChildBuilderDelegate((context, index) {
+        if (index >= _items.length) {
+          return const Center(
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
           );
-        },
-        childCount: _items.length + (_loading && !widget.singlePage ? 1 : 0),
-      ),
+        }
+        final item = _items[index];
+        return LayoutBuilder(
+          builder: (context, constraints) =>
+              MediaCard(item: item, width: constraints.maxWidth),
+        );
+      }, childCount: _items.length + (_loading && !widget.singlePage ? 1 : 0)),
     );
 
     if (_header != null) {

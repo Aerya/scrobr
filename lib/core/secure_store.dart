@@ -20,10 +20,7 @@ class SecureStore {
       if (value == null || value.isEmpty) {
         await _channel.invokeMethod<void>('remove', {'key': key});
       } else {
-        await _channel.invokeMethod<void>('set', {
-          'key': key,
-          'value': value,
-        });
+        await _channel.invokeMethod<void>('set', {'key': key, 'value': value});
       }
       return true;
     } on MissingPluginException {

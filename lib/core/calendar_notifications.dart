@@ -27,9 +27,7 @@ class CalendarScheduledNotification {
       key: map.s('key') ?? '',
       title: map.s('title') ?? '',
       subtitle: map.s('subtitle') ?? '',
-      at: millis == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(millis),
+      at: millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis),
       exact: asBool(map['exact']),
       source: map.s('source') ?? '',
     );
@@ -83,8 +81,8 @@ class CalendarNotificationStatus {
       notificationsEnabled: asBool(map['notifications_enabled']),
       exactAlarmRequired: asBool(map['exact_alarm_required']),
       exactAlarmAllowed: asBool(map['exact_alarm_allowed']),
-      fallbackMinutes: asInt(map['fallback_minutes']) ??
-          defaultCalendarNotificationMinutes,
+      fallbackMinutes:
+          asInt(map['fallback_minutes']) ?? defaultCalendarNotificationMinutes,
       exactEpisodeTimes: asBool(map['exact_episode_times']),
       timeZone: map.s('time_zone') ?? 'Unknown',
       scheduledCount: asInt(map['scheduled_count']) ?? 0,
@@ -97,30 +95,31 @@ class CalendarNotificationStatus {
           .map(CalendarScheduledNotification.fromMap)
           .toList(),
       channelImportance: asInt(map['channel_importance']) ?? 0,
-      batteryOptimizationsIgnored:
-          asBool(map['battery_optimizations_ignored']),
-      now: now == null ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(now),
+      batteryOptimizationsIgnored: asBool(map['battery_optimizations_ignored']),
+      now: now == null
+          ? DateTime.now()
+          : DateTime.fromMillisecondsSinceEpoch(now),
     );
   }
 
   factory CalendarNotificationStatus.empty() => CalendarNotificationStatus(
-        enabled: false,
-        permission: false,
-        notificationsEnabled: false,
-        exactAlarmRequired: false,
-        exactAlarmAllowed: false,
-        fallbackMinutes: defaultCalendarNotificationMinutes,
-        exactEpisodeTimes: true,
-        timeZone: 'Unknown',
-        scheduledCount: 0,
-        lastSyncAt: null,
-        lastError: null,
-        needsSignIn: false,
-        upcoming: const [],
-        channelImportance: 0,
-        batteryOptimizationsIgnored: false,
-        now: DateTime.now(),
-      );
+    enabled: false,
+    permission: false,
+    notificationsEnabled: false,
+    exactAlarmRequired: false,
+    exactAlarmAllowed: false,
+    fallbackMinutes: defaultCalendarNotificationMinutes,
+    exactEpisodeTimes: true,
+    timeZone: 'Unknown',
+    scheduledCount: 0,
+    lastSyncAt: null,
+    lastError: null,
+    needsSignIn: false,
+    upcoming: const [],
+    channelImportance: 0,
+    batteryOptimizationsIgnored: false,
+    now: DateTime.now(),
+  );
 
   String get permissionLabel {
     if (permission && notificationsEnabled) return 'Allowed';
@@ -134,13 +133,13 @@ class CalendarNotificationStatus {
   }
 
   String get channelImportanceLabel => switch (channelImportance) {
-        0 => 'None (channel off)',
-        1 => 'Min',
-        2 => 'Low',
-        3 => 'Default',
-        4 => 'High',
-        _ => '$channelImportance',
-      };
+    0 => 'None (channel off)',
+    1 => 'Min',
+    2 => 'Low',
+    3 => 'Default',
+    4 => 'High',
+    _ => '$channelImportance',
+  };
 }
 
 /// In-app copy of the Dart-side notification actions. Native events are kept
@@ -169,7 +168,9 @@ class CalendarNotificationDebugLog {
 /// debug log. Everything here is a no-op with a clear log entry on platforms
 /// without the Android implementation.
 class CalendarNotifications {
-  static const MethodChannel _channel = MethodChannel('com.dw.scrobr/notifications');
+  static const MethodChannel _channel = MethodChannel(
+    'com.dw.scrobr/notifications',
+  );
 
   static Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
@@ -233,10 +234,10 @@ class CalendarNotifications {
       'syncEntries',
       '${entries.length} entries replace=$replace',
     );
-    final result = await _invoke<Map<dynamic, dynamic>>(
-      'syncEntries',
-      {'entries': entries, 'replace': replace},
-    );
+    final result = await _invoke<Map<dynamic, dynamic>>('syncEntries', {
+      'entries': entries,
+      'replace': replace,
+    });
     final summary = asMap(result);
     CalendarNotificationDebugLog.add(
       'syncEntries',
@@ -290,9 +291,7 @@ class CalendarNotifications {
       'subtitle': subtitle,
       'delay_seconds': delaySeconds,
     });
-    return millis == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(millis);
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
   }
 
   static Future<void> cancelTests() async {
@@ -300,8 +299,7 @@ class CalendarNotifications {
     await _invoke<void>('cancelTests');
   }
 
-  static Future<String> logs() async =>
-      await _invoke<String>('logs') ?? '';
+  static Future<String> logs() async => await _invoke<String>('logs') ?? '';
 
   static Future<void> clearLogs() async {
     CalendarNotificationDebugLog.clear();

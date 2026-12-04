@@ -37,8 +37,8 @@ const listImportSources = [
 ];
 
 Map<String, dynamic> listImportBody(String input) => {
-      'list_id_or_url': input.trim(),
-    };
+  'list_id_or_url': input.trim(),
+};
 
 String? listImportJobId(Map<String, dynamic> response) {
   final job = asMap(response['import']);

@@ -27,28 +27,28 @@ BoxDecoration panelDecoration({
   double radius = kRadius,
   Color color = kSurface,
   bool border = true,
-}) =>
-    BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-      border: border ? Border.all(color: kBorder) : null,
-    );
+}) => BoxDecoration(
+  color: color,
+  borderRadius: BorderRadius.circular(radius),
+  border: border ? Border.all(color: kBorder) : null,
+);
 
 ThemeData buildTheme({String? fontFamily}) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: kAccent,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: kAccentSolid,
-    onPrimary: kAccentSolidOn,
-    secondary: kAccentSoft,
-    surface: kBg,
-    onSurface: Colors.white,
-    surfaceContainerHighest: kSurface,
-    error: kDanger,
-    // SnackBar's fallback content colour derives from onInverseSurface.
-    onInverseSurface: Colors.white,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: kAccent,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: kAccentSolid,
+        onPrimary: kAccentSolidOn,
+        secondary: kAccentSoft,
+        surface: kBg,
+        onSurface: Colors.white,
+        surfaceContainerHighest: kSurface,
+        error: kDanger,
+        // SnackBar's fallback content colour derives from onInverseSurface.
+        onInverseSurface: Colors.white,
+      );
 
   final base = ThemeData(brightness: Brightness.dark, useMaterial3: true);
   final textTheme = base.textTheme
@@ -65,11 +65,7 @@ ThemeData buildTheme({String? fontFamily}) {
         ),
         bodyMedium: const TextStyle(height: 1.4, color: kText),
       )
-      .apply(
-        fontFamily: fontFamily,
-        bodyColor: kText,
-        displayColor: kText,
-      );
+      .apply(fontFamily: fontFamily, bodyColor: kText, displayColor: kText);
 
   return ThemeData(
     useMaterial3: true,
@@ -104,7 +100,11 @@ ThemeData buildTheme({String? fontFamily}) {
       ),
     ),
     dividerColor: kBorderStrong,
-    dividerTheme: const DividerThemeData(color: kBorder, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(
+      color: kBorder,
+      thickness: 1,
+      space: 1,
+    ),
     tabBarTheme: TabBarThemeData(
       labelColor: Colors.white,
       unselectedLabelColor: kMuted,
@@ -173,7 +173,8 @@ ThemeData buildTheme({String? fontFamily}) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? kAccentSolid : kSurface,
+          (states) =>
+              states.contains(WidgetState.selected) ? kAccentSolid : kSurface,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)

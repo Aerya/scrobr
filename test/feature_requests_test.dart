@@ -8,10 +8,10 @@ import 'package:scrobr/core/tracker_imports.dart';
 void main() {
   group('season collect', () {
     test('builds collect body and uncollect query', () {
-      expect(
-        seasonCollectBody(seriesTmdbId: 10, seasonNumber: 2),
-        {'series_tmdb_id': 10, 'season_number': 2},
-      );
+      expect(seasonCollectBody(seriesTmdbId: 10, seasonNumber: 2), {
+        'series_tmdb_id': 10,
+        'season_number': 2,
+      });
       expect(
         seasonCollectBody(
           seriesTmdbId: 10,
@@ -33,22 +33,18 @@ void main() {
 
   group('list imports', () {
     test('covers all four supported sources', () {
-      expect(
-        listImportSources.map((e) => e.path),
-        [
-          '/lists/import/tmdb',
-          '/lists/import/tvdb',
-          '/lists/import/imdb',
-          '/lists/import/mdblist',
-        ],
-      );
+      expect(listImportSources.map((e) => e.path), [
+        '/lists/import/tmdb',
+        '/lists/import/tvdb',
+        '/lists/import/imdb',
+        '/lists/import/mdblist',
+      ]);
     });
 
     test('trims the input and extracts job state', () {
-      expect(
-        listImportBody('  https://www.themoviedb.org/list/123  '),
-        {'list_id_or_url': 'https://www.themoviedb.org/list/123'},
-      );
+      expect(listImportBody('  https://www.themoviedb.org/list/123  '), {
+        'list_id_or_url': 'https://www.themoviedb.org/list/123',
+      });
       expect(
         listImportJobId({
           'import': {'id': 'job-1', 'status': 'running'},
@@ -72,16 +68,12 @@ void main() {
     });
 
     test('builds approve and deny payloads', () {
+      expect(deviceApproveBody(userCode: ' ab-cd ', approve: true), {
+        'user_code': 'ABCD',
+        'action': 'approve',
+      });
       expect(
-        deviceApproveBody(userCode: ' ab-cd ', approve: true),
-        {'user_code': 'ABCD', 'action': 'approve'},
-      );
-      expect(
-        deviceApproveBody(
-          userCode: 'ABCD',
-          approve: false,
-          name: '  Phone  ',
-        ),
+        deviceApproveBody(userCode: 'ABCD', approve: false, name: '  Phone  '),
         {'user_code': 'ABCD', 'action': 'deny', 'name': 'Phone'},
       );
     });
@@ -98,10 +90,7 @@ void main() {
 
     test('trims API test keys and includes optional PIN', () {
       expect(apiKeyTestBody(' key '), {'key': 'key'});
-      expect(
-        apiKeyTestBody('key', pin: ' 123 '),
-        {'key': 'key', 'pin': '123'},
-      );
+      expect(apiKeyTestBody('key', pin: ' 123 '), {'key': 'key', 'pin': '123'});
     });
   });
 }

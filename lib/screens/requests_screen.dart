@@ -32,14 +32,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
   Future<void> _act(int id, bool approve) async {
     try {
-      await ScrobScope.of(context).post(
-        '/admin/requests/$id/${approve ? 'approve' : 'reject'}',
-      );
+      await ScrobScope.of(context)
+          .post('/admin/requests/$id/${approve ? 'approve' : 'reject'}');
       _reload();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update request: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not update request: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -64,7 +65,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SegmentedTabs<String>(segments: const [
+            child: SegmentedTabs<String>(
+              segments: const [
                 ButtonSegment(value: 'pending', label: Text('Pending')),
                 ButtonSegment(value: 'approved', label: Text('Approved')),
                 ButtonSegment(value: 'rejected', label: Text('Rejected')),
@@ -93,9 +95,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                     .where((r) => r.s('status') == _status)
                     .toList();
                 if (requests.isEmpty) {
-                  return EmptyState(
-                    title: 'No $_status requests',
-                  );
+                  return EmptyState(title: 'No $_status requests');
                 }
                 return RefreshIndicator(
                   onRefresh: () async {

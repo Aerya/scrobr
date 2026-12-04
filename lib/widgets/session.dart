@@ -15,16 +15,18 @@ Future<void> startManualSession(
   final type = media.s('type');
   if (type != 'movie' && type != 'episode') return;
   try {
-    final result = asMap(await app.post('/history/session/start', {
-      'media_type': type,
-      if (media.i('id') != null) 'media_id': media.i('id'),
-      if (media.i('tmdb_id') != null) 'tmdb_id': media.i('tmdb_id'),
-      'title': media.s('title'),
-      'runtime': media.i('runtime'),
-      if (type == 'episode') 'show_tmdb_id': media.i('show_tmdb_id'),
-      if (type == 'episode') 'season_number': media.i('season_number'),
-      if (type == 'episode') 'episode_number': media.i('episode_number'),
-    }));
+    final result = asMap(
+      await app.post('/history/session/start', {
+        'media_type': type,
+        if (media.i('id') != null) 'media_id': media.i('id'),
+        if (media.i('tmdb_id') != null) 'tmdb_id': media.i('tmdb_id'),
+        'title': media.s('title'),
+        'runtime': media.i('runtime'),
+        if (type == 'episode') 'show_tmdb_id': media.i('show_tmdb_id'),
+        if (type == 'episode') 'season_number': media.i('season_number'),
+        if (type == 'episode') 'episode_number': media.i('episode_number'),
+      }),
+    );
     final key = result.s('session_key');
     if (key == null || key.isEmpty) {
       if (context.mounted) {
@@ -84,9 +86,7 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !_playing) return;
       setState(() {
-        _elapsed = _total > 0
-            ? (_elapsed + 1).clamp(0, _total)
-            : _elapsed + 1;
+        _elapsed = _total > 0 ? (_elapsed + 1).clamp(0, _total) : _elapsed + 1;
       });
       if (_elapsed % 15 == 0) _send();
     });
@@ -125,7 +125,9 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not complete session: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not complete session: ${friendlyError(e)}'),
+          ),
         );
       }
     } finally {
@@ -225,4 +227,3 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
     return '$m:${s.toString().padLeft(2, '0')}';
   }
 }
-

@@ -11,11 +11,7 @@ class QueuedWatch {
   final String label;
   final Map<String, dynamic> body;
 
-  Map<String, dynamic> toJson() => {
-        'key': key,
-        'label': label,
-        'body': body,
-      };
+  Map<String, dynamic> toJson() => {'key': key, 'label': label, 'body': body};
 
   static QueuedWatch? fromJson(Object? value) {
     if (value is! Map) return null;
@@ -50,11 +46,7 @@ Map<String, dynamic>? watchBodyFor(Map<String, dynamic> media) {
   }
   final tmdb = media.i('tmdb_id');
   if (tmdb == null) return null;
-  return {
-    'media_type': type,
-    'tmdb_id': tmdb,
-    'completed': true,
-  };
+  return {'media_type': type, 'tmdb_id': tmdb, 'completed': true};
 }
 
 String? watchKeyFor(Map<String, dynamic> media) {

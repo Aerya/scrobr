@@ -34,7 +34,9 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final app = ScrobScope.of(context);
-    final enabled = (app.settings ?? const <String, dynamic>{}).b('trakt_show_comments');
+    final enabled = (app.settings ?? const <String, dynamic>{}).b(
+      'trakt_show_comments',
+    );
     if (!enabled) {
       _future = null;
       return;
@@ -45,15 +47,17 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
   Future<Map<String, dynamic>?> _load() async {
     final app = ScrobScope.of(context);
     try {
-      final data = asMap(await app.get('/trakt/comments', {
-        'media_type': widget.mediaType,
-        if (widget.tmdbId != null) 'tmdb_id': widget.tmdbId,
-        if (widget.tmdbId == null && widget.tvdbId != null)
-          'tvdb_id': widget.tvdbId,
-        if (widget.seasonNumber != null) 'season_number': widget.seasonNumber,
-        if (widget.episodeNumber != null)
-          'episode_number': widget.episodeNumber,
-      }));
+      final data = asMap(
+        await app.get('/trakt/comments', {
+          'media_type': widget.mediaType,
+          if (widget.tmdbId != null) 'tmdb_id': widget.tmdbId,
+          if (widget.tmdbId == null && widget.tvdbId != null)
+            'tvdb_id': widget.tvdbId,
+          if (widget.seasonNumber != null) 'season_number': widget.seasonNumber,
+          if (widget.episodeNumber != null)
+            'episode_number': widget.episodeNumber,
+        }),
+      );
       return data;
     } catch (_) {
       return null;
@@ -148,8 +152,7 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                           const SizedBox(width: 4),
                           Text(
                             fmtDate(comment.s('created_at')),
-                            style:
-                                const TextStyle(fontSize: 9, color: kMuted),
+                            style: const TextStyle(fontSize: 9, color: kMuted),
                           ),
                         ],
                       ),
@@ -176,8 +179,7 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             '${comment.i('likes')} likes',
-                            style:
-                                const TextStyle(fontSize: 9, color: kMuted),
+                            style: const TextStyle(fontSize: 9, color: kMuted),
                           ),
                         ),
                     ],
@@ -191,4 +193,3 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
     );
   }
 }
-

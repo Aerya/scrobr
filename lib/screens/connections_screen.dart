@@ -39,7 +39,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open the web connections page')),
+          const SnackBar(
+            content: Text('Could not open the web connections page'),
+          ),
         );
       }
     }
@@ -52,7 +54,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update connection: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not update connection: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -60,15 +64,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   Future<void> _sync(int id, {bool full = false}) async {
     try {
-      await ScrobScope.of(context).post(
-        '/sync/connection/$id',
-        null,
-        full ? {'full': true} : null,
-      );
+      await ScrobScope.of(context)
+          .post('/sync/connection/$id', null, full ? {'full': true} : null);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sync started')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Sync started')));
       }
     } catch (e) {
       if (mounted) {
@@ -83,9 +83,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     try {
       await ScrobScope.of(context).post('/sync/connection/$id/push');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Push started')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Push started')));
       }
     } catch (e) {
       if (mounted) {
@@ -178,8 +177,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       final libraries = data.maps('libraries');
       final selected = <String>{
         for (final lib in libraries)
-          if (lib.b('selected'))
-            (lib.s('key') ?? lib.s('id') ?? ''),
+          if (lib.b('selected')) (lib.s('key') ?? lib.s('id') ?? ''),
       };
       final result = await showDialog<Set<String>>(
         context: context,
@@ -225,7 +223,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load libraries: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text('Could not load libraries: ${friendlyError(e)}'),
+          ),
         );
       }
     }
@@ -272,8 +272,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           children: [
             const EmptyState(
               title: 'Password login required',
-              body:
-                  'Connections use account-level credentials. Sign in with your password, or manage them on the Scrob web UI.',
+              body: 'Connections use account-level credentials. Sign in with your password, or manage them on the Scrob web UI.',
               icon: Icons.lock_outline_rounded,
             ),
             FilledButton.tonalIcon(
@@ -314,8 +313,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               children: [
                 const EmptyState(
                   title: 'No media servers connected',
-                  body:
-                      'Link Jellyfin, Emby, Plex, Nuvio, Stremio or Arvio on the Scrob web UI.',
+                  body: 'Link Jellyfin, Emby, Plex, Nuvio, Stremio or Arvio on the Scrob web UI.',
                   icon: Icons.dns_outlined,
                 ),
                 FilledButton.tonalIcon(
@@ -378,7 +376,10 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                             if (value == 'delete') _delete(id);
                           },
                           itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'sync', child: Text('Sync now')),
+                            PopupMenuItem(
+                              value: 'sync',
+                              child: Text('Sync now'),
+                            ),
                             PopupMenuItem(
                               value: 'full',
                               child: Text('Full resync'),
@@ -480,20 +481,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                             value: connection.b('plex_sync_watchlist'),
                             onChanged: id == null
                                 ? null
-                                : (v) => _patch(
-                                      id,
-                                      {'plex_sync_watchlist': v},
-                                    ),
+                                : (v) => _patch(id, {'plex_sync_watchlist': v}),
                           ),
                           _Toggle(
                             label: 'Plex push watchlist',
                             value: connection.b('plex_push_watchlist'),
                             onChanged: id == null
                                 ? null
-                                : (v) => _patch(
-                                      id,
-                                      {'plex_push_watchlist': v},
-                                    ),
+                                : (v) => _patch(id, {'plex_push_watchlist': v}),
                           ),
                         ],
                         if (id != null)
@@ -501,7 +496,10 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                             alignment: Alignment.centerLeft,
                             child: TextButton.icon(
                               onPressed: () => _schedule(connection),
-                              icon: const Icon(Icons.schedule_rounded, size: 16),
+                              icon: const Icon(
+                                Icons.schedule_rounded,
+                                size: 16,
+                              ),
                               label: const Text('Sync schedule'),
                             ),
                           ),

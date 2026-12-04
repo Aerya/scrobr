@@ -81,22 +81,22 @@ Color get kAccentSoft => activeAccent.soft;
 Color get kAccentSolid => (activeSolidAccent ?? activeAccent).solid;
 Color get kAccentOn =>
     ThemeData.estimateBrightnessForColor(kAccent) == Brightness.dark
-        ? Colors.black
-        : Colors.white;
+    ? Colors.black
+    : Colors.white;
 Color get kAccentSolidOn =>
     ThemeData.estimateBrightnessForColor(kAccentSolid) == Brightness.dark
-        ? Colors.black
-        : Colors.white;
+    ? Colors.black
+    : Colors.white;
 LinearGradient get kAccentGradient => LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [activeAccent.primary, activeAccent.gradientEnd],
-    );
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [activeAccent.primary, activeAccent.gradientEnd],
+);
 
 AccentPreset accentById(String? id) => accentPresets.firstWhere(
-      (preset) => preset.id == id,
-      orElse: () => accentPresets.first,
-    );
+  (preset) => preset.id == id,
+  orElse: () => accentPresets.first,
+);
 
 void applyAccent(String? id) {
   activeAccent = accentById(id);

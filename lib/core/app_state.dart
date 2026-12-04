@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'friendly_error.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'accent.dart';
 import 'accounts.dart';
 import 'api.dart';
+import 'api_cache.dart';
 import 'app_time.dart';
 import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
@@ -19,6 +22,7 @@ import 'home_shortcuts.dart';
 import 'secure_store.dart';
 import 'server_security.dart';
 import 'session.dart';
+import 'timing.dart';
 import 'watch_sync.dart';
 
 const _kServer = 'scrobr_server';
@@ -46,7 +50,7 @@ const _kFollowingMarker = 'Calendar follows created by Scrobr.';
 
 class AppState extends ChangeNotifier {
   AppState({String? initialServer})
-      : server = normalizeOrigin(initialServer ?? '');
+    : server = normalizeOrigin(initialServer ?? '');
 
   late SharedPreferences _prefs;
   ApiClient? _client;
@@ -83,8 +87,7 @@ class AppState extends ChangeNotifier {
   AppLifecycleListener? _lifecycle;
   String? sessionError;
   List<SavedAccount> _accounts = const [];
-  final Map<String, _ApiCacheEntry> _getCache = {};
-  static const _getCacheLimit = 64;
+  late ApiCache _apiCache;
 
   bool get hasServer => server.isNotEmpty;
   bool get isLoggedIn => token != null || apiKey != null;
@@ -96,7 +99,9 @@ class AppState extends ChangeNotifier {
       ? '$server|${apiKey ?? token ?? displayName}'
       : '$server|$userId';
   String get displayName =>
-      me?.s('display_name') ?? me?.s('username') ?? (isApiKeyMode ? 'API key' : 'Scrob user');
+      me?.s('display_name') ??
+      me?.s('username') ??
+      (isApiKeyMode ? 'API key' : 'Scrob user');
   String? get fontFamily => appFontById(fontId).family;
   String get origin => server;
   String get proxyUrl => hasServer ? '$server/api/proxy' : '';
@@ -130,12 +135,12 @@ class AppState extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     server = normalizeOrigin(_prefs.getString(_kServer) ?? '');
     showLibraryTab = _prefs.getBool(_kShowLibrary) ?? false;
-    calendarNotifications =
-        _prefs.getBool(_kCalendarNotifications) ?? false;
-    calendarNotificationMinutes = (_prefs.getInt(_kNotificationMinutes) ??
-            defaultCalendarNotificationMinutes)
-        .clamp(0, 24 * 60 - 1)
-        .toInt();
+    calendarNotifications = _prefs.getBool(_kCalendarNotifications) ?? false;
+    calendarNotificationMinutes =
+        (_prefs.getInt(_kNotificationMinutes) ??
+                defaultCalendarNotificationMinutes)
+            .clamp(0, 24 * 60 - 1)
+            .toInt();
     calendarExactTimes = _prefs.getBool(_kNotificationExact) ?? true;
     notifyShows = _prefs.getBool(_kNotifyShows) ?? true;
     notifyMovies = _prefs.getBool(_kNotifyMovies) ?? true;
@@ -165,6 +170,7 @@ class AppState extends ChangeNotifier {
         }
       },
     );
+    _apiCache = ApiCache(_prefs, currentAccountKey);
     // Cached prefs/session make the first frame useful immediately. The
     // network refresh runs in the background instead of blocking startup.
     initialized = true;
@@ -251,7 +257,8 @@ class AppState extends ChangeNotifier {
     var secretsMoved = true;
     for (final account in _accounts) {
       if (account.token != null && account.token!.isNotEmpty) {
-        secretsMoved = await SecureStore.write(
+        secretsMoved =
+            await SecureStore.write(
               'account_token:${account.key}',
               account.token,
             ) &&
@@ -259,7 +266,8 @@ class AppState extends ChangeNotifier {
         changed = true;
       }
       if (account.apiKey != null && account.apiKey!.isNotEmpty) {
-        secretsMoved = await SecureStore.write(
+        secretsMoved =
+            await SecureStore.write(
               'account_api_key:${account.key}',
               account.apiKey,
             ) &&
@@ -303,14 +311,13 @@ class AppState extends ChangeNotifier {
     bool remember = false,
   }) async {
     _assertServerAllowed();
-    final result = asMap(await ApiClient(baseUrl: proxyUrl).postForm(
-      '/auth/login',
-      {
+    final result = asMap(
+      await ApiClient(baseUrl: proxyUrl).postForm('/auth/login', {
         'username': username.trim(),
         'password': password,
         'remember': remember,
-      },
-    ));
+      }),
+    );
     if (result['requires_2fa'] == true) return result;
     await _applyToken(result.s('access_token')!);
     return result;
@@ -320,10 +327,12 @@ class AppState extends ChangeNotifier {
     String tempToken,
     String code,
   ) async {
-    final result = asMap(await ApiClient(baseUrl: proxyUrl).post(
-      '/auth/2fa/verify-login',
-      {'temp_token': tempToken, 'code': code.trim()},
-    ));
+    final result = asMap(
+      await ApiClient(baseUrl: proxyUrl).post('/auth/2fa/verify-login', {
+        'temp_token': tempToken,
+        'code': code.trim(),
+      }),
+    );
     await _applyToken(result.s('access_token')!);
     return result;
   }
@@ -395,15 +404,17 @@ class AppState extends ChangeNotifier {
     final previousApiKey = apiKey;
     final previousMe = me;
     final previousSettings = settings;
-    final nextToken = await SecureStore.read(_accountTokenKey(account.key)) ??
-        account.token;
-    final nextApiKey = await SecureStore.read(_accountApiKeyKey(account.key)) ??
+    final nextToken =
+        await SecureStore.read(_accountTokenKey(account.key)) ?? account.token;
+    final nextApiKey =
+        await SecureStore.read(_accountApiKeyKey(account.key)) ??
         account.apiKey;
 
     await _clearCredentials(notify: false);
     server = normalizeOrigin(account.server);
     token = nextToken;
     apiKey = nextApiKey;
+    _apiCache = ApiCache(_prefs, currentAccountKey);
     _client = null;
     await _prefs.setString(_kServer, server);
     await SecureStore.write('active_token', nextToken);
@@ -447,6 +458,7 @@ class AppState extends ChangeNotifier {
       next.add(account);
     }
     _accounts = next;
+    _apiCache = ApiCache(_prefs, currentAccountKey);
     await _prefs.setString(accountsKey, SavedAccount.encode(next));
     await SecureStore.write(_accountTokenKey(account.key), token);
     await SecureStore.write(_accountApiKeyKey(account.key), apiKey);
@@ -454,9 +466,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _forgetCurrentAccount() async {
     final current = currentAccountKey;
-    final next = _accounts
-        .where((account) => account.key != current)
-        .toList();
+    final next = _accounts.where((account) => account.key != current).toList();
     if (next.length == _accounts.length) return;
     await SecureStore.delete(_accountTokenKey(current));
     await SecureStore.delete(_accountApiKeyKey(current));
@@ -520,7 +530,8 @@ class AppState extends ChangeNotifier {
 
   String get _watchQueueKey => '$_kWatchQueuePrefix$currentAccountKey';
 
-  String _watchQueueKeyFor(String accountKey) => '$_kWatchQueuePrefix$accountKey';
+  String _watchQueueKeyFor(String accountKey) =>
+      '$_kWatchQueuePrefix$accountKey';
 
   /// Optimistically queues one watched episode/movie. The first queue item
   /// starts a 5-second idle timer; each later item restarts it. The queue is
@@ -607,7 +618,7 @@ class AppState extends ChangeNotifier {
     return Duration(seconds: seconds);
   }
 
-  void _scheduleWatchFlush({Duration delay = const Duration(seconds: 5)}) {
+  void _scheduleWatchFlush({Duration delay = watchFlushDelay}) {
     _watchTimer?.cancel();
     watchFlushAt = DateTime.now().add(delay);
     _watchTimer = Timer(delay, () {
@@ -678,7 +689,10 @@ class AppState extends ChangeNotifier {
     if (sent > 0) bumpHistory();
   }
 
-  Future<void> _persistQueueFor(String accountKey, List<QueuedWatch> actions) async {
+  Future<void> _persistQueueFor(
+    String accountKey,
+    List<QueuedWatch> actions,
+  ) async {
     final key = _watchQueueKeyFor(accountKey);
     final merged = <String, QueuedWatch>{
       for (final action in _readQueueFor(accountKey)) action.key: action,
@@ -811,8 +825,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  String? listSortFor(int listId) =>
-      _prefs.getString(_listSortKey(listId));
+  String? listSortFor(int listId) => _prefs.getString(_listSortKey(listId));
 
   Future<void> setListSortFor(int listId, String sortId) async {
     await _prefs.setString(_listSortKey(listId), sortId);
@@ -821,10 +834,7 @@ class AppState extends ChangeNotifier {
   String _listSortKey(int listId) =>
       'scrobr_list_sort:${server}|${userId ?? 'anon'}:$listId';
 
-  Future<void> saveHomeShortcuts(
-    List<String> order,
-    Set<String> hidden,
-  ) async {
+  Future<void> saveHomeShortcuts(List<String> order, Set<String> hidden) async {
     homeShortcutOrder = normalizeHomeShortcutOrder(order);
     hiddenHomeShortcuts = normalizeHiddenHomeShortcuts(hidden);
     await _prefs.setString(
@@ -889,11 +899,13 @@ class AppState extends ChangeNotifier {
       if (id != null && await _useFollowingList(id)) return id;
     }
 
-    final created = asMap(await post('/lists', {
-      'name': kFollowingListName,
-      'description': _kFollowingMarker,
-      'privacy_level': 'private',
-    }));
+    final created = asMap(
+      await post('/lists', {
+        'name': kFollowingListName,
+        'description': _kFollowingMarker,
+        'privacy_level': 'private',
+      }),
+    );
     final id = created.i('id');
     if (id == null) {
       throw ApiException(0, 'Could not create the Following list');
@@ -905,7 +917,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _restoreFollowingMirror(int id) async {
-    final raw = _prefs.getString(_followingMirrorKey) ??
+    final raw =
+        _prefs.getString(_followingMirrorKey) ??
         _prefs.getString(_kLegacyFollowingMirror);
     if (raw == null || raw.isEmpty) return;
     try {
@@ -960,7 +973,8 @@ class AppState extends ChangeNotifier {
       await _prefs.setString(_followingMirrorKey, jsonEncode(media));
       return items;
     } catch (_) {
-      final raw = _prefs.getString(_followingMirrorKey) ??
+      final raw =
+          _prefs.getString(_followingMirrorKey) ??
           _prefs.getString(_kLegacyFollowingMirror);
       if (raw != null && raw.isNotEmpty) {
         try {
@@ -1054,58 +1068,15 @@ class AppState extends ChangeNotifier {
   ]) async {
     final key = '$path|${query == null ? '' : jsonEncode(query)}';
     if (cacheTtl != null) {
-      final cached = _getCache[key];
-      if (cached != null &&
-          DateTime.now().difference(cached.at) < cacheTtl) {
-        return cached.data;
-      }
-      final persisted = _prefs.getString(_persistedCacheKey(key));
-      if (persisted != null && persisted.isNotEmpty) {
-        try {
-          final stored = asMap(jsonDecode(persisted));
-          final at = DateTime.fromMillisecondsSinceEpoch(
-            asInt(stored['at']) ?? 0,
-          );
-          if (DateTime.now().difference(at) < cacheTtl) {
-            final data = stored['data'];
-            _getCache[key] = _ApiCacheEntry(data, at);
-            return data;
-          }
-        } catch (_) {
-          // A corrupt cached feed falls through to the network.
-        }
-      }
+      final hit = _apiCache.lookup(key, cacheTtl);
+      if (hit != null) return hit.data;
     }
     final data = await _guard(() => client.get(path, query));
-    if (cacheTtl != null) {
-      final now = DateTime.now();
-      if (_getCache.length >= _getCacheLimit) {
-        _getCache.remove(_getCache.keys.first);
-      }
-      _getCache[key] = _ApiCacheEntry(data, now);
-      try {
-        await _prefs.setString(
-          _persistedCacheKey(key),
-          jsonEncode({'at': now.millisecondsSinceEpoch, 'data': data}),
-        );
-      } catch (_) {
-        // Feed caching is best-effort.
-      }
-    }
+    if (cacheTtl != null) await _apiCache.store(key, data);
     return data;
   }
 
-  String _persistedCacheKey(String key) =>
-      'scrobr_get_cache:$currentAccountKey:$key';
-
-  void _clearGetCache() {
-    _getCache.clear();
-    for (final key in _prefs.getKeys().toList()) {
-      if (key.startsWith('scrobr_get_cache:')) {
-        unawaited(_prefs.remove(key));
-      }
-    }
-  }
+  void _clearGetCache() => _apiCache.clear();
 
   Future<dynamic> post(
     String path, [
@@ -1146,8 +1117,7 @@ class AppState extends ChangeNotifier {
   Future<Uint8List> getBytes(
     String path, [
     Map<String, dynamic>? query,
-  ]) async =>
-      await _guard(() => client.getBytes(path, query)) as Uint8List;
+  ]) async => await _guard(() => client.getBytes(path, query)) as Uint8List;
 
   Future<dynamic> postMultipart(
     String path, {
@@ -1156,15 +1126,16 @@ class AppState extends ChangeNotifier {
     required String filename,
     Map<String, String> fields = const {},
     String? mimeType,
-  }) =>
-      _guard(() => client.postMultipart(
-            path,
-            field: field,
-            bytes: bytes,
-            filename: filename,
-            fields: fields,
-            mimeType: mimeType,
-          ));
+  }) => _guard(
+    () => client.postMultipart(
+      path,
+      field: field,
+      bytes: bytes,
+      filename: filename,
+      fields: fields,
+      mimeType: mimeType,
+    ),
+  );
 
   Future<bool> _renewSession() {
     final existing = _renewingSession;
@@ -1180,8 +1151,8 @@ class AppState extends ChangeNotifier {
   Future<bool> _doRenewSession() async {
     if (token == null || token!.isEmpty) return false;
     try {
-      final oldClient = _client ??
-          ApiClient(baseUrl: proxyUrl, token: token, apiKey: apiKey);
+      final oldClient =
+          _client ?? ApiClient(baseUrl: proxyUrl, token: token, apiKey: apiKey);
       final next = await renewSessionToken(oldClient);
       if (next == null) return false;
       token = next;
@@ -1301,8 +1272,7 @@ class AppState extends ChangeNotifier {
         return path;
       }
     }
-    final tmdb =
-        RegExp(r'image\.tmdb\.org/t/p/[^/]+(/.*)$').firstMatch(path);
+    final tmdb = RegExp(r'image\.tmdb\.org/t/p/[^/]+(/.*)$').firstMatch(path);
     if (tmdb != null) return '$proxyUrl/media/image/$size${tmdb.group(1)}';
     final tvdb = RegExp(r'artworks\.thetvdb\.com(/.*)$').firstMatch(path);
     if (tvdb != null) return '$proxyUrl/media/image/tvdb${tvdb.group(1)}';
@@ -1313,15 +1283,12 @@ class AppState extends ChangeNotifier {
   /// authenticated image proxy fails. TMDB artwork is public.
   String? directImageUrl(String? url) {
     if (url == null) return null;
-    final tmdb = RegExp(
-      r'/api/proxy/media/image/(w\d+|original)/(.+)$',
-    ).firstMatch(url);
+    final tmdb = RegExp(r'/api/proxy/media/image/(w\d+|original)/(.+)$')
+        .firstMatch(url);
     if (tmdb != null) {
       return 'https://image.tmdb.org/t/p/${tmdb.group(1)}/${tmdb.group(2)}';
     }
-    final tvdb = RegExp(
-      r'/api/proxy/media/image/tvdb(/.*)$',
-    ).firstMatch(url);
+    final tvdb = RegExp(r'/api/proxy/media/image/tvdb(/.*)$').firstMatch(url);
     if (tvdb != null) {
       return 'https://artworks.thetvdb.com${tvdb.group(1)}';
     }
@@ -1341,13 +1308,6 @@ class AppState extends ChangeNotifier {
           : ApiClient.proxyGateKey,
     };
   }
-}
-
-class _ApiCacheEntry {
-  const _ApiCacheEntry(this.data, this.at);
-
-  final dynamic data;
-  final DateTime at;
 }
 
 class ScrobScope extends InheritedNotifier<AppState> {
