@@ -108,8 +108,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           'category': 'trending',
           'genre': ['Drama'],
           'original_language': language,
-          'status': 'Returning Series',
-          'year': [year, year - 1],
           'page': 1,
         }, ttl),
     ]);
@@ -118,6 +116,24 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       for (final item in asMaps(asMap(raw)['results'])) {
         final id = item.i('tmdb_id');
         if (id != null) candidates.putIfAbsent(id, () => item);
+      }
+    }
+    if (candidates.isEmpty) {
+      final fallback = await Future.wait([
+        for (final language in const ['ko', 'zh', 'ja'])
+          app.tryGet('/media/tmdb/list', {
+            'type': 'series',
+            'category': 'popular',
+            'genre': ['Drama'],
+            'original_language': language,
+            'page': 1,
+          }, ttl),
+      ]);
+      for (final raw in fallback) {
+        for (final item in asMaps(asMap(raw)['results'])) {
+          final id = item.i('tmdb_id');
+          if (id != null) candidates.putIfAbsent(id, () => item);
+        }
       }
     }
     if (candidates.isEmpty) return const [];
@@ -138,10 +154,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       for (final entry in candidates.entries)
         if (airingIds.contains(entry.key)) entry.value,
     ];
+    final cutoff = '${year - 1}-01-01';
+    final recent = candidates.values.where((item) {
+      final release = item.s('release_date') ?? '';
+      return release.compareTo(cutoff) >= 0;
+    }).toList();
     // The global on-air feeds only carry a handful of shows and usually miss
-    // smaller Asian dramas. Prefer true airing matches, but never collapse the
-    // row to nothing when the feeds are empty.
-    return (matched.isNotEmpty ? matched : candidates.values).take(20).toList();
+    // smaller Asian dramas. Prefer true airing matches, then recent titles, and
+    // never collapse the row to nothing.
+    final source = matched.isNotEmpty
+        ? matched
+        : (recent.isNotEmpty ? recent : candidates.values);
+    return source.take(20).toList();
   }
 
   Future<void> _reload() async {
