@@ -65,10 +65,11 @@ android {
     }
 
     lint {
-        // AGP's lint crashes on this JDK/toolchain combination; not part of the
-        // app build gate anyway.
-        checkReleaseBuilds = false
-        abortOnError = false
+        // Run Android lint as part of release builds. Keep warnings as
+        // warnings; real errors should block a release.
+        checkReleaseBuilds = true
+        abortOnError = true
+        warningsAsErrors = false
     }
 }
 
