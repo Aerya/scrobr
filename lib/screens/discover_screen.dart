@@ -134,10 +134,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (id != null) airingIds.add(id);
       }
     }
-    return [
+    final matched = [
       for (final entry in candidates.entries)
         if (airingIds.contains(entry.key)) entry.value,
-    ].take(20).toList();
+    ];
+    // The global on-air feeds only carry a handful of shows and usually miss
+    // smaller Asian dramas. Prefer true airing matches, but never collapse the
+    // row to nothing when the feeds are empty.
+    return (matched.isNotEmpty ? matched : candidates.values).take(20).toList();
   }
 
   Future<void> _reload() async {
