@@ -25,6 +25,7 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String _type = 'movie';
   bool _tvmazeDiscovery = false;
+  Future<List<Map<String, dynamic>>>? _tvmazeFuture;
   final Map<String, Future<_DiscoverData>> _futures = {};
 
   @override
@@ -74,7 +75,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           'status': 'Returning Series',
           'page': 1,
         }, ttl),
-      if (!isMovie && app.tvmazeDiscovery) TvmazeDiscovery(app).load(),
     ]);
     if (results.every((result) => result == null)) {
       throw Exception('Could not load discovery');
@@ -89,13 +89,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       streaming: asMaps(asMap(results[6])['results']),
       trailers: asMaps(asMap(results[7])['results']),
       kdramas: isMovie ? const [] : asMaps(asMap(results[8])['results']),
-      trendingAsian: isMovie || !app.tvmazeDiscovery
-          ? const []
-          : (results[9] as List<Map<String, dynamic>>),
     );
   }
 
   Future<void> _reload() async {
+    _tvmazeFuture = null;
     final next = _load(_type);
     setState(() => _futures[_type] = next);
     await next;
@@ -181,8 +179,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final app = ScrobScope.of(context);
     if (_tvmazeDiscovery != app.tvmazeDiscovery) {
       _tvmazeDiscovery = app.tvmazeDiscovery;
+      _tvmazeFuture = null;
       _futures.clear();
     }
+    final asianFuture = app.tvmazeDiscovery && type != 'movie'
+        ? (_tvmazeFuture ??= TvmazeDiscovery(app).load())
+        : null;
     final future = _futures.putIfAbsent(type, () => _load(type));
     return FutureBuilder<_DiscoverData>(
       future: future,
@@ -228,16 +230,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 items: data.upcoming,
               ),
               MediaRow(title: 'For You', items: data.forYou),
-              if (type != 'movie') ...[
-                MediaRow(
-                  title: 'Trending Asian Dramas',
-                  items: data.trendingAsian,
-                  onItemTap: app.tvmazeDiscovery
-                      ? (item) => TvmazeDiscovery(app).open(context, item)
-                      : null,
+              if (type != 'movie' && asianFuture != null)
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: asianFuture,
+                  builder: (context, snapshot) => MediaRow(
+                    title: 'Trending Asian Dramas',
+                    items: snapshot.data ?? const [],
+                    onItemTap: (item) =>
+                        TvmazeDiscovery(app).open(context, item),
+                  ),
                 ),
+              if (type != 'movie')
                 MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
-              ],
               MediaRow(title: 'Hidden Gems', items: data.hiddenGems),
               MediaRow(title: 'On Your Services', items: data.streaming),
               if (type == 'movie') _TrailerRow(items: data.trailers),
@@ -338,7 +342,6 @@ class _DiscoverData {
     required this.streaming,
     required this.trailers,
     required this.kdramas,
-    required this.trendingAsian,
   });
 
   final List<Map<String, dynamic>> trending;
@@ -350,7 +353,6 @@ class _DiscoverData {
   final List<Map<String, dynamic>> streaming;
   final List<Map<String, dynamic>> trailers;
   final List<Map<String, dynamic>> kdramas;
-  final List<Map<String, dynamic>> trendingAsian;
 }
 
 class _TrailerRow extends StatelessWidget {
