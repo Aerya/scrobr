@@ -18,6 +18,7 @@ import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
 import 'fonts.dart';
 import 'format.dart';
+import 'image_urls.dart';
 import 'home_shortcuts.dart';
 import 'secure_store.dart';
 import 'server_security.dart';
@@ -1256,58 +1257,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? imageUrl(String? path, {String size = 'w500'}) {
-    if (path == null || path.isEmpty) return null;
-    if (path.startsWith('/')) {
-      var url = '$proxyUrl$path';
-      if (path.contains('/profile/avatar/')) {
-        url = '$url${url.contains('?') ? '&' : '?'}v=$avatarVersion';
-      }
-      return url;
-    }
-    // The image proxy accepts a JWT, not an API key. In API-key mode use the
-    // public TMDB/TVDB URL directly so covers still render.
-    if (apiKey != null && apiKey!.isNotEmpty && token == null) {
-      if (path.startsWith('http://') || path.startsWith('https://')) {
-        return path;
-      }
-    }
-    final tmdb = RegExp(r'image\.tmdb\.org/t/p/[^/]+(/.*)$').firstMatch(path);
-    if (tmdb != null) return '$proxyUrl/media/image/$size${tmdb.group(1)}';
-    final tvdb = RegExp(r'artworks\.thetvdb\.com(/.*)$').firstMatch(path);
-    if (tvdb != null) return '$proxyUrl/media/image/tvdb${tvdb.group(1)}';
-    return path;
-  }
+  late final ImageUrls _imageUrls = ImageUrls(
+    proxyUrl: () => proxyUrl,
+    token: () => token,
+    apiKey: () => apiKey,
+    avatarVersion: () => avatarVersion,
+    hasServer: () => hasServer,
+    gateKey: ApiClient.proxyGateKey,
+  );
 
-  /// Public fallback for a proxied poster URL, used only when the
-  /// authenticated image proxy fails. TMDB artwork is public.
-  String? directImageUrl(String? url) {
-    if (url == null) return null;
-    final tmdb = RegExp(r'/api/proxy/media/image/(w\d+|original)/(.+)$')
-        .firstMatch(url);
-    if (tmdb != null) {
-      return 'https://image.tmdb.org/t/p/${tmdb.group(1)}/${tmdb.group(2)}';
-    }
-    final tvdb = RegExp(r'/api/proxy/media/image/tvdb(/.*)$').firstMatch(url);
-    if (tvdb != null) {
-      return 'https://artworks.thetvdb.com${tvdb.group(1)}';
-    }
-    return null;
-  }
+  String? imageUrl(String? path, {String size = 'w500'}) =>
+      _imageUrls.url(path, size: size);
 
-  /// Headers for own-proxy images. The media-image endpoint requires a JWT
-  /// even though posters contain no private data. Dart's HttpClient strips
-  /// Authorization/Cookie on cross-origin redirects, so the header cannot leak
-  /// when the proxy 302s to image.tmdb.org.
-  Map<String, String>? imageHeaders(String? url) {
-    if (!hasServer || url == null || !url.startsWith(proxyUrl)) return null;
-    return {
-      if (token != null) 'Authorization': 'Bearer $token',
-      'X-Api-Key': (apiKey != null && apiKey!.isNotEmpty)
-          ? apiKey!
-          : ApiClient.proxyGateKey,
-    };
-  }
+  String? directImageUrl(String? url) => _imageUrls.directUrl(url);
+
+  Map<String, String>? imageHeaders(String? url) => _imageUrls.headers(url);
 }
 
 class ScrobScope extends InheritedNotifier<AppState> {
