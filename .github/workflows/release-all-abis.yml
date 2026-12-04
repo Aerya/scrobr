@@ -19,6 +19,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -119,21 +123,7 @@ jobs:
           path: scrobr-${{ steps.version.outputs.version }}-*.apk
           if-no-files-found: error
 
-      - name: Check existing release
-        id: release_exists
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release v${{ steps.version.outputs.version }} already exists; skipping publish. Bump the version to create a new release."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish GitHub release
-        if: steps.release_exists.outputs.exists == 'false'
+      - name: Publish/update GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}

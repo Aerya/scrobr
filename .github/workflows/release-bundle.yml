@@ -1,15 +1,26 @@
 name: Release AAB (Google Play)
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
         description: "Version tag to build (e.g. v1.2.3)"
         required: true
         type: string
+      checkout_ref:
+        description: "Optional git ref to build (defaults to the selected ref)"
+        required: false
+        type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -18,6 +29,8 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -41,6 +54,9 @@ jobs:
         run: |
           set -euo pipefail
           raw="${{ inputs.version }}"
+          if [ -z "$raw" ]; then
+            raw="${GITHUB_REF_NAME:-}"
+          fi
           if [ -z "$raw" ]; then
             echo "::error::A version tag is required"
             exit 1
@@ -93,21 +109,7 @@ jobs:
           path: scrobr-${{ steps.version.outputs.version }}.aab
           if-no-files-found: error
 
-      - name: Check existing release
-        id: release_exists
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release v${{ steps.version.outputs.version }} already exists; skipping publish. Bump the version to create a new release."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish GitHub release
-        if: steps.release_exists.outputs.exists == 'false'
+      - name: Publish/update GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
