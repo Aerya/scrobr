@@ -48,3 +48,7 @@ play-store/raw/
 .tmp_*/
 .tmp_*.zip
 .tmp_*.py
+
+# Python release tooling
+__pycache__/
+*.pyc

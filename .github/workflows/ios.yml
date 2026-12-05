@@ -26,6 +26,7 @@ jobs:
         run: |
           flutter analyze --no-fatal-infos
           flutter test
+          python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Build unsigned ARM64 app
         env:
           REF_NAME: ${{ github.ref_name }}
@@ -41,7 +42,7 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
-          lipo -verify_arch arm64 build/ipa/Payload/Runner.app/Runner
+          lipo build/ipa/Payload/Runner.app/Runner -verify_arch arm64
           cd build/ipa
           zip -qry Scrobr.ipa Payload
           shasum -a 256 Scrobr.ipa > Scrobr.ipa.sha256
@@ -61,6 +62,7 @@ jobs:
           xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination "id=$DEVICE" -resultBundlePath build/ios-tests.xcresult CODE_SIGNING_ALLOWED=NO
           xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
           xcrun simctl launch "$DEVICE" net.aerya.scrobr
+          sleep 5
           xcrun simctl io "$DEVICE" screenshot build/ios-launch.png
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
