@@ -7,6 +7,7 @@ import 'package:scrobr/core/home_sort.dart';
 import 'package:scrobr/l10n/fr.dart';
 import 'package:scrobr/l10n/strings.dart';
 import 'package:scrobr/main.dart';
+import 'package:scrobr/screens/discover_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +44,29 @@ void main() {
     AppStrings.languageCode = 'en';
     expect(tr('Settings'), 'Settings');
   });
+
+  for (final language in ['en', 'fr']) {
+    testWidgets('discovery sends stable server filters in $language', (
+      tester,
+    ) async {
+      AppStrings.languageCode = language;
+      final state = _DiscoveryState();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          supportedLocales: const [Locale('en'), Locale('fr')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: ScrobScope(notifier: state, child: const DiscoverScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(state.query?['genre'], ['Drama']);
+      expect(state.query?['status'], 'Returning Series');
+      expect(state.query?['original_language'], 'ko');
+      await tester.pumpWidget(const SizedBox());
+      state.dispose();
+    }, timeout: const Timeout(Duration(seconds: 45)));
+  }
 
   testWidgets('language changes on the current route and survives restart', (
     tester,
@@ -103,5 +127,18 @@ class _LanguageProbe extends StatelessWidget {
     return Scaffold(
       body: Column(children: [Text(tr('Settings')), const TextField()]),
     );
+  }
+}
+
+class _DiscoveryState extends AppState {
+  Map<String, dynamic>? query;
+  @override
+  Future<dynamic> tryGet(
+    String path, [
+    Map<String, dynamic>? parameters,
+    Duration? cacheTtl,
+  ]) async {
+    if (path == '/media/tmdb/list') query = parameters;
+    return <String, dynamic>{'results': <dynamic>[]};
   }
 }

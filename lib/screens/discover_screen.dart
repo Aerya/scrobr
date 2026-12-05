@@ -72,9 +72,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         app.tryGet('/media/tmdb/list', {
           'type': 'series',
           'category': 'popular',
-          'genre': [tr("Drama")],
+          'genre': ['Drama'],
           'original_language': 'ko',
-          'status': tr("Returning Series"),
+          'status': 'Returning Series',
           'page': 1,
         }, ttl),
     ]);
