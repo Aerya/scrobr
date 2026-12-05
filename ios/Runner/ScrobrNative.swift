@@ -289,6 +289,14 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         Task {
             do {
                 switch method {
+                case "setLanguage":
+                    let language = args["language"] as? String ?? "system"
+                    if ["system", "en", "fr"].contains(language) {
+                        prefs.set(language, forKey: key("scrobr_language"))
+                        publishWidget()
+                        _ = try await reschedule()
+                    }
+                    finish(result, nil)
                 case "setEnabled":
                     let enabled = args["enabled"] as? Bool ?? false
                     prefs.set(enabled, forKey: key("scrobr_calendar_notifications"))
@@ -339,8 +347,8 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                     let delay = method == "testNow" ? 1 : max(1, args["delay_seconds"] as? Int ?? 10)
                     let at = Date(timeIntervalSinceNow: Double(delay))
                     let content = UNMutableNotificationContent()
-                    content.title = args["title"] as? String ?? "Test release"
-                    content.body = args["subtitle"] as? String ?? "Test notification"
+                    content.title = args["title"] as? String ?? WidgetStore.text("Test release", "Sortie de test")
+                    content.body = args["subtitle"] as? String ?? WidgetStore.text("Test notification", "Notification de test")
                     content.sound = .default
                     let request = UNNotificationRequest(identifier: "test:\(UUID().uuidString)", content: content,
                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: Double(delay), repeats: false))
@@ -435,7 +443,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         for (id, at, entry) in planned.prefix(60) {
             let content = UNMutableNotificationContent()
             content.title = entry["title"] as? String ?? "Scrobr"
-            content.body = entry["subtitle"] as? String ?? "New release"
+            content.body = entry["subtitle"] as? String ?? WidgetStore.text("New release", "Nouvelle sortie")
             content.sound = .default
             content.userInfo = ["exact": parseInstant(entry["exact_at"] as? String) != nil, "source": entry["origin"] as? String ?? "app"]
             if let tmdb = entry["show_tmdb_id"] as? NSNumber ?? entry["tmdb_id"] as? NSNumber {
@@ -502,7 +510,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             entry["title"] = title
             entry["release_date"] = String(date.prefix(10))
             entry["exact_at"] = parseInstant(date) == nil ? nil : date
-            entry["subtitle"] = movie ? "Movie release" : "\(season.map { String(format: "S%02d", $0) } ?? "")\(episode.map { String(format: "E%02d", $0) } ?? "") \(row["episode_name"] as? String ?? "New episode")"
+            entry["subtitle"] = movie ? WidgetStore.text("Movie release", "Sortie du film") : "\(season.map { String(format: "S%02d", $0) } ?? "")\(episode.map { String(format: "E%02d", $0) } ?? "") \(row["episode_name"] as? String ?? WidgetStore.text("New episode", "Nouvel épisode"))"
             return entry
         }
         let partial = (root["failed_fetches"] as? Int ?? payload["failed_fetches"] as? Int ?? 0) > 0

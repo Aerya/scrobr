@@ -1,12 +1,14 @@
-# Scrobr for iOS
+# Scrob Client for iOS
 
 [Français](README.md) | **English**
+
+A **[Scrob](https://github.com/ellite/scrob)** client for **iPhone and iPad**, with an **iOS IPA available in [Releases](https://github.com/Aerya/scrobr/releases)**.
 
 I would like to thank **[driftywinds](https://github.com/driftywinds)** for their work on **[Scrobr](https://github.com/driftywinds/scrobr)**, the original project on which this iOS port is based.
 
 The IPA available in **[Releases](https://github.com/Aerya/scrobr/releases)** must be **sideloaded on iOS** using, for example, SideStore, AltStore Classic or Sideloadly. Keep the widget extension and App Groups when installing.
 
-**A French translation of the interface is planned.**
+**The interface is available in English and French.** Choose the language in the app settings, or follow the system language.
 
 For an introduction to the project, its features and documentation, see the **[original README](https://github.com/driftywinds/scrobr/blob/main/README.md)**.
 

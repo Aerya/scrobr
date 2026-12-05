@@ -12,11 +12,23 @@ struct WidgetRelease: Codable, Identifiable {
 struct WidgetSnapshot: Codable {
     let updatedAt: Date
     let releases: [WidgetRelease]
+    var language: String? = nil
 }
 
 enum WidgetStore {
     static let group = "group.net.aerya.scrobr"
     static let filename = "calendar-widget.json"
+    static var languagePreference: String {
+        UserDefaults.standard.string(forKey: "flutter.scrobr_language") ?? "system"
+    }
+    static func resolvedLanguage(_ preference: String) -> String {
+        let language = preference == "system" ? (Locale.preferredLanguages.first ?? "en") : preference
+        return language.hasPrefix("fr") ? "fr" : "en"
+    }
+    static func text(_ english: String, _ french: String, preference: String? = nil) -> String {
+        resolvedLanguage(preference ?? languagePreference) == "fr" ? french : english
+    }
+
 
     static func groupCandidates(info: [String: Any], profile: [String: Any]?) -> [String] {
         var candidates = [String]()
@@ -52,7 +64,7 @@ enum WidgetStore {
     }
 
     @discardableResult static func write(_ releases: [WidgetRelease]) -> Bool {
-        guard let url = fileURL(), let data = try? JSONEncoder().encode(WidgetSnapshot(updatedAt: Date(), releases: releases)) else { return false }
+        guard let url = fileURL(), let data = try? JSONEncoder().encode(WidgetSnapshot(updatedAt: Date(), releases: releases, language: languagePreference)) else { return false }
         do {
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             return true
