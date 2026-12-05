@@ -1,3 +1,5 @@
+> Fork iOS de Scrobr, application originale de driftywinds. [Installation iOS, CI et synchronisation upstream](IOS.md). Licence AGPL-3.0 et crédits originaux conservés.
+
 <h1>
   <img src="assets/scrobr-app-dark.svg" width="56" alt="Scrobr logo" align="middle">
   Scrobr

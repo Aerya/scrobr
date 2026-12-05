@@ -301,6 +301,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                 case "syncEntries":
                     let incoming = args["entries"] as? [[String: Any]] ?? []
                     mergeEntries(incoming, replace: args["replace"] as? Bool ?? true, origin: "app")
+                    await enrichEpisodeTimes()
                     let count = try await reschedule()
                     let exact = incoming.filter { parseInstant($0["exact_at"] as? String) != nil }.count
                     finish(result, ["scheduled": count, "total": incoming.count, "exact": exact, "fallback": incoming.count - exact])
@@ -490,9 +491,80 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         }
         let partial = (root["failed_fetches"] as? Int ?? payload["failed_fetches"] as? Int ?? 0) > 0
         mergeEntries(parsed, replace: !partial, origin: "server")
+        await enrichEpisodeTimes()
         _ = try await reschedule()
         prefs.set(Date().timeIntervalSince1970 * 1000, forKey: "scrobr.ios.lastSync")
         prefs.removeObject(forKey: "scrobr.ios.notificationError")
         scheduleRefresh()
     }
+    private func enrichEpisodeTimes() async {
+        guard bool("scrobr_notification_exact", true) else { return }
+        var all = entries()
+        let horizon = Date(timeIntervalSinceNow: 7 * 86400)
+        var cache = prefs.dictionary(forKey: "scrobr.ios.tvmaze") as? [String: [String: Any]] ?? [:]
+        var lookups = 0
+        for index in all.indices {
+            if Task.isCancelled { break }
+            guard all[index]["media_type"] as? String == "episode",
+                  parseInstant(all[index]["exact_at"] as? String) == nil,
+                  let date = effectiveDate(all[index]), date <= horizon,
+                  let season = all[index]["season_number"] as? Int,
+                  let episode = all[index]["episode_number"] as? Int else { continue }
+            do {
+                var tvdb = all[index]["show_tvdb_id"] as? Int
+                if tvdb == nil, let tmdb = all[index]["show_tmdb_id"] as? Int {
+                    let key = "tmdb:\(tmdb)"
+                    if let cached = cache[key], let at = cached["at"] as? Double, Date().timeIntervalSince1970 - at < 7 * 86400 {
+                        tvdb = cached["id"] as? Int
+                    } else if lookups < 20 {
+                        lookups += 1
+                        let data = try await request("/shows/\(tmdb)")
+                        let show = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+                        tvdb = show["tvdb_id"] as? Int ?? (show["external_ids"] as? [String: Any])?["tvdb_id"] as? Int
+                        cache[key] = ["at": Date().timeIntervalSince1970, "id": tvdb ?? 0]
+                    }
+                }
+                guard let tvdb = tvdb, tvdb > 0 else { continue }
+                let key = "tvdb:\(tvdb)"
+                var cached = cache[key]
+                if cached == nil || Date().timeIntervalSince1970 - (cached?["at"] as? Double ?? 0) >= 86400 {
+                    guard lookups < 20 else { continue }
+                    lookups += 1
+                    let show = try await publicJSON("https://api.tvmaze.com/lookup/shows?thetvdb=\(tvdb)") as? [String: Any] ?? [:]
+                    guard let id = show["id"] as? Int else { continue }
+                    let webOnly = show["network"] is NSNull && !(show["webChannel"] is NSNull) && show["webChannel"] != nil
+                    var times = [String: String]()
+                    if !webOnly {
+                        let episodes = try await publicJSON("https://api.tvmaze.com/shows/\(id)/episodes") as? [[String: Any]] ?? []
+                        for row in episodes {
+                            if let season = row["season"] as? Int, let episode = row["number"] as? Int,
+                               let stamp = row["airstamp"] as? String, parseInstant(stamp) != nil {
+                                times["\(season):\(episode)"] = stamp
+                            }
+                        }
+                    }
+                    cached = ["at": Date().timeIntervalSince1970, "times": times]
+                    cache[key] = cached
+                }
+                if let stamp = (cached?["times"] as? [String: String])?["\(season):\(episode)"] {
+                    all[index]["exact_at"] = stamp
+                    all[index]["exact_source"] = "tvmaze"
+                }
+            } catch { log("TVmaze lookup unavailable; keeping release-date fallback") }
+        }
+        // Keep the cache bounded and preserve the source of each existing entry.
+        cache = cache.filter { Date().timeIntervalSince1970 - ($0.value["at"] as? Double ?? 0) < 7 * 86400 }
+        prefs.set(cache, forKey: "scrobr.ios.tvmaze")
+        prefs.set(try? JSONSerialization.data(withJSONObject: all), forKey: "scrobr.ios.entries")
+    }
+    private func publicJSON(_ url: String) async throws -> Any {
+        try await Task.sleep(nanoseconds: 350_000_000)
+        var request = URLRequest(url: URL(string: url)!, timeoutInterval: 15)
+        request.setValue("Scrobr-iOS", forHTTPHeaderField: "User-Agent")
+        // A separate request carries no Scrob session headers.
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw error("TVmaze unavailable") }
+        return try JSONSerialization.jsonObject(with: data)
+    }
+
 }

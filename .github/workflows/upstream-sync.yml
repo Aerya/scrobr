@@ -1,0 +1,38 @@
+name: Proposer les mises à jour upstream
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.repository == 'Aerya/scrobr'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Proposer une PR sans modifier main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/driftywinds/scrobr.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main origin/main; then exit 0; fi
+          PREVIOUS=$(git ls-remote origin refs/heads/sync/upstream | cut -f1)
+          git push --force-with-lease="refs/heads/sync/upstream:$PREVIOUS" origin upstream/main:refs/heads/sync/upstream
+          if [ "$(gh pr list --repo "$REPOSITORY" --head sync/upstream --base main --state open --json number --jq length)" = 0 ]; then
+            cat > /tmp/upstream-pr.md <<'BODY'
+          Intégrer les nouveautés de driftywinds/scrobr tout en conservant le portage iOS du fork.
+
+          Cette PR est proposée uniquement : aucune fusion automatique. Résoudre les éventuels conflits en préservant ios/, les adaptations de plateforme et les workflows iOS. Exécuter les tests et les compilations Android/iOS avant fusion.
+          BODY
+            gh pr create --repo "$REPOSITORY" --base main --head sync/upstream --title "Intégrer les nouveautés upstream en préservant iOS" --body-file /tmp/upstream-pr.md
+          fi

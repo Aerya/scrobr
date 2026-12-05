@@ -51,9 +51,8 @@ def make_source(ipa, repo, tag, previous=None):
             "iconURL": icon, "tintColor": "5C4EE7", "versions": versions[:20],
             "appPermissions": {
                 "entitlements": [],
-                "privacy": [{"name": key, "usageDescription": value}
-                            for key, value in info.items()
-                            if key.startswith("NS") and key.endswith("UsageDescription")],
+                "privacy": {key: value for key, value in info.items()
+                            if key.startswith("NS") and key.endswith("UsageDescription")},
             },
         }], "news": [],
     }
