@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:scrobr/core/app_state.dart';
@@ -47,8 +48,24 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in ['secure', 'notifications', 'deeplinks']) {
+      messenger.setMockMethodCallHandler(
+        MethodChannel('com.dw.scrobr/$name'),
+        (call) async => null,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          MethodChannel('com.dw.scrobr/$name'),
+          null,
+        ),
+      );
+    }
+    debugPrint('Language test: initialize');
     final state = AppState();
     await tester.runAsync(state.init);
+    debugPrint('Language test: mount');
     await tester.pumpWidget(ScrobApp(state: state));
     await tester.pumpAndSettle();
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -57,14 +74,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Keep my draft');
+    debugPrint('Language test: French');
     await tester.runAsync(() => state.setLanguage('fr'));
     await tester.pumpAndSettle();
     expect(find.text('Paramètres'), findsOneWidget);
     expect(find.text('Keep my draft'), findsOneWidget);
     expect(navigator.canPop(), isTrue);
+    debugPrint('Language test: restore');
     final restored = AppState();
     await tester.runAsync(restored.init);
     expect(restored.languageCode, 'fr');
+    debugPrint('Language test: English');
     await tester.runAsync(() => state.setLanguage('en'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
@@ -72,7 +92,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     restored.dispose();
     state.dispose();
-  });
+  }, timeout: const Timeout(Duration(seconds: 45)));
 }
 
 class _LanguageProbe extends StatelessWidget {
