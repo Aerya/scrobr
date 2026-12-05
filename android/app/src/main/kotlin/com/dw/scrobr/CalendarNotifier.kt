@@ -79,7 +79,7 @@ object CalendarNotifier {
             entry.title
         }
         val displayTitle = if (test) "Test · $title" else title
-        val text = (if (entry.isMovie && entry.subtitle == "Movie release") AppLanguage.text(context, "Movie release", "Sortie du film") else entry.subtitle).ifBlank {
+        val text = (if (entry.isMovie) AppLanguage.text(context, "Movie release", "Sortie du film") else entry.subtitle).ifBlank {
             if (entry.isMovie) AppLanguage.text(context, "Movie release", "Sortie du film") else AppLanguage.text(context, "New episode", "Nouvel épisode")
         }
         val whenMillis = entry.exactAt
