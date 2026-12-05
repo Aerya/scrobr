@@ -1,3 +1,7 @@
+import 'l10n/strings.dart';
+
+import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +23,7 @@ Future<void> main() async {
   );
   final state = AppState();
   await state.init();
+  await initializeDateFormatting();
   runApp(ScrobApp(state: state));
 }
 
@@ -31,11 +36,12 @@ class ScrobApp extends StatefulWidget {
   State<ScrobApp> createState() => _ScrobAppState();
 }
 
-class _ScrobAppState extends State<ScrobApp> {
+class _ScrobAppState extends State<ScrobApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   late ThemeData _theme;
   late String _themeKey;
   late String _authKey;
+  late String _languageKey;
   DeepLinkTarget? _pendingLink;
 
   @override
@@ -44,6 +50,8 @@ class _ScrobAppState extends State<ScrobApp> {
     _theme = _buildTheme();
     _themeKey = _currentThemeKey;
     _authKey = _currentAuthKey;
+    _languageKey = widget.state.languageCode;
+    WidgetsBinding.instance.addObserver(this);
     widget.state.addListener(_onStateChanged);
     DeepLinks.listen(_handleLink);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -70,6 +78,7 @@ class _ScrobAppState extends State<ScrobApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.state.removeListener(_onStateChanged);
     super.dispose();
   }
@@ -88,7 +97,11 @@ class _ScrobAppState extends State<ScrobApp> {
   void _onStateChanged() {
     final themeKey = _currentThemeKey;
     final authKey = _currentAuthKey;
-    if (themeKey == _themeKey && authKey == _authKey) return;
+    final languageKey = widget.state.languageCode;
+    if (themeKey == _themeKey &&
+        authKey == _authKey &&
+        languageKey == _languageKey)
+      return;
     final becameLoggedIn = _authKey != authKey && widget.state.isLoggedIn;
     setState(() {
       if (themeKey != _themeKey) {
@@ -96,6 +109,7 @@ class _ScrobAppState extends State<ScrobApp> {
         _theme = _buildTheme();
       }
       _authKey = authKey;
+      _languageKey = languageKey;
     });
     if (becameLoggedIn && _pendingLink != null) {
       final pending = _pendingLink!;
@@ -112,11 +126,25 @@ class _ScrobAppState extends State<ScrobApp> {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (widget.state.languageCode == 'system') setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final language = AppStrings.resolve(
+      widget.state.languageCode,
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+    );
+    AppStrings.languageCode = language;
+    Intl.defaultLocale = language;
     return ScrobScope(
       notifier: widget.state,
       child: MaterialApp(
         title: 'Scrobr',
+        locale: Locale(language),
+        supportedLocales: const [Locale('en'), Locale('fr')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
         navigatorKey: _navigatorKey,
         theme: _theme,

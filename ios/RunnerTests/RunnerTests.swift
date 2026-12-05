@@ -3,6 +3,13 @@ import Flutter
 @testable import Runner
 
 final class RunnerTests: XCTestCase {
+  func testWidgetLanguageFallbackAndOverride() {
+    XCTAssertEqual(WidgetStore.resolvedLanguage("fr"), "fr")
+    XCTAssertEqual(WidgetStore.resolvedLanguage("de"), "en")
+    XCTAssertEqual(WidgetStore.text("Calendar", "Calendrier", preference: "fr"), "Calendrier")
+    XCTAssertEqual(WidgetStore.text("Calendar", "Calendrier", preference: "en"), "Calendar")
+  }
+
   func testSideloadedWidgetGroupResolution() {
     XCTAssertEqual(WidgetStore.groupCandidates(info: ["ALTAppGroups": ["group.net.aerya.scrobr.TEAM"]], profile: nil),
                    ["group.net.aerya.scrobr.TEAM", "group.net.aerya.scrobr"])

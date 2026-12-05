@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +34,7 @@ class MediaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,6 +73,7 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Row(
       children: [
         Container(
@@ -103,7 +107,7 @@ class SectionHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'See all',
+                    tr("See all"),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -138,6 +142,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -185,6 +190,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -215,7 +221,7 @@ class ErrorView extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Try again'),
+              label: Text(tr("Try again")),
             ),
           ],
         ],
@@ -231,6 +237,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -254,9 +261,10 @@ class ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final fraction = (value.clamp(0, 100)) / 100;
     return Semantics(
-      label: '${value.clamp(0, 100).round()} percent complete',
+      label: tr("{0} percent complete", [value.clamp(0, 100).round()]),
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(height),
@@ -287,6 +295,7 @@ class RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     if (rating == null || rating! <= 0) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -323,6 +332,7 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     if (url == null || url!.isEmpty) {
       return CircleAvatar(
         radius: size / 2,
@@ -414,7 +424,9 @@ class _FollowActionState extends State<FollowAction> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not update Following: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not update Following: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -425,11 +437,12 @@ class _FollowActionState extends State<FollowAction> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ActionPill(
       icon: _following
           ? Icons.notifications_active_rounded
           : Icons.notifications_none_rounded,
-      label: _following ? 'Following' : 'Follow',
+      label: _following ? tr("Following") : tr("Follow"),
       active: _following,
       onTap: widget.tmdbId == null || _busy ? null : _toggle,
     );
@@ -443,6 +456,7 @@ class TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -489,6 +503,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => Container(
@@ -512,6 +527,7 @@ class MediaRowSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -548,6 +564,7 @@ class DashboardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       children: const [
@@ -593,6 +610,7 @@ class ActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final Color fill;
     final Color border;
     final Color iconColor;
@@ -672,6 +690,7 @@ class ActionGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += columns) {
       final chunk = children.skip(i).take(columns).toList();
@@ -708,6 +727,7 @@ class SegmentedTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -747,6 +767,7 @@ class _SegmentCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Material(
       color: active ? kAccentSolid : Colors.transparent,
       borderRadius: BorderRadius.circular(11),
@@ -786,6 +807,7 @@ class PosterGridSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -825,6 +847,7 @@ class PersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Material(
       color: kSurface,
       borderRadius: BorderRadius.circular(kRadius),
@@ -885,6 +908,7 @@ class PeopleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 22),
@@ -967,6 +991,7 @@ class DetailSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -1011,6 +1036,7 @@ class ProfileSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -1057,6 +1083,7 @@ class ListRowsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

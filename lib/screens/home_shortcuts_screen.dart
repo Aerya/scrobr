@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -12,26 +14,27 @@ class HomeShortcutsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home shortcuts'),
+        title: Text(tr("Home shortcuts")),
         actions: [
           TextButton(
             onPressed: () =>
                 _save(app, [...defaultHomeShortcutIds], <String>{}),
-            child: const Text('Reset'),
+            child: Text(tr("Reset")),
           ),
         ],
       ),
       body: Column(
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 10),
             child: Text(
-              'Drag to reorder. Turn a shortcut off to hide it. Remaining '
-              'shortcuts expand to fill the row; hiding all of them removes '
-              'the row.',
+              tr(
+                "Drag to reorder. Turn a shortcut off to hide it. Remaining shortcuts expand to fill the row; hiding all of them removes the row.",
+              ),
               style: TextStyle(fontSize: 12, color: kMuted, height: 1.4),
             ),
           ),
@@ -53,7 +56,7 @@ class HomeShortcutsScreen extends StatelessWidget {
                 return ListTile(
                   key: ValueKey(id),
                   title: Text(homeShortcutLabel(id)),
-                  subtitle: Text(visible ? 'Shown on Home' : 'Hidden'),
+                  subtitle: Text(visible ? tr("Shown on Home") : tr("Hidden")),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

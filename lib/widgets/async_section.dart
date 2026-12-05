@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/friendly_error.dart';
@@ -23,6 +25,7 @@ class AsyncSection<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return FutureBuilder<T>(
       future: future,
       builder: (context, snapshot) {
@@ -37,7 +40,7 @@ class AsyncSection<T> extends StatelessWidget {
         }
         final data = snapshot.data;
         if (data == null) {
-          return empty ?? const EmptyState(title: 'Nothing here yet');
+          return empty ?? EmptyState(title: tr("Nothing here yet"));
         }
         return builder(context, data);
       },

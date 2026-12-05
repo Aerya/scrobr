@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/actions.dart';
@@ -59,8 +61,8 @@ class _CommentsSectionState extends State<CommentsSection> {
     final app = ScrobScope.of(context);
     if (app.isApiKeyMode) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Comments need a password login, not an API key.'),
+        SnackBar(
+          content: Text(tr("Comments need a password login, not an API key.")),
         ),
       );
       return;
@@ -73,7 +75,9 @@ class _CommentsSectionState extends State<CommentsSection> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: Text(existing == null ? 'Add a comment' : 'Edit comment'),
+          title: Text(
+            existing == null ? tr("Add a comment") : tr("Edit comment"),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -82,16 +86,16 @@ class _CommentsSectionState extends State<CommentsSection> {
                 autofocus: true,
                 minLines: 2,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  hintText: 'Share your thoughts…',
+                decoration: InputDecoration(
+                  hintText: tr("Share your thoughts…"),
                 ),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: spoiler,
                 onChanged: (v) => setState(() => spoiler = v ?? false),
-                title: const Text(
-                  'Contains spoilers',
+                title: Text(
+                  tr("Contains spoilers"),
                   style: TextStyle(fontSize: 12),
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
@@ -101,11 +105,11 @@ class _CommentsSectionState extends State<CommentsSection> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(existing == null ? 'Post' : 'Save'),
+              child: Text(existing == null ? tr("Post") : tr("Save")),
             ),
           ],
         ),
@@ -138,7 +142,9 @@ class _CommentsSectionState extends State<CommentsSection> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not save comment: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not save comment: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -153,15 +159,15 @@ class _CommentsSectionState extends State<CommentsSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete comment?'),
+        title: Text(tr("Delete comment?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr("Delete")),
           ),
         ],
       ),
@@ -173,7 +179,7 @@ class _CommentsSectionState extends State<CommentsSection> {
       _reload();
       final content = comment.s('content') ?? '';
       if (content.isNotEmpty) {
-        showUndoSnack(context, 'Comment deleted', () async {
+        showUndoSnack(context, tr("Comment deleted"), () async {
           await app.post('/comments', {
             'media_type': widget.mediaType,
             if (widget.tmdbId != null) 'tmdb_id': widget.tmdbId,
@@ -192,7 +198,9 @@ class _CommentsSectionState extends State<CommentsSection> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not delete comment: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not delete comment: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -201,6 +209,7 @@ class _CommentsSectionState extends State<CommentsSection> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -211,7 +220,7 @@ class _CommentsSectionState extends State<CommentsSection> {
             children: [
               Expanded(
                 child: Text(
-                  widget.title,
+                  tr(widget.title),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -221,7 +230,7 @@ class _CommentsSectionState extends State<CommentsSection> {
               TextButton.icon(
                 onPressed: () => _compose(),
                 icon: const Icon(Icons.add_comment_outlined, size: 15),
-                label: const Text('Comment', style: TextStyle(fontSize: 11)),
+                label: Text(tr("Comment"), style: TextStyle(fontSize: 11)),
               ),
             ],
           ),
@@ -236,14 +245,14 @@ class _CommentsSectionState extends State<CommentsSection> {
               }
               if (snapshot.hasError) {
                 return Text(
-                  'Comments unavailable: ${snapshot.error}',
+                  tr("Comments unavailable: {0}", [snapshot.error]),
                   style: const TextStyle(fontSize: 11, color: kMuted),
                 );
               }
               final comments = snapshot.data ?? const [];
               if (comments.isEmpty) {
-                return const Text(
-                  'No comments yet.',
+                return Text(
+                  tr("No comments yet."),
                   style: TextStyle(fontSize: 12, color: kMuted),
                 );
               }
@@ -302,14 +311,14 @@ class _CommentsSectionState extends State<CommentsSection> {
                                     _delete(comment);
                                   }
                                 },
-                                itemBuilder: (_) => const [
+                                itemBuilder: (_) => [
                                   PopupMenuItem(
                                     value: 'edit',
-                                    child: Text('Edit'),
+                                    child: Text(tr("Edit")),
                                   ),
                                   PopupMenuItem(
                                     value: 'delete',
-                                    child: Text('Delete'),
+                                    child: Text(tr("Delete")),
                                   ),
                                 ],
                               ),
@@ -319,8 +328,8 @@ class _CommentsSectionState extends State<CommentsSection> {
                         if (hidden)
                           TextButton(
                             onPressed: () => setState(() => _revealed.add(id)),
-                            child: const Text(
-                              'Spoiler — tap to reveal',
+                            child: Text(
+                              tr("Spoiler — tap to reveal"),
                               style: TextStyle(fontSize: 11),
                             ),
                           )

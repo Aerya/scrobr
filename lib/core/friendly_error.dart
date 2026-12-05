@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -12,18 +14,20 @@ import 'api.dart';
 /// for client errors (wrong password, validation) are kept because they are
 /// usually the most helpful thing we can say.
 String friendlyError(Object? error, {String? fallback}) {
-  const generic = 'Something went wrong. Please try again.';
+  final generic = tr("Something went wrong. Please try again.");
   final other = fallback ?? generic;
   if (error == null) return other;
 
   if (error is TimeoutException) {
-    return 'The server took too long to respond. Check your connection and try again.';
+    return tr(
+      "The server took too long to respond. Check your connection and try again.",
+    );
   }
   if (error is SocketException || error is http.ClientException) {
-    return "Can't reach your server. Check your connection and try again.";
+    return tr("Can't reach your server. Check your connection and try again.");
   }
   if (error is FormatException) {
-    return 'The server sent a reply the app could not read.';
+    return tr("The server sent a reply the app could not read.");
   }
   if (error is ApiException) return _fromApi(error, other);
 
@@ -37,10 +41,12 @@ String friendlyError(Object? error, {String? fallback}) {
       lower.contains('connection refused') ||
       lower.contains('network is unreachable') ||
       lower.contains('clientexception')) {
-    return "Can't reach your server. Check your connection and try again.";
+    return tr("Can't reach your server. Check your connection and try again.");
   }
   if (lower.contains('timed out') || lower.contains('timeout')) {
-    return 'The server took too long to respond. Check your connection and try again.';
+    return tr(
+      "The server took too long to respond. Check your connection and try again.",
+    );
   }
   if (_looksTechnical(text)) return other;
   return text.isEmpty ? other : text;
@@ -53,28 +59,32 @@ String _fromApi(ApiException e, String other) {
 
   if (status == 0) {
     if (lower.contains('timed out')) {
-      return 'The server took too long to respond. Check your connection and try again.';
+      return tr(
+        "The server took too long to respond. Check your connection and try again.",
+      );
     }
-    return "Can't reach your server. Check your connection and try again.";
+    return tr("Can't reach your server. Check your connection and try again.");
   }
   if (status >= 500) {
-    return 'The server had a problem (error $status). Try again in a moment.';
+    return tr("The server had a problem (error {0}). Try again in a moment.", [
+      status,
+    ]);
   }
   if (status == 401 &&
       (message.isEmpty ||
           lower == 'unauthorized' ||
           lower.contains('not authenticated') ||
           lower.contains('token'))) {
-    return 'Your session has expired. Please sign in again.';
+    return tr("Your session has expired. Please sign in again.");
   }
   if (status == 403 && (message.isEmpty || lower == 'forbidden')) {
-    return "You don't have permission to do that.";
+    return tr("You don't have permission to do that.");
   }
   if (status == 404 && (message.isEmpty || lower.contains('not found'))) {
-    return 'That could not be found. It may have been removed.';
+    return tr("That could not be found. It may have been removed.");
   }
   if (status == 429) {
-    return 'Too many requests. Wait a moment and try again.';
+    return tr("Too many requests. Wait a moment and try again.");
   }
   if (message.isNotEmpty && !_looksTechnical(message)) return message;
   return other;

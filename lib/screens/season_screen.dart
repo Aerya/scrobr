@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/actions.dart';
@@ -130,7 +132,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (mounted) _reload();
     } catch (e) {
       if (mounted) {
-        showSnack(context, 'Could not update collection: ${friendlyError(e)}');
+        showSnack(
+          context,
+          tr("Could not update collection: {0}", [friendlyError(e)]),
+        );
       }
     }
   }
@@ -139,7 +144,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final changed = await openRatingDialog(context, {
       'type': 'series',
       'tmdb_id': widget.showTmdbId,
-      'title': season.s('name') ?? 'Season',
+      'title': season.s('name') ?? tr("Season"),
       'user_rating': season.d('season_user_rating'),
     }, seasonNumber: widget.seasonNumber);
     if (changed) _reload();
@@ -148,9 +153,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Future<void> _unwatchSeason() async {
     final ok = await confirmAction(
       context,
-      title: 'Unwatch this season?',
-      message: 'Every episode of this season will be marked unwatched.',
-      confirmLabel: 'Unwatch season',
+      title: tr("Unwatch this season?"),
+      message: tr("Every episode of this season will be marked unwatched."),
+      confirmLabel: tr("Unwatch season"),
     );
     if (!ok || !mounted) return;
     final done = await unmarkSeasonWatched(
@@ -189,9 +194,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Select episodes',
+                            tr("Select episodes"),
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -206,7 +211,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                               selected.addAll(byNumber.keys);
                             }
                           }),
-                          child: Text(allSelected ? 'Clear all' : 'Select all'),
+                          child: Text(
+                            allSelected ? tr("Clear all") : tr("Select all"),
+                          ),
                         ),
                       ],
                     ),
@@ -219,12 +226,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             value: selected.contains(entry.key),
                             title: Text(
                               'S${widget.seasonNumber}E${entry.key} · '
-                              '${entry.value.s('title') ?? 'Episode ${entry.key}'}',
+                              '${entry.value.s('title') ?? tr("Episode {0}", [entry.key])}',
                             ),
                             subtitle: Text(
                               entry.value.b('watched')
-                                  ? 'Watched'
-                                  : 'Unwatched',
+                                  ? tr("Watched")
+                                  : tr("Unwatched"),
                               style: const TextStyle(fontSize: 11),
                             ),
                             onChanged: (on) => setSheet(() {
@@ -250,7 +257,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                     'watched': true,
                                     'episodes': selected.toList(),
                                   }),
-                            child: const Text('Mark watched'),
+                            child: Text(tr("Mark watched")),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -262,7 +269,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                     'watched': false,
                                     'episodes': selected.toList(),
                                   }),
-                            child: const Text('Unwatch'),
+                            child: Text(tr("Unwatch")),
                           ),
                         ),
                       ],
@@ -309,21 +316,28 @@ class _SeasonScreenState extends State<SeasonScreen> {
       _reload();
       showSnack(
         context,
-        '${watched ? 'Marked' : 'Unmarked'} $changed episode(s)',
+        tr("{0} {1} episode(s)", [
+          watched ? tr('Marked') : tr('Unmarked'),
+          changed,
+        ]),
       );
     } catch (e) {
-      showSnack(context, 'Could not update episodes: ${friendlyError(e)}');
+      showSnack(
+        context,
+        tr("Could not update episodes: {0}", [friendlyError(e)]),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
         // The season name is shown in the header below, so the bar only needs
         // the show to avoid saying "Season 1" twice.
         title: Text(
-          widget.showTitle ?? 'Season ${widget.seasonNumber}',
+          widget.showTitle ?? tr("Season {0}", [widget.seasonNumber]),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
@@ -335,7 +349,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Season options',
+            tooltip: tr("Season options"),
             onSelected: (value) {
               final season = _cached ?? const <String, dynamic>{};
               switch (value) {
@@ -350,17 +364,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
             itemBuilder: (_) {
               final inLibrary = _cached?.b('season_in_library') ?? false;
               return [
-                const PopupMenuItem(value: 'rate', child: Text('Rate season')),
+                PopupMenuItem(value: 'rate', child: Text(tr("Rate season"))),
                 PopupMenuItem(
                   value: 'collect',
                   child: Text(
-                    inLibrary ? 'Uncollect season' : 'Collect season',
+                    inLibrary ? tr("Uncollect season") : tr("Collect season"),
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'unwatch',
                   child: Text(
-                    'Unwatch season',
+                    tr("Unwatch season"),
                     style: TextStyle(color: kDanger),
                   ),
                 ),
@@ -452,7 +466,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             children: [
                               Text(
                                 season.s('name') ??
-                                    'Season ${widget.seasonNumber}',
+                                    tr("Season {0}", [widget.seasonNumber]),
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
@@ -472,8 +486,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                   if (season.d('season_user_rating') != null)
                                     RatingChip(
                                       rating: season.d('season_user_rating'),
-                                      label:
-                                          'You ${fmtRating(season.d('season_user_rating'))}',
+                                      label: tr("You {0}", [
+                                        fmtRating(
+                                          season.d('season_user_rating'),
+                                        ),
+                                      ]),
                                     ),
                                 ],
                               ),
@@ -481,7 +498,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                               ProgressBar(value: pct),
                               const SizedBox(height: 4),
                               Text(
-                                '${pct.round()}% watched',
+                                tr("{0}% watched", [pct.round()]),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: kMuted,
@@ -500,8 +517,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       active: pct >= 100,
                       icon: Icons.done_all_rounded,
                       label: pct >= 100
-                          ? 'Season watched'
-                          : 'Mark season watched',
+                          ? tr("Season watched")
+                          : tr("Mark season watched"),
                       onTap: pct >= 100
                           ? null
                           : () async {
@@ -518,14 +535,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                     child: Row(
                       children: [
-                        const Expanded(child: SectionHeader(title: 'Episodes')),
+                        Expanded(child: SectionHeader(title: tr("Episodes"))),
                         if (episodes.isNotEmpty)
                           TextButton.icon(
                             onPressed: () =>
                                 _bulkEpisodes(context, episodes, null),
                             icon: const Icon(Icons.checklist_rounded, size: 16),
-                            label: const Text(
-                              'Select',
+                            label: Text(
+                              tr("Select"),
                               style: TextStyle(fontSize: 11),
                             ),
                           ),
@@ -533,9 +550,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     ),
                   ),
                   if (episodes.isEmpty)
-                    const EmptyState(
-                      title: 'No episodes listed',
-                      body: 'Pull down to refresh, or check back closer to the air date.',
+                    EmptyState(
+                      title: tr("No episodes listed"),
+                      body: tr(
+                        "Pull down to refresh, or check back closer to the air date.",
+                      ),
                     ),
                   ...episodes.map((episode) {
                     final still = app.imageUrl(
@@ -635,7 +654,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                             bottom: 3,
                                           ),
                                           child: Text(
-                                            'UP NEXT',
+                                            tr("UP NEXT"),
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w800,
@@ -645,7 +664,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                           ),
                                         ),
                                       Text(
-                                        episode.s('title') ?? 'Episode $number',
+                                        episode.s('title') ??
+                                            tr("Episode {0}", [number]),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -659,7 +679,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                       const SizedBox(height: 3),
                                       Text(
                                         [
-                                          if (!aired) 'Upcoming',
+                                          if (!aired) tr("Upcoming"),
                                           if (episode.s('air_date') != null)
                                             fmtDate(episode.s('air_date')),
                                           if (episode.i('runtime') != null)
@@ -682,8 +702,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                 if (aired)
                                   IconButton(
                                     tooltip: watched
-                                        ? 'Mark unwatched'
-                                        : 'Mark watched',
+                                        ? tr("Mark unwatched")
+                                        : tr("Mark watched"),
                                     onPressed: () => _toggleEpisode(
                                       episode,
                                       number,
@@ -721,12 +741,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       ),
                     ),
                   if (widget.cast.isNotEmpty)
-                    PeopleRow(title: 'Series cast', people: widget.cast),
+                    PeopleRow(title: tr("Series cast"), people: widget.cast),
                   CommentsSection(
                     mediaType: 'series',
                     tmdbId: widget.showTmdbId,
                     seasonNumber: widget.seasonNumber,
-                    title: 'Season comments',
+                    title: tr("Season comments"),
                   ),
                   TraktCommentsSection(
                     mediaType: 'series',

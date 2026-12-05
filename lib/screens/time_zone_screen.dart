@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -24,6 +26,7 @@ class _TimeZoneScreenState extends State<TimeZoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final query = _query.trim().toLowerCase();
     final filtered = query.isEmpty
@@ -33,27 +36,28 @@ class _TimeZoneScreenState extends State<TimeZoneScreen> {
             return id.toLowerCase().contains(query) || label.contains(query);
           }).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Time zone')),
+      appBar: AppBar(title: Text(tr("Time zone"))),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
               controller: _search,
-              decoration: const InputDecoration(
-                hintText: 'Search time zones',
+              decoration: InputDecoration(
+                hintText: tr("Search time zones"),
                 prefixIcon: Icon(Icons.search_rounded),
               ),
               onChanged: (value) => setState(() => _query = value),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Phone time zone follows the device automatically. Picking a '
-                'zone only changes how Scrobr displays timestamps.',
+                tr(
+                  "Phone time zone follows the device automatically. Picking a zone only changes how Scrobr displays timestamps.",
+                ),
                 style: TextStyle(fontSize: 12, color: kMuted, height: 1.4),
               ),
             ),
@@ -66,8 +70,8 @@ class _TimeZoneScreenState extends State<TimeZoneScreen> {
                 if (index == 0) {
                   return ListTile(
                     leading: const Icon(Icons.phone_android_rounded),
-                    title: const Text('Phone time zone'),
-                    subtitle: const Text('Use the device’s current zone'),
+                    title: Text(tr("Phone time zone")),
+                    subtitle: Text(tr("Use the device’s current zone")),
                     trailing: app.timeZoneId == null
                         ? const Icon(Icons.check_rounded, color: kGreen)
                         : null,

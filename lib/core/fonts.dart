@@ -1,10 +1,14 @@
+import '../l10n/strings.dart';
+
 const kAlloFontFamily = 'Allo';
 
 class AppFont {
-  const AppFont({required this.id, required this.label, this.family});
+  const AppFont({required this.id, required String label, this.family})
+    : _label = label;
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final String? family;
 }
 

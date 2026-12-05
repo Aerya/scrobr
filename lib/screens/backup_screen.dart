@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,7 +64,7 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       await BackupService.schedule();
     } catch (e) {
-      _snack('Could not schedule backups: ${_shortError(e)}');
+      _snack(tr("Could not schedule backups: {0}", [_shortError(e)]));
     }
   }
 
@@ -84,7 +86,7 @@ class _BackupScreenState extends State<BackupScreen> {
       });
       await _persistAndSchedule();
     } catch (e) {
-      _snack('Could not use that folder: ${_shortError(e)}');
+      _snack(tr("Could not use that folder: {0}", [_shortError(e)]));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,7 +95,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _setFrequency(String? value) async {
     if (value == null) return;
     if (value != backupFrequencyOff && _uri == null) {
-      _snack('Choose a backup folder first');
+      _snack(tr("Choose a backup folder first"));
       return;
     }
     setState(() => _frequency = value);
@@ -121,7 +123,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   Future<void> _backupNow() async {
     if (_uri == null) {
-      _snack('Choose a backup folder first');
+      _snack(tr("Choose a backup folder first"));
       return;
     }
     setState(() => _busy = true);
@@ -130,11 +132,11 @@ class _BackupScreenState extends State<BackupScreen> {
       await _prefs?.reload();
       _snack(
         defaultTargetPlatform == TargetPlatform.iOS
-            ? 'Backup saved'
-            : 'Backup queued',
+            ? tr("Backup saved")
+            : tr("Backup queued"),
       );
     } catch (e) {
-      _snack('Could not start backup: ${_shortError(e)}');
+      _snack(tr("Could not start backup: {0}", [_shortError(e)]));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -148,18 +150,20 @@ class _BackupScreenState extends State<BackupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final last = _prefs?.getString(backupLastKey);
     final lastError = _prefs?.getString(backupLastErrorKey);
     return Scaffold(
-      appBar: AppBar(title: const Text('Automatic backups')),
+      appBar: AppBar(title: Text(tr("Automatic backups"))),
       body: _prefs == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
-                  'Scrobr can save a local .bak of your Scrob database on a '
-                  'schedule. The app must remain signed in as an admin.',
+                Text(
+                  tr(
+                    "Scrobr can save a local .bak of your Scrob database on a schedule. The app must remain signed in as an admin.",
+                  ),
                   style: TextStyle(fontSize: 12, height: 1.5, color: kMuted),
                 ),
                 const SizedBox(height: 16),
@@ -168,13 +172,13 @@ class _BackupScreenState extends State<BackupScreen> {
                   leading: const Icon(Icons.folder_outlined),
                   title: Text(
                     _directoryName == null || _directoryName!.isEmpty
-                        ? 'Choose backup folder'
+                        ? tr("Choose backup folder")
                         : _directoryName!,
                   ),
                   subtitle: Text(
                     _uri == null
-                        ? 'No folder selected'
-                        : 'Backups are written to this folder',
+                        ? tr("No folder selected")
+                        : tr("Backups are written to this folder"),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: _busy ? null : _chooseFolder,
@@ -182,12 +186,12 @@ class _BackupScreenState extends State<BackupScreen> {
                 const Divider(),
                 DropdownButtonFormField<String>(
                   initialValue: _frequency,
-                  decoration: const InputDecoration(labelText: 'Frequency'),
+                  decoration: InputDecoration(labelText: tr("Frequency")),
                   items: [
                     for (final entry in backupFrequencyLabels.entries)
                       DropdownMenuItem(
                         value: entry.key,
-                        child: Text(entry.value),
+                        child: Text(tr(entry.value)),
                       ),
                   ],
                   onChanged: _busy ? null : _setFrequency,
@@ -197,11 +201,15 @@ class _BackupScreenState extends State<BackupScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.schedule_rounded),
-                    title: const Text('Run at'),
+                    title: Text(tr("Run at")),
                     subtitle: Text(
                       defaultTargetPlatform == TargetPlatform.iOS
-                          ? 'iOS chooses when background work runs; this time is a preference'
-                          : 'WorkManager may delay the run while the device sleeps',
+                          ? tr(
+                              "iOS chooses when background work runs; this time is a preference",
+                            )
+                          : tr(
+                              "WorkManager may delay the run while the device sleeps",
+                            ),
                     ),
                     trailing: Text(
                       TimeOfDay(hour: _hour, minute: _minute).format(context),
@@ -212,8 +220,8 @@ class _BackupScreenState extends State<BackupScreen> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<int>(
                     initialValue: _keep,
-                    decoration: const InputDecoration(
-                      labelText: 'Backups to keep',
+                    decoration: InputDecoration(
+                      labelText: tr("Backups to keep"),
                     ),
                     items: [
                       for (final count in backupKeepOptions)
@@ -226,19 +234,19 @@ class _BackupScreenState extends State<BackupScreen> {
                 FilledButton.icon(
                   onPressed: _busy ? null : _backupNow,
                   icon: const Icon(Icons.backup_outlined),
-                  label: const Text('Back up now'),
+                  label: Text(tr("Back up now")),
                 ),
                 if (last != null && last.isNotEmpty) ...[
                   const SizedBox(height: 18),
                   Text(
-                    'Last backup: $last',
+                    tr("Last backup: {0}", [last]),
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ],
                 if (lastError != null && lastError.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Last error: $lastError',
+                    tr("Last error: {0}", [lastError]),
                     style: const TextStyle(fontSize: 12, color: kDanger),
                   ),
                 ],

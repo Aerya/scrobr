@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +79,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         }, ttl),
     ]);
     if (results.every((result) => result == null)) {
-      throw Exception('Could not load discovery');
+      throw Exception(tr("Could not load discovery"));
     }
     return _DiscoverData(
       trending: asMaps(asMap(results[0])['results']),
@@ -113,9 +115,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       final result = asMap(await app.get('/media/pick', {'type': _type}));
       if (!mounted) return;
       if (result.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nothing to pick from yet')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tr("Nothing to pick from yet"))));
         return;
       }
       openMedia(context, result);
@@ -123,7 +125,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       if (!e.message.contains('no_sources')) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not pick: ${friendlyError(e)}')),
+            SnackBar(
+              content: Text(tr("Could not pick: {0}", [friendlyError(e)])),
+            ),
           );
         }
         return;
@@ -143,8 +147,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (items.isEmpty) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Add a source in Connections to get picks'),
+              SnackBar(
+                content: Text(tr("Add a source in Connections to get picks")),
               ),
             );
           }
@@ -153,23 +157,27 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (!mounted) return;
         openMedia(context, items[Random().nextInt(items.length)]);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Picked from trending — add a source in Connections for personalised picks',
+              tr(
+                "Picked from trending — add a source in Connections for personalised picks",
+              ),
             ),
           ),
         );
       } catch (fallbackError) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not pick: $fallbackError')),
+            SnackBar(content: Text(tr("Could not pick: {0}", [fallbackError]))),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not pick: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not pick: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -200,7 +208,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         }
         final data = snapshot.data;
         if (data == null) {
-          return const EmptyState(title: 'Nothing to discover');
+          return EmptyState(title: tr("Nothing to discover"));
         }
         return RefreshIndicator(
           onRefresh: _reload,
@@ -210,40 +218,44 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             padding: const EdgeInsets.only(bottom: 28),
             children: [
               MediaRow(
-                title: 'Trending ${type == 'movie' ? 'Movies' : 'Shows'}',
+                title: tr("Trending {0}", [
+                  type == 'movie' ? tr('Movies') : tr('Shows'),
+                ]),
                 items: data.trending,
                 onSeeAll: () =>
                     pushScreen(context, BrowseScreen.trending(type: type)),
               ),
               MediaRow(
-                title: 'Top Rated',
+                title: tr("Top Rated"),
                 items: data.topRated,
                 onSeeAll: () =>
                     pushScreen(context, BrowseScreen.topRated(type: type)),
               ),
               MediaRow(
-                title: type == 'movie' ? 'Now Playing' : 'On Air This Week',
+                title: type == 'movie'
+                    ? tr("Now Playing")
+                    : tr("On Air This Week"),
                 items: data.nowPlaying,
               ),
               MediaRow(
-                title: type == 'movie' ? 'Upcoming' : 'New Episodes',
+                title: type == 'movie' ? tr("Upcoming") : tr("New Episodes"),
                 items: data.upcoming,
               ),
-              MediaRow(title: 'For You', items: data.forYou),
+              MediaRow(title: tr("For You"), items: data.forYou),
               if (type != 'movie' && asianFuture != null)
                 FutureBuilder<List<Map<String, dynamic>>>(
                   future: asianFuture,
                   builder: (context, snapshot) => MediaRow(
-                    title: 'Trending Asian Dramas',
+                    title: tr("Trending Asian Dramas"),
                     items: snapshot.data ?? const [],
                     onItemTap: (item) =>
                         TvmazeDiscovery(app).open(context, item),
                   ),
                 ),
               if (type != 'movie')
-                MediaRow(title: 'Popular K-Dramas', items: data.kdramas),
-              MediaRow(title: 'Hidden Gems', items: data.hiddenGems),
-              MediaRow(title: 'On Your Services', items: data.streaming),
+                MediaRow(title: tr("Popular K-Dramas"), items: data.kdramas),
+              MediaRow(title: tr("Hidden Gems"), items: data.hiddenGems),
+              MediaRow(title: tr("On Your Services"), items: data.streaming),
               if (type == 'movie') _TrailerRow(items: data.trailers),
               if (data.trending.isEmpty &&
                   data.nowPlaying.isEmpty &&
@@ -257,16 +269,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       color: kSurface,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Metadata is not available',
+                          tr("Metadata is not available"),
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'An admin needs a TMDB key in the Scrob admin settings to power Discover.',
+                          tr(
+                            "An admin needs a TMDB key in the Scrob admin settings to power Discover.",
+                          ),
                           style: TextStyle(color: kMuted, fontSize: 12),
                         ),
                       ],
@@ -282,22 +296,23 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Discover'),
+        title: Text(tr("Discover")),
         actions: [
           TextButton.icon(
             onPressed: () => openExplore(context, type: _type),
             icon: const Icon(Icons.grid_view_rounded, size: 18),
-            label: const Text('Explore'),
+            label: Text(tr("Explore")),
           ),
           TextButton.icon(
             onPressed: _pick,
             icon: const Icon(Icons.casino_outlined, size: 18),
-            label: const Text('Pick'),
+            label: Text(tr("Pick")),
           ),
           IconButton(
-            tooltip: 'Search',
+            tooltip: tr("Search"),
             onPressed: () => openSearch(context),
             icon: const Icon(Icons.search_rounded),
           ),
@@ -308,9 +323,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'series', label: Text('Shows')),
+              segments: [
+                ButtonSegment(value: 'movie', label: Text(tr("Movies"))),
+                ButtonSegment(value: 'series', label: Text(tr("Shows"))),
               ],
               selected: {_type},
               onSelectionChanged: (value) => _setType(value.first),
@@ -362,13 +377,14 @@ class _TrailerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 18, 16, 10),
-          child: SectionHeader(title: 'Trending trailers'),
+          child: SectionHeader(title: tr("Trending trailers")),
         ),
         SizedBox(
           height: 150,

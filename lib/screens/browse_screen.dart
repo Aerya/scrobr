@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -16,12 +18,12 @@ class BrowseScreen extends StatefulWidget {
   });
 
   static BrowseScreen trending({required String type}) => BrowseScreen._(
-    title: type == 'movie' ? 'Trending Movies' : 'Trending Shows',
+    title: type == 'movie' ? tr("Trending Movies") : tr("Trending Shows"),
     path: type == 'movie' ? '/media/trending/movies' : '/media/trending/shows',
   );
 
   static BrowseScreen topRated({required String type}) => BrowseScreen._(
-    title: type == 'movie' ? 'Top Rated Movies' : 'Top Rated Shows',
+    title: type == 'movie' ? tr("Top Rated Movies") : tr("Top Rated Shows"),
     path: type == 'movie'
         ? '/media/top-rated-movies'
         : '/media/top-rated-shows',
@@ -29,21 +31,24 @@ class BrowseScreen extends StatefulWidget {
 
   static BrowseScreen recentlyAdded({required String type}) => BrowseScreen._(
     title: type == 'movie'
-        ? 'Recently Added Movies'
-        : 'Recently Added Episodes',
+        ? tr("Recently Added Movies")
+        : tr("Recently Added Episodes"),
     path: '/media/recently-added',
     query: {'type': type, 'limit': 60},
     singlePage: true,
   );
 
   static BrowseScreen airingToday() => BrowseScreen._(
-    title: 'Airing Today',
+    title: tr("Airing Today"),
     path: '/media/airing-today/collected',
     singlePage: true,
   );
 
-  static BrowseScreen collection(int id) =>
-      BrowseScreen._(title: 'Collection', collectionId: id, singlePage: true);
+  static BrowseScreen collection(int id) => BrowseScreen._(
+    title: tr("Collection"),
+    collectionId: id,
+    singlePage: true,
+  );
 
   final String title;
   final String? path;
@@ -136,6 +141,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: RefreshIndicator(
@@ -157,7 +163,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
       );
     }
     if (_items.isEmpty) {
-      return ListView(children: const [EmptyState(title: 'Nothing here yet')]);
+      return ListView(children: [EmptyState(title: tr("Nothing here yet"))]);
     }
     final grid = SliverGrid(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -215,6 +221,7 @@ class _CollectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final backdrop = app.imageUrl(data.s('backdrop_path'), size: 'w780');
     return Padding(
@@ -236,7 +243,7 @@ class _CollectionHeader extends StatelessWidget {
             ),
           const SizedBox(height: 12),
           Text(
-            data.s('name') ?? 'Collection',
+            data.s('name') ?? tr("Collection"),
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
           ),
           if (data.s('overview') != null) ...[

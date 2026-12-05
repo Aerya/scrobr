@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -41,43 +43,44 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final tabs = <_ShellTab>[
       _ShellTab(
         'home',
         const HomeScreen(),
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home_rounded),
-          label: 'Home',
+          label: tr("Home"),
         ),
       ),
       _ShellTab(
         'discover',
         const DiscoverScreen(),
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.explore_outlined),
           selectedIcon: Icon(Icons.explore_rounded),
-          label: 'Discover',
+          label: tr("Discover"),
         ),
       ),
       if (app.showLibraryTab)
         _ShellTab(
           'library',
           const LibraryScreen(),
-          const NavigationDestination(
+          NavigationDestination(
             icon: Icon(Icons.video_library_outlined),
             selectedIcon: Icon(Icons.video_library_rounded),
-            label: 'Library',
+            label: tr("Library"),
           ),
         ),
       _ShellTab(
         'history',
         const HistoryScreen(),
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.history_rounded),
           selectedIcon: Icon(Icons.history_toggle_off_rounded),
-          label: 'History',
+          label: tr("History"),
         ),
       ),
       _ShellTab(
@@ -86,7 +89,7 @@ class _AppShellState extends State<AppShell> {
         NavigationDestination(
           icon: _profileIcon(app),
           selectedIcon: _profileIcon(app, selected: true),
-          label: 'Profile',
+          label: tr("Profile"),
           // The default label tooltip competes with our long-press gesture.
           tooltip: '',
         ),
@@ -167,14 +170,15 @@ class _ConnectionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final pending = app.watchPendingCount;
     final message = app.sessionError != null
-        ? "Can't reach your server"
+        ? tr("Can't reach your server")
         : app.watchSyncError != null
-        ? 'Watch sync failed — retrying'
+        ? tr("Watch sync failed — retrying")
         : pending == 1
-        ? '1 action queued'
-        : '$pending actions queued';
+        ? tr("1 action queued")
+        : tr("{0} actions queued", [pending]);
     return Material(
       color: kSurface,
       child: SafeArea(
@@ -210,7 +214,7 @@ class _ConnectionBanner extends StatelessWidget {
               if (app.sessionError != null)
                 TextButton(
                   onPressed: () => app.refresh(),
-                  child: const Text('Retry', style: TextStyle(fontSize: 11)),
+                  child: Text(tr("Retry"), style: TextStyle(fontSize: 11)),
                 ),
             ],
           ),

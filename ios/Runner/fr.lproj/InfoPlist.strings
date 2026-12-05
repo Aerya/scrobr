@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Scannez un code QR pour vous connecter à votre serveur Scrob.";
+"NSMicrophoneUsageDescription" = "Recherchez des films et des séries avec votre voix.";
+"NSSpeechRecognitionUsageDescription" = "Convertissez votre recherche vocale en texte.";
+"NSLocalNetworkUsageDescription" = "Connectez-vous à votre serveur Scrob auto-hébergé sur votre réseau local.";

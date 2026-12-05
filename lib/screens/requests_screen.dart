@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -39,7 +41,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not update request: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not update request: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -48,28 +52,29 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     if (!app.isAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Requests')),
-        body: const EmptyState(
-          title: 'Admin access required',
-          body: 'Only admins can review media requests.',
+        appBar: AppBar(title: Text(tr("Requests"))),
+        body: EmptyState(
+          title: tr("Admin access required"),
+          body: tr("Only admins can review media requests."),
           icon: Icons.lock_outline_rounded,
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Requests')),
+      appBar: AppBar(title: Text(tr("Requests"))),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'pending', label: Text('Pending')),
-                ButtonSegment(value: 'approved', label: Text('Approved')),
-                ButtonSegment(value: 'rejected', label: Text('Rejected')),
+              segments: [
+                ButtonSegment(value: 'pending', label: Text(tr("Pending"))),
+                ButtonSegment(value: 'approved', label: Text(tr("Approved"))),
+                ButtonSegment(value: 'rejected', label: Text(tr("Rejected"))),
               ],
               selected: {_status},
               onSelectionChanged: (value) {
@@ -95,7 +100,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                     .where((r) => r.s('status') == _status)
                     .toList();
                 if (requests.isEmpty) {
-                  return EmptyState(title: 'No $_status requests');
+                  return EmptyState(title: tr("No {0} requests", [_status]));
                 }
                 return RefreshIndicator(
                   onRefresh: () async {
@@ -164,8 +169,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
                                   final id = request.i('id');
                                   if (id != null) _act(id, true);
                                 },
-                                child: const Text(
-                                  'Approve',
+                                child: Text(
+                                  tr("Approve"),
                                   style: TextStyle(color: kGreen),
                                 ),
                               ),
@@ -174,8 +179,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
                                   final id = request.i('id');
                                   if (id != null) _act(id, false);
                                 },
-                                child: const Text(
-                                  'Reject',
+                                child: Text(
+                                  tr("Reject"),
                                   style: TextStyle(color: kDanger),
                                 ),
                               ),

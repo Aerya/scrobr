@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -65,28 +67,29 @@ class _AdminScreenState extends State<AdminScreen>
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     if (!app.isAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Admin')),
-        body: const EmptyState(
-          title: 'Admin access required',
-          body: 'Sign in with an admin account to use these tools.',
+        appBar: AppBar(title: Text(tr("Admin"))),
+        body: EmptyState(
+          title: tr("Admin access required"),
+          body: tr("Sign in with an admin account to use these tools."),
           icon: Icons.lock_outline_rounded,
         ),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin'),
+        title: Text(tr("Admin")),
         actions: [
           IconButton(
-            tooltip: 'Create user',
+            tooltip: tr("Create user"),
             onPressed: _createUser,
             icon: const Icon(Icons.person_add_alt_1_rounded),
           ),
           IconButton(
-            tooltip: 'Open web admin',
+            tooltip: tr("Open web admin"),
             onPressed: () async {
               final app = ScrobScope.of(context);
               await launchUrl(
@@ -97,7 +100,7 @@ class _AdminScreenState extends State<AdminScreen>
             icon: const Icon(Icons.public_rounded),
           ),
           IconButton(
-            tooltip: 'Requests',
+            tooltip: tr("Requests"),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const RequestsScreen())),
@@ -110,10 +113,10 @@ class _AdminScreenState extends State<AdminScreen>
         ],
         bottom: TabBar(
           controller: _tabs,
-          tabs: const [
-            Tab(text: 'Settings'),
-            Tab(text: 'Users'),
-            Tab(text: 'Maintenance'),
+          tabs: [
+            Tab(text: tr("Settings")),
+            Tab(text: tr("Users")),
+            Tab(text: tr("Maintenance")),
           ],
         ),
       ),
@@ -167,14 +170,16 @@ class _AdminScreenState extends State<AdminScreen>
             1,
           ),
           files: [XFile(file.path, mimeType: 'application/octet-stream')],
-          subject: 'Scrob database backup',
+          subject: tr("Scrob database backup"),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not back up database: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not back up database: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -205,7 +210,7 @@ class _AdminScreenState extends State<AdminScreen>
                 controller: input,
                 autocorrect: false,
                 decoration: InputDecoration(
-                  labelText: 'Type $word to continue',
+                  labelText: tr("Type {0} to continue", [word]),
                   border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setDialogState(() {}),
@@ -215,7 +220,7 @@ class _AdminScreenState extends State<AdminScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: input.text.trim() == word
@@ -233,12 +238,12 @@ class _AdminScreenState extends State<AdminScreen>
 
   Future<void> _restoreDatabase() async {
     final ok = await _confirmTyped(
-      title: 'Restore database?',
-      body:
-          'This replaces all server data with the selected .bak backup. '
-          'This cannot be undone.',
+      title: tr("Restore database?"),
+      body: tr(
+        "This replaces all server data with the selected .bak backup. This cannot be undone.",
+      ),
       word: 'RESTORE',
-      action: 'Choose file',
+      action: tr("Choose file"),
     );
     if (!ok) return;
     final picked = await FilePicker.pickFile(
@@ -262,8 +267,8 @@ class _AdminScreenState extends State<AdminScreen>
           SnackBar(
             content: Text(
               response.s('status') == 'restored'
-                  ? 'Database restored'
-                  : (response.s('message') ?? 'Restore finished'),
+                  ? tr("Database restored")
+                  : (response.s('message') ?? tr("Restore finished")),
             ),
           ),
         );
@@ -272,7 +277,9 @@ class _AdminScreenState extends State<AdminScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not restore database: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not restore database: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -290,30 +297,30 @@ class _AdminScreenState extends State<AdminScreen>
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Create user'),
+          title: Text(tr("Create user")),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: username,
-                  decoration: const InputDecoration(labelText: 'Username'),
+                  decoration: InputDecoration(labelText: tr("Username")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: email,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: tr("Email")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: InputDecoration(labelText: tr("Password")),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Administrator'),
+                  title: Text(tr("Administrator")),
                   value: isAdmin,
                   onChanged: (v) => setState(() => isAdmin = v),
                 ),
@@ -323,11 +330,11 @@ class _AdminScreenState extends State<AdminScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Create'),
+              child: Text(tr("Create")),
             ),
           ],
         ),
@@ -346,7 +353,9 @@ class _AdminScreenState extends State<AdminScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Could not create user: ${friendlyError(e)}'),
+              content: Text(
+                tr("Could not create user: {0}", [friendlyError(e)]),
+              ),
             ),
           );
         }
@@ -364,21 +373,21 @@ class _AdminScreenState extends State<AdminScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Reset password for ${user.s('username') ?? ''}'),
+        title: Text(tr("Reset password for {0}", [user.s('username') ?? ''])),
         content: TextField(
           controller: password,
           obscureText: true,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'New password'),
+          decoration: InputDecoration(labelText: tr("New password")),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset'),
+            child: Text(tr("Reset")),
           ),
         ],
       ),
@@ -393,7 +402,9 @@ class _AdminScreenState extends State<AdminScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Could not reset password: ${friendlyError(e)}'),
+              content: Text(
+                tr("Could not reset password: {0}", [friendlyError(e)]),
+              ),
             ),
           );
         }
@@ -408,16 +419,16 @@ class _AdminScreenState extends State<AdminScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Disable 2FA?'),
+        title: Text(tr("Disable 2FA?")),
         content: Text(user.s('username') ?? ''),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Disable'),
+            child: Text(tr("Disable")),
           ),
         ],
       ),
@@ -429,7 +440,9 @@ class _AdminScreenState extends State<AdminScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not disable 2FA: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not disable 2FA: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -472,7 +485,7 @@ class _AdminScreenState extends State<AdminScreen>
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
-                '${user.s('email') ?? ''}${user.b('is_admin') ? ' · admin' : ''}',
+                '${user.s('email') ?? ''}${user.b('is_admin') ? tr(" · admin") : ''}',
                 style: const TextStyle(fontSize: 10),
               ),
               trailing: PopupMenuButton<String>(
@@ -491,12 +504,13 @@ class _AdminScreenState extends State<AdminScreen>
                     } else if (value == 'delete') {
                       final username = user.s('username') ?? 'DELETE';
                       final ok = await _confirmTyped(
-                        title: 'Delete user?',
-                        body:
-                            'This permanently deletes $username and their '
-                            'library data.',
+                        title: tr("Delete user?"),
+                        body: tr(
+                          "This permanently deletes {0} and their library data.",
+                          [username],
+                        ),
                         word: username,
-                        action: 'Delete',
+                        action: tr("Delete"),
                       );
                       if (!ok) return;
                       await app.delete('/admin/users/$id');
@@ -506,7 +520,9 @@ class _AdminScreenState extends State<AdminScreen>
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Action failed: ${friendlyError(e)}'),
+                          content: Text(
+                            tr("Action failed: {0}", [friendlyError(e)]),
+                          ),
                         ),
                       );
                     }
@@ -516,19 +532,21 @@ class _AdminScreenState extends State<AdminScreen>
                   PopupMenuItem(
                     value: 'admin',
                     child: Text(
-                      user.b('is_admin') ? 'Remove admin' : 'Make admin',
+                      user.b('is_admin')
+                          ? tr("Remove admin")
+                          : tr("Make admin"),
                     ),
                   ),
                   if (user.b('totp_enabled'))
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'disable2fa',
-                      child: Text('Disable 2FA'),
+                      child: Text(tr("Disable 2FA")),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'reset',
-                    child: Text('Reset password'),
+                    child: Text(tr("Reset password")),
                   ),
-                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  PopupMenuItem(value: 'delete', child: Text(tr("Delete"))),
                 ],
               ),
             );
@@ -555,13 +573,16 @@ class _AdminScreenState extends State<AdminScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Image cache',
+                  Text(
+                    tr("Image cache"),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${cache.i('count') ?? cache.i('entries') ?? 0} entries · ${cache.d('size_mb') ?? cache.d('size_gb') ?? 0}',
+                    tr("{0} entries · {1}", [
+                      cache.i('count') ?? cache.i('entries') ?? 0,
+                      cache.d('size_mb') ?? cache.d('size_gb') ?? 0,
+                    ]),
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ],
@@ -579,14 +600,14 @@ class _AdminScreenState extends State<AdminScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Could not clear cache: ${friendlyError(e)}',
+                          tr("Could not clear cache: {0}", [friendlyError(e)]),
                         ),
                       ),
                     );
                   }
                 }
               },
-              child: const Text('Clear image cache'),
+              child: Text(tr("Clear image cache")),
             ),
             const SizedBox(height: 8),
             FilledButton.tonal(
@@ -600,7 +621,7 @@ class _AdminScreenState extends State<AdminScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          result.s('message') ?? 'Metadata heal started',
+                          result.s('message') ?? tr("Metadata heal started"),
                         ),
                       ),
                     );
@@ -610,14 +631,16 @@ class _AdminScreenState extends State<AdminScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Could not heal metadata: ${friendlyError(e)}',
+                          tr("Could not heal metadata: {0}", [
+                            friendlyError(e),
+                          ]),
                         ),
                       ),
                     );
                   }
                 }
               },
-              child: const Text('Heal metadata'),
+              child: Text(tr("Heal metadata")),
             ),
             const SizedBox(height: 16),
             const Divider(),
@@ -631,7 +654,7 @@ class _AdminScreenState extends State<AdminScreen>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.download_rounded, size: 18),
-              label: const Text('Download database backup'),
+              label: Text(tr("Download database backup")),
             ),
             const SizedBox(height: 8),
             FilledButton.tonalIcon(
@@ -643,7 +666,7 @@ class _AdminScreenState extends State<AdminScreen>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.upload_file_rounded, size: 18),
-              label: const Text('Restore database backup'),
+              label: Text(tr("Restore database backup")),
             ),
           ],
         );
@@ -751,15 +774,16 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
       });
       widget.onSaved();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Server settings saved')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr("Server settings saved"))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not save settings: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not save settings: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -770,9 +794,8 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
 
   Future<void> _testKey(String path, String key, {String? pin}) async {
     if (key.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter an API key first')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr("Enter an API key first"))));
       return;
     }
     try {
@@ -785,14 +808,18 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
           content: Text(
             result.s('message') ??
                 result.s('detail') ??
-                (result.b('valid') ? 'Key is valid' : 'Key test completed'),
+                (result.b('valid')
+                    ? tr("Key is valid")
+                    : tr("Key test completed")),
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Key test failed: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Key test failed: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -800,33 +827,32 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         TextField(
           controller: _tmdb,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'TMDB API key'),
+          decoration: InputDecoration(labelText: tr("TMDB API key")),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: _tvdb,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'TheTVDB API key'),
+          decoration: InputDecoration(labelText: tr("TheTVDB API key")),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: _tvdbPin,
           obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'TheTVDB subscriber PIN',
-          ),
+          decoration: InputDecoration(labelText: tr("TheTVDB subscriber PIN")),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: _mdblist,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'MDBList API key'),
+          decoration: InputDecoration(labelText: tr("MDBList API key")),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -836,7 +862,7 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
             OutlinedButton(
               onPressed: () =>
                   _testKey('/admin/settings/test-tmdb', _tmdb.text),
-              child: const Text('Test TMDB'),
+              child: Text(tr("Test TMDB")),
             ),
             OutlinedButton(
               onPressed: () => _testKey(
@@ -844,93 +870,93 @@ class _AdminSettingsFormState extends State<_AdminSettingsForm> {
                 _tvdb.text,
                 pin: _tvdbPin.text,
               ),
-              child: const Text('Test TVDB'),
+              child: Text(tr("Test TVDB")),
             ),
             OutlinedButton(
               onPressed: () =>
                   _testKey('/admin/settings/test-mdblist', _mdblist.text),
-              child: const Text('Test MDBList'),
+              child: Text(tr("Test MDBList")),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        const SectionHeader(title: 'Radarr / Sonarr requests'),
+        SectionHeader(title: tr("Radarr / Sonarr requests")),
         const SizedBox(height: 8),
         TextField(
           controller: _radarrUrl,
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(labelText: 'Radarr URL'),
+          decoration: InputDecoration(labelText: tr("Radarr URL")),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _radarrToken,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'Radarr API key'),
+          decoration: InputDecoration(labelText: tr("Radarr API key")),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _sonarrUrl,
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(labelText: 'Sonarr URL'),
+          decoration: InputDecoration(labelText: tr("Sonarr URL")),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _sonarrToken,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'Sonarr API key'),
+          decoration: InputDecoration(labelText: tr("Sonarr API key")),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Require approval for Radarr requests'),
+          title: Text(tr("Require approval for Radarr requests")),
           value: _radarrApproval,
           onChanged: (v) => setState(() => _radarrApproval = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Require approval for Sonarr requests'),
+          title: Text(tr("Require approval for Sonarr requests")),
           value: _sonarrApproval,
           onChanged: (v) => setState(() => _sonarrApproval = v),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _defaultOrder,
-          decoration: const InputDecoration(
-            labelText: 'Default episode order',
-            hintText: 'e.g. tmdb:aired',
+          decoration: InputDecoration(
+            labelText: tr("Default episode order"),
+            hintText: tr("e.g. tmdb:aired"),
           ),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _cacheLimit,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Image cache limit (GB)',
-            hintText: 'empty = unlimited/default',
+          decoration: InputDecoration(
+            labelText: tr("Image cache limit (GB)"),
+            hintText: tr("empty = unlimited/default"),
           ),
         ),
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Allow browsing without an account'),
+          title: Text(tr("Allow browsing without an account")),
           value: _loggedOut,
           onChanged: (v) => setState(() => _loggedOut = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Disable comments'),
+          title: Text(tr("Disable comments")),
           value: _disableComments,
           onChanged: (v) => setState(() => _disableComments = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Enable image cache'),
+          title: Text(tr("Enable image cache")),
           value: _imageCache,
           onChanged: (v) => setState(() => _imageCache = v),
         ),
         const SizedBox(height: 12),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Saving…' : 'Save server settings'),
+          child: Text(_saving ? tr("Saving…") : tr("Save server settings")),
         ),
       ],
     );

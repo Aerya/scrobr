@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -66,6 +68,7 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return FutureBuilder<Map<String, dynamic>?>(
       future: _future,
       builder: (context, snapshot) {
@@ -87,7 +90,7 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Trakt comments (${comments.length})',
+                      tr("Trakt comments ({0})", [comments.length]),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -100,8 +103,8 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                         Uri.parse(traktUrl),
                         mode: LaunchMode.externalApplication,
                       ),
-                      child: const Text(
-                        'View on Trakt',
+                      child: Text(
+                        tr("View on Trakt"),
                         style: TextStyle(fontSize: 10),
                       ),
                     ),
@@ -140,15 +143,14 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                             child: Text(
                               user.s('name') ??
                                   user.s('username') ??
-                                  'Trakt user',
+                                  tr("Trakt user"),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                          if (comment.b('review'))
-                            const TagChip(label: 'Review'),
+                          if (comment.b('review')) TagChip(label: tr("Review")),
                           const SizedBox(width: 4),
                           Text(
                             fmtDate(comment.s('created_at')),
@@ -160,8 +162,8 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                       if (hidden)
                         TextButton(
                           onPressed: () => setState(() => _revealed.add(id)),
-                          child: const Text(
-                            'Spoiler — tap to reveal',
+                          child: Text(
+                            tr("Spoiler — tap to reveal"),
                             style: TextStyle(fontSize: 11),
                           ),
                         )
@@ -178,7 +180,7 @@ class _TraktCommentsSectionState extends State<TraktCommentsSection> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            '${comment.i('likes')} likes',
+                            tr("{0} likes", [comment.i('likes')]),
                             style: const TextStyle(fontSize: 9, color: kMuted),
                           ),
                         ),

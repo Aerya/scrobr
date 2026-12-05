@@ -10,7 +10,7 @@ struct CalendarWidgetEntry: TimelineEntry {
 struct CalendarWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> CalendarWidgetEntry {
         CalendarWidgetEntry(date: Date(), snapshot: WidgetSnapshot(updatedAt: Date(), releases: [
-            WidgetRelease(id: "preview", title: "Your next release", subtitle: "Calendar", date: Date(), exact: false, link: "scrobr://calendar")
+            WidgetRelease(id: "preview", title: WidgetStore.text("Your next release", "Votre prochaine sortie"), subtitle: WidgetStore.text("Calendar", "Calendrier"), date: Date(), exact: false, link: "scrobr://calendar")
         ]), groupAvailable: true)
     }
     func getSnapshot(in context: Context, completion: @escaping (CalendarWidgetEntry) -> Void) {
@@ -28,6 +28,10 @@ struct CalendarWidgetProvider: TimelineProvider {
 struct CalendarWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: CalendarWidgetEntry
+    private var language: String { entry.snapshot?.language ?? "system" }
+    private func text(_ english: String, _ french: String) -> String {
+        WidgetStore.text(english, french, preference: language)
+    }
     private var count: Int { family == .systemSmall ? 1 : (family == .systemMedium ? 3 : 6) }
     private var releases: [WidgetRelease] {
         let today = Calendar.current.startOfDay(for: entry.date)
@@ -35,9 +39,9 @@ struct CalendarWidgetView: View {
     }
     private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("SCROBR · NEXT UP").font(.caption2.weight(.bold)).foregroundStyle(Color(red: 0.72, green: 0.68, blue: 1))
+            Text(text("SCROBR · NEXT UP", "SCROBR · À VENIR")).font(.caption2.weight(.bold)).foregroundStyle(Color(red: 0.72, green: 0.68, blue: 1))
             if releases.isEmpty {
-                Text(entry.groupAvailable ? "Open Scrobr to update your calendar" : "Reinstall keeping the widget extension and App Groups")
+                Text(entry.groupAvailable ? text("Open Scrobr to update your calendar", "Ouvrez Scrobr pour actualiser le calendrier") : text("Reinstall keeping the widget extension and App Groups", "Réinstallez en conservant le widget et les App Groups"))
                     .font(.caption).foregroundStyle(.secondary)
             } else {
                 ForEach(releases) { release in
@@ -55,9 +59,10 @@ struct CalendarWidgetView: View {
             }
             Spacer(minLength: 0)
             if let snapshot = entry.snapshot, family == .systemLarge {
-                Text("Updated \(snapshot.updatedAt, style: .relative) ago").font(.caption2).foregroundStyle(.secondary)
+                (Text(text("Updated ", "Mis à jour il y a ")) + Text(snapshot.updatedAt, style: .relative) + Text(text(" ago", ""))).font(.caption2).foregroundStyle(.secondary)
             }
         }
+        .environment(\.locale, Locale(identifier: WidgetStore.resolvedLanguage(language)))
         .foregroundStyle(.white)
         .widgetURL(releases.first.flatMap { URL(string: $0.link) } ?? URL(string: "scrobr://calendar"))
     }
@@ -83,8 +88,8 @@ struct ScrobrCalendarWidget: Widget {
         StaticConfiguration(kind: kind, provider: CalendarWidgetProvider()) { entry in
             CalendarWidgetView(entry: entry)
         }
-        .configurationDisplayName("Scrobr calendar")
-        .description("Upcoming episodes and movies from your Scrob calendar.")
+        .configurationDisplayName(WidgetStore.text("Scrobr calendar", "Calendrier Scrobr"))
+        .description(WidgetStore.text("Upcoming episodes and movies from your Scrob calendar.", "Prochains épisodes et films de votre calendrier Scrob."))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

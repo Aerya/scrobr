@@ -1,12 +1,15 @@
+import '../l10n/strings.dart';
 import 'format.dart';
 
 class ListImportSource {
-  const ListImportSource(this.id, this.label, this.path, this.hint);
+  const ListImportSource(this.id, this._label, this.path, this._hint);
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final String path;
-  final String hint;
+  final String _hint;
+  String get hint => tr(_hint);
 }
 
 const listImportSources = [
@@ -53,9 +56,12 @@ bool listImportFinished(Map<String, dynamic> job) {
 
 String listImportSummary(Map<String, dynamic> job) {
   if (job.s('status') == 'failed') {
-    return job.s('error') ?? 'Import failed';
+    return job.s('error') ?? tr("Import failed");
   }
   final added = job.i('added') ?? 0;
   final skipped = job.i('skipped') ?? 0;
-  return 'Imported $added item(s)${skipped > 0 ? ', skipped $skipped' : ''}';
+  return tr("Imported {0} item(s){1}", [
+    added,
+    skipped > 0 ? tr(", skipped {0}", [skipped]) : '',
+  ]);
 }

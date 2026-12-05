@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -51,6 +53,7 @@ class _MovieScreenState extends State<MovieScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       body: FutureBuilder<_MovieData>(
         future: _future,
@@ -98,9 +101,10 @@ class _MovieBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final media = data.detail;
-    final title = media.s('title') ?? 'Movie';
+    final title = media.s('title') ?? tr("Movie");
     final backdrop = app.imageUrl(media.s('backdrop_path'), size: 'w780');
     final poster = app.imageUrl(media.s('poster_path'), size: 'w342');
     final rating = media.d('tmdb_rating');
@@ -131,7 +135,7 @@ class _MovieBody extends StatelessWidget {
           imageUrl: backdrop,
           actions: [
             IconButton(
-              tooltip: 'Share movie',
+              tooltip: tr("Share movie"),
               icon: const Icon(Icons.share_outlined),
               onPressed: () {
                 final server = ScrobScope.read(context).server;
@@ -217,7 +221,7 @@ class _MovieBody extends StatelessWidget {
                           if (media.s('status') != null) media.s('status')!,
                           if (media.s('age_rating') != null)
                             media.s('age_rating')!,
-                          if (playCount > 0) '$playCount plays',
+                          if (playCount > 0) tr("{0} plays", [playCount]),
                         ].join(' · '),
                         style: const TextStyle(fontSize: 11, color: kMuted),
                       ),
@@ -239,7 +243,7 @@ class _MovieBody extends StatelessWidget {
                   icon: watched
                       ? Icons.check_circle
                       : Icons.check_circle_outline,
-                  label: watched ? 'Watched' : 'Mark watched',
+                  label: watched ? tr("Watched") : tr("Mark watched"),
                   active: watched,
                   onTap: () =>
                       _act(context, () => toggleWatched(context, media)),
@@ -252,15 +256,15 @@ class _MovieBody extends StatelessWidget {
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
                       label: userRating != null && userRating > 0
-                          ? 'Rated ${fmtRating(userRating)}'
-                          : 'Rate',
+                          ? tr("Rated {0}", [fmtRating(userRating)])
+                          : tr("Rate"),
                       active: userRating != null && userRating > 0,
                       onTap: () =>
                           _act(context, () => openRatingDialog(context, media)),
                     ),
                     _ActionPill(
                       icon: Icons.playlist_add_rounded,
-                      label: 'Add to list',
+                      label: tr("Add to list"),
                       onTap: () =>
                           _act(context, () => addToListDialog(context, media)),
                     ),
@@ -268,7 +272,9 @@ class _MovieBody extends StatelessWidget {
                       icon: media.b('in_library')
                           ? Icons.library_add_check_rounded
                           : Icons.library_add_outlined,
-                      label: media.b('in_library') ? 'In library' : 'Collect',
+                      label: media.b('in_library')
+                          ? tr("In library")
+                          : tr("Collect"),
                       active: media.b('in_library'),
                       onTap: () =>
                           _act(context, () => toggleCollect(context, media)),
@@ -281,13 +287,13 @@ class _MovieBody extends StatelessWidget {
                     if (media.b('request_enabled'))
                       _ActionPill(
                         icon: Icons.download_rounded,
-                        label: media.s('request_status') ?? 'Request',
+                        label: media.s('request_status') ?? tr("Request"),
                         onTap: () =>
                             _act(context, () => requestMedia(context, media)),
                       ),
                     _ActionPill(
                       icon: Icons.more_horiz_rounded,
-                      label: 'More',
+                      label: tr("More"),
                       onTap: () => _more(context, media),
                     ),
                   ],
@@ -300,7 +306,7 @@ class _MovieBody extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Text(
-              media.s('overview') ?? 'No overview available.',
+              media.s('overview') ?? tr("No overview available."),
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.5,
@@ -332,7 +338,7 @@ class _MovieBody extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          collection.s('name') ?? 'Collection',
+                          collection.s('name') ?? tr("Collection"),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -350,8 +356,8 @@ class _MovieBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Release dates',
+                  Text(
+                    tr("Release dates"),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -374,7 +380,7 @@ class _MovieBody extends StatelessWidget {
           ),
         if (cast.isNotEmpty)
           SliverToBoxAdapter(
-            child: PeopleRow(title: 'Cast', people: cast),
+            child: PeopleRow(title: tr("Cast"), people: cast),
           ),
         if (crew.isNotEmpty)
           SliverToBoxAdapter(
@@ -383,8 +389,8 @@ class _MovieBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Crew',
+                  Text(
+                    tr("Crew"),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -414,8 +420,8 @@ class _MovieBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Where to watch',
+                  Text(
+                    tr("Where to watch"),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -446,8 +452,8 @@ class _MovieBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Production companies',
+                  Text(
+                    tr("Production companies"),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -478,7 +484,7 @@ class _MovieBody extends StatelessWidget {
         if (data.recommendations.isNotEmpty)
           SliverToBoxAdapter(
             child: MediaRow(
-              title: 'More like this',
+              title: tr("More like this"),
               items: data.recommendations,
             ),
           ),
@@ -486,7 +492,7 @@ class _MovieBody extends StatelessWidget {
           child: CommentsSection(
             mediaType: 'movie',
             tmdbId: media.i('tmdb_id'),
-            title: 'Comments',
+            title: tr("Comments"),
           ),
         ),
         SliverToBoxAdapter(
@@ -509,18 +515,20 @@ class _MovieBody extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.timer_outlined),
-              title: const Text('Start a watch session'),
-              subtitle: const Text('Track progress while you watch'),
+              title: Text(tr("Start a watch session")),
+              subtitle: Text(tr("Track progress while you watch")),
               onTap: () => Navigator.pop(context, 'session'),
             ),
             ListTile(
               leading: const Icon(Icons.do_not_disturb_on_outlined),
-              title: Text(media.b('dropped') ? 'Undrop movie' : 'Drop movie'),
+              title: Text(
+                media.b('dropped') ? tr("Undrop movie") : tr("Drop movie"),
+              ),
               onTap: () => Navigator.pop(context, 'drop'),
             ),
             ListTile(
               leading: const Icon(Icons.open_in_new_rounded),
-              title: const Text('Open in TMDB'),
+              title: Text(tr("Open in TMDB")),
               onTap: () => Navigator.pop(context, 'tmdb'),
             ),
           ],
@@ -567,6 +575,7 @@ class _ActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ActionPill(
       icon: icon,
       label: label,
