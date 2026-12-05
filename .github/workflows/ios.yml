@@ -47,6 +47,8 @@ jobs:
           lipo build/ipa/Payload/Runner.app/PlugIns/ScrobrWidget.appex/ScrobrWidget -verify_arch arm64
           # Ad-hoc signatures preserve the App Groups capability for the sideloading signer.
           # No Apple identity, certificate or provisioning profile is used.
+          find build/ipa/Payload/Runner.app -name '*.dylib' -type f -exec codesign --force --sign - {} \;
+          find build/ipa/Payload/Runner.app -name '*.framework' -type d -prune -exec codesign --force --sign - {} \;
           codesign --force --sign - --entitlements ios/ScrobrWidget/ScrobrWidget.entitlements build/ipa/Payload/Runner.app/PlugIns/ScrobrWidget.appex
           codesign --force --sign - --entitlements ios/Runner/Runner.entitlements build/ipa/Payload/Runner.app
           cd build/ipa

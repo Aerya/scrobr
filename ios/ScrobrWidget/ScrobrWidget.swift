@@ -58,6 +58,7 @@ struct CalendarWidgetView: View {
                 Text("Updated \(snapshot.updatedAt, style: .relative) ago").font(.caption2).foregroundStyle(.secondary)
             }
         }
+        .foregroundStyle(.white)
         .widgetURL(releases.first.flatMap { URL(string: $0.link) } ?? URL(string: "scrobr://calendar"))
     }
     @ViewBuilder private func dateLabel(_ release: WidgetRelease) -> some View {
