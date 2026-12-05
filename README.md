@@ -8,6 +8,8 @@ L’IPA disponible dans les **[Releases](https://github.com/Aerya/scrobr/release
 
 **Une traduction de l’interface en français est prévue.**
 
+Les fiches films et séries permettent aussi d’envoyer une demande lorsque cette fonction est activée sur le serveur Scrob.
+
 Pour la présentation du projet, ses fonctionnalités et sa documentation, consultez le **[README original](https://github.com/driftywinds/scrobr/blob/main/README.md)**.
 
 Projet distribué sous licence **[AGPL-3.0](LICENSE)**. Les crédits du développeur original sont conservés.

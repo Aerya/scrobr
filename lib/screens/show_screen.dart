@@ -278,6 +278,12 @@ class _ShowBody extends StatelessWidget {
                 final server = ScrobScope.read(context).server;
                 SharePlus.instance.share(
                   ShareParams(
+                    sharePositionOrigin: Rect.fromLTWH(
+                      0,
+                      0,
+                      MediaQuery.sizeOf(context).width,
+                      1,
+                    ),
                     text: '$title\n$server/show/${show.i('tmdb_id') ?? ''}',
                     subject: title,
                   ),
