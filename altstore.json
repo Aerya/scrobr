@@ -1,0 +1,42 @@
+{
+  "name": "Scrobr iOS",
+  "identifier": "net.aerya.scrobr.source",
+  "sourceURL": "https://raw.githubusercontent.com/Aerya/scrobr/altstore/altstore.json",
+  "subtitle": "Client Scrob par driftywinds, portage iOS par Aerya",
+  "website": "https://github.com/Aerya/scrobr",
+  "iconURL": "https://raw.githubusercontent.com/Aerya/scrobr/main/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+  "apps": [
+    {
+      "name": "Scrobr",
+      "bundleIdentifier": "net.aerya.scrobr",
+      "developerName": "driftywinds / Aerya (iOS)",
+      "localizedDescription": "Client pour votre serveur Scrob. Licence AGPL-3.0. Installation avec AltStore Classic, SideStore ou Sideloadly ; signature avec votre identifiant Apple.",
+      "iconURL": "https://raw.githubusercontent.com/Aerya/scrobr/main/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "tintColor": "5C4EE7",
+      "versions": [
+        {
+          "version": "1.12.24",
+          "buildVersion": "15",
+          "date": "2026-12-05T21:13:27.221516+00:00",
+          "downloadURL": "https://github.com/Aerya/scrobr/releases/download/ios-v1.12.24/Scrobr.ipa",
+          "localizedDescription": "Scrobr iOS ios-v1.12.24. Sources AGPL-3.0 incluses dans la release.",
+          "size": 9718208,
+          "minOSVersion": "15.0",
+          "sha256": "600dcb39a22f833bdcbdf8abe98a865816f30611ac57097e0646bcea8088612f"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "Scan a QR code to connect to your Scrob server.",
+          "NSLocalNetworkUsageDescription": "Connect to your self-hosted Scrob server on your local network.",
+          "NSMicrophoneUsageDescription": "Search for movies and shows using your voice.",
+          "NSSpeechRecognitionUsageDescription": "Convert your spoken search into text."
+        }
+      }
+    }
+  ],
+  "news": []
+}
