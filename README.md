@@ -93,6 +93,8 @@ link.
   comments with spoilers, Trakt community comments (when enabled), add to list,
   collect/request, drop/undrop, rewatch, trailer launch and timed manual
   watching sessions.
+- Request movies and TV shows from their detail pages when requests are
+  enabled on the Scrob server; the page refreshes after a successful request.
 - Watch history with date grouping, filters, per-entry delete and unwatch.
 - Lists (watchlist, private/friends/public), create/edit/delete, per-list
   sorting and add/remove toggles with membership checks.
