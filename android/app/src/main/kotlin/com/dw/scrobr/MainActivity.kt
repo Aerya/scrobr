@@ -78,6 +78,16 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "setLanguage" -> {
+                        val language = call.argument<String>("language") ?: "system"
+                        if (language in listOf("system", "en", "fr")) {
+                            getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE).edit()
+                                .putString("flutter.scrobr_language", language).apply()
+                            CalendarNotifier.createChannel(this)
+                            CalendarWidgetProvider.updateAll(this)
+                        }
+                        result.success(null)
+                    }
                     "setEnabled" -> {
                         val enabled = call.argument<Boolean>("enabled") == true
                         if (enabled) {

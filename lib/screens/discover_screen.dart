@@ -219,7 +219,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             children: [
               MediaRow(
                 title: tr("Trending {0}", [
-                  type == 'movie' ? 'Movies' : 'Shows',
+                  type == 'movie' ? tr('Movies') : tr('Shows'),
                 ]),
                 items: data.trending,
                 onSeeAll: () =>

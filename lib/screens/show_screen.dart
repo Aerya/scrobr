@@ -249,7 +249,10 @@ class _ShowBody extends StatelessWidget {
       reload();
       showSnack(
         context,
-        tr("{0} {1} season(s)", [watched ? 'Marked' : 'Unmarked', ids.length]),
+        tr("{0} {1} season(s)", [
+          watched ? tr('Marked') : tr('Unmarked'),
+          ids.length,
+        ]),
       );
     } catch (e) {
       showSnack(
