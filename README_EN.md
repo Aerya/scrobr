@@ -10,6 +10,8 @@ The IPA available in **[Releases](https://github.com/Aerya/scrobr/releases)** mu
 
 **The interface is available in English and French.** Choose the language in the app settings, or follow the system language.
 
+Movie and TV show detail pages also support sending requests when enabled on the Scrob server.
+
 For an introduction to the project, its features and documentation, see the **[original README](https://github.com/driftywinds/scrobr/blob/main/README.md)**.
 
 Distributed under the **[AGPL-3.0 license](LICENSE)**. The original developer's credits are preserved.
