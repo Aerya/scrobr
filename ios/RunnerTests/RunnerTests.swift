@@ -2,6 +2,16 @@ import XCTest
 @testable import Runner
 
 final class RunnerTests: XCTestCase {
+  func testSideloadedWidgetGroupResolution() {
+    XCTAssertEqual(WidgetStore.groupCandidates(info: ["ALTAppGroups": ["group.net.aerya.scrobr.TEAM"]], profile: nil),
+                   ["group.net.aerya.scrobr.TEAM", "group.net.aerya.scrobr"])
+    let profile: [String: Any] = ["Entitlements": ["com.apple.security.application-groups": ["group.other.app", "group.net.aerya.scrobr.SIGNER"]]]
+    XCTAssertEqual(WidgetStore.groupCandidates(info: [:], profile: profile),
+                   ["group.net.aerya.scrobr.SIGNER", "group.net.aerya.scrobr"])
+    XCTAssertEqual(WidgetStore.groupCandidates(info: ["ALTAppGroups": ["group.net.aerya.scrobr"]], profile: nil),
+                   ["group.net.aerya.scrobr"])
+  }
+
   func testDateOnlyIsNotAnInstant() {
     XCTAssertNil(ScrobrNative.shared.parseInstant("2026-12-05"))
     XCTAssertNil(ScrobrNative.shared.parseInstant("invalid"))

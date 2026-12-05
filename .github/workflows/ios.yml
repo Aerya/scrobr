@@ -43,6 +43,12 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
           lipo build/ipa/Payload/Runner.app/Runner -verify_arch arm64
+          test -d build/ipa/Payload/Runner.app/PlugIns/ScrobrWidget.appex
+          lipo build/ipa/Payload/Runner.app/PlugIns/ScrobrWidget.appex/ScrobrWidget -verify_arch arm64
+          # Ad-hoc signatures preserve the App Groups capability for the sideloading signer.
+          # No Apple identity, certificate or provisioning profile is used.
+          codesign --force --sign - --entitlements ios/ScrobrWidget/ScrobrWidget.entitlements build/ipa/Payload/Runner.app/PlugIns/ScrobrWidget.appex
+          codesign --force --sign - --entitlements ios/Runner/Runner.entitlements build/ipa/Payload/Runner.app
           cd build/ipa
           zip -qry Scrobr.ipa Payload
           shasum -a 256 Scrobr.ipa > Scrobr.ipa.sha256
@@ -107,7 +113,7 @@ jobs:
 
           Tests Flutter, tests natifs et lancement sur simulateur exécutés par la CI macOS. Les permissions matérielles, le sideloading et les tâches en arrière-plan nécessitent encore une vérification sur un iPhone réel.
 
-          iOS choisit l'heure effective des tâches en arrière-plan et limite le nombre de notifications en attente. Le widget Android est conservé sur Android ; cette IPA ne contient pas d'extension de widget iOS.
+          iOS choisit l'heure effective des tâches en arrière-plan et limite le nombre de notifications en attente. Le widget de calendrier est inclus : conserver l'extension et les App Groups à l'installation. La signature ad hoc conserve ces capacités pour le logiciel de sideloading ; aucune signature Apple n'est incluse.
           NOTES
           if ! gh release view "$RELEASE_TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" --repo "$REPOSITORY" --verify-tag --title "Scrobr iOS $RELEASE_TAG" --notes-file /tmp/release-notes.md

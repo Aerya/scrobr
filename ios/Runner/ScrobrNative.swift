@@ -4,6 +4,7 @@ import Security
 import UserNotifications
 import BackgroundTasks
 import UniformTypeIdentifiers
+import WidgetKit
 
 // The same channel contracts as Android, with iOS-owned persistence and scheduling.
 final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDelegate {
@@ -124,6 +125,8 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                     center.removeAllPendingNotificationRequests()
                     prefs.removeObject(forKey: "scrobr.ios.entries")
                     prefs.removeObject(forKey: "scrobr.ios.lastSchedule")
+                    WidgetStore.write([])
+                    WidgetCenter.shared.reloadAllTimelines()
                 }
                 guard status == errSecSuccess || status == errSecItemNotFound else { throw error("Keychain error (\(status))") }
             case "set":
@@ -272,7 +275,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
     }
     private func scheduleRefresh() {
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: refreshTaskID)
-        guard notificationsEnabled else { return }
+        guard (try? readSecret("active_token")) != nil || (try? readSecret("active_api_key")) != nil else { return }
         let task = BGAppRefreshTaskRequest(identifier: refreshTaskID)
         task.earliestBeginDate = Date(timeIntervalSinceNow: 6 * 3600)
         do { try BGTaskScheduler.shared.submit(task) }
@@ -303,6 +306,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                 case "syncEntries":
                     let incoming = args["entries"] as? [[String: Any]] ?? []
                     mergeEntries(incoming, replace: args["replace"] as? Bool ?? true, origin: "app")
+                    scheduleRefresh()
                     await enrichEpisodeTimes()
                     let count = try await reschedule()
                     let exact = incoming.filter { parseInstant($0["exact_at"] as? String) != nil }.count
@@ -387,6 +391,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         let kept = current.values.filter { (effectiveDate($0) ?? .distantPast) > Date(timeIntervalSinceNow: -86400) }
             .sorted { (effectiveDate($0) ?? .distantFuture) < (effectiveDate($1) ?? .distantFuture) }
         prefs.set(try? JSONSerialization.data(withJSONObject: Array(kept.prefix(400))), forKey: "scrobr.ios.entries")
+        publishWidget()
     }
     private func reschedule() async throws -> Int {
         // Serialize complete remove/add operations so overlapping calendar updates cannot lose requests.
@@ -464,7 +469,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         }.sorted { ($0["at"] as? Double ?? 0) < ($1["at"] as? Double ?? 0) }
     }
     private func refreshCalendar() async throws {
-        guard notificationsEnabled else { return }
+        guard (try? readSecret("active_token")) != nil || (try? readSecret("active_api_key")) != nil else { return }
         let generation = credentialsGeneration
         var data = try await request("/calendar?days=14")
         var root = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
@@ -584,6 +589,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             return enriched
         }
         prefs.set(try? JSONSerialization.data(withJSONObject: current), forKey: "scrobr.ios.entries")
+        publishWidget()
     }
     private func publicJSON(_ url: String) async throws -> Any {
         try await Task.sleep(nanoseconds: 350_000_000)
@@ -593,6 +599,20 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw error("TVmaze unavailable") }
         return try JSONSerialization.jsonObject(with: data)
+    }
+
+    private func publishWidget() {
+        let releases = entries().compactMap { row -> WidgetRelease? in
+            guard let id = row["key"] as? String, let date = effectiveDate(row) else { return nil }
+            let movie = row["media_type"] as? String == "movie"
+            let tmdb = row["show_tmdb_id"] as? Int ?? row["tmdb_id"] as? Int
+            let link = tmdb.map { "scrobr://\(movie ? "movie" : "show")/\($0)" } ?? "scrobr://calendar"
+            return WidgetRelease(id: id, title: row["title"] as? String ?? "Scrobr",
+                subtitle: row["subtitle"] as? String ?? "", date: date,
+                exact: parseInstant(row["exact_at"] as? String) != nil, link: link)
+        }
+        if !WidgetStore.write(releases) { log("Widget shared group unavailable; keep the extension and App Groups when signing") }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
 }

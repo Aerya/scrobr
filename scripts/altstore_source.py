@@ -50,7 +50,7 @@ def make_source(ipa, repo, tag, previous=None):
             "localizedDescription": "Client pour votre serveur Scrob. Licence AGPL-3.0. Installation avec AltStore Classic, SideStore ou Sideloadly ; signature avec votre identifiant Apple.",
             "iconURL": icon, "tintColor": "5C4EE7", "versions": versions[:20],
             "appPermissions": {
-                "entitlements": [],
+                "entitlements": ["com.apple.security.application-groups"],
                 "privacy": {key: value for key, value in info.items()
                             if key.startswith("NS") and key.endswith("UsageDescription")},
             },

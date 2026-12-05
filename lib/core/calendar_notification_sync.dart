@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'app_state.dart';
 import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
@@ -22,7 +24,8 @@ Future<void> syncCalendarNotificationsForApp(
   bool force = false,
   bool replace = true,
 }) async {
-  if (!app.calendarNotifications) {
+  if (!app.calendarNotifications &&
+      defaultTargetPlatform != TargetPlatform.iOS) {
     CalendarNotificationDebugLog.add('sync', 'skipped (notifications off)');
     return;
   }
