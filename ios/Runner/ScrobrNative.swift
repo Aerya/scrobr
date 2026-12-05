@@ -18,6 +18,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
     private var pendingPicker: FlutterResult?
     private var logLines: [String] = []
     private var backupRunning = false
+    private var credentialsGeneration = 0
     private var notificationQueue = DispatchQueue(label: "net.aerya.scrobr.notifications")
     private lazy var session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
 
@@ -119,6 +120,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             case "remove":
                 let status = SecItemDelete(query as CFDictionary)
                 if name == "active_token" || name == "active_api_key" {
+                    credentialsGeneration += 1
                     center.removeAllPendingNotificationRequests()
                     prefs.removeObject(forKey: "scrobr.ios.entries")
                     prefs.removeObject(forKey: "scrobr.ios.lastSchedule")
@@ -326,6 +328,10 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                         "now": Date().timeIntervalSince1970 * 1000])
                 case "testNow", "scheduleTest":
                     guard await authorized() else { finish(result, method == "testNow" ? false : nil); return }
+                    let tests = await center.pendingNotificationRequests().filter { $0.identifier.hasPrefix("test:") }
+                    if tests.count >= 4 {
+                        center.removePendingNotificationRequests(withIdentifiers: Array(tests.prefix(tests.count - 3)).map(\.identifier))
+                    }
                     let delay = method == "testNow" ? 1 : max(1, args["delay_seconds"] as? Int ?? 10)
                     let at = Date(timeIntervalSinceNow: Double(delay))
                     let content = UNMutableNotificationContent()
@@ -459,6 +465,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
     }
     private func refreshCalendar() async throws {
         guard notificationsEnabled else { return }
+        let generation = credentialsGeneration
         var data = try await request("/calendar?days=14")
         var root = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
         let calendar = root["calendar"] as? [String: Any] ?? root
@@ -494,6 +501,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             return entry
         }
         let partial = (root["failed_fetches"] as? Int ?? payload["failed_fetches"] as? Int ?? 0) > 0
+        guard generation == credentialsGeneration else { return }
         mergeEntries(parsed, replace: !partial, origin: "server")
         await enrichEpisodeTimes()
         _ = try await reschedule()
