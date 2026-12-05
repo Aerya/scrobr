@@ -278,12 +278,6 @@ class _ShowBody extends StatelessWidget {
                 final server = ScrobScope.read(context).server;
                 SharePlus.instance.share(
                   ShareParams(
-                    sharePositionOrigin: Rect.fromLTWH(
-                      0,
-                      0,
-                      MediaQuery.sizeOf(context).width,
-                      1,
-                    ),
                     text: '$title\n$server/show/${show.i('tmdb_id') ?? ''}',
                     subject: title,
                   ),
@@ -516,6 +510,18 @@ class _ShowBody extends StatelessWidget {
                       onTap: () =>
                           _act(context, () => toggleCollect(context, show)),
                     ),
+                    if (show.b('request_enabled') && showId != null)
+                      _ShowAction(
+                        icon: Icons.download_rounded,
+                        label: show.s('request_status') ?? 'Request',
+                        onTap: () => _act(
+                          context,
+                          () => requestMedia(context, {
+                            ...show,
+                            'type': 'series',
+                          }),
+                        ),
+                      ),
                     FollowAction(
                       type: 'series',
                       tmdbId: show.i('tmdb_id'),
