@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -160,8 +162,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
       SnackBar(
         content: Text(
           marked == chosen.length
-              ? 'Marked $marked watched'
-              : 'Marked $marked of ${chosen.length} watched',
+              ? tr("Marked {0} watched", [marked])
+              : tr("Marked {0} of {1} watched", [marked, chosen.length]),
         ),
       ),
     );
@@ -169,14 +171,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final activeFilters =
         _filters.count + (_filters.sort == 'created_at' ? 0 : 1);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Library'),
+        title: Text(tr("Library")),
         actions: [
           IconButton(
-            tooltip: _selecting ? 'Cancel selection' : 'Select titles',
+            tooltip: _selecting ? tr("Cancel selection") : tr("Select titles"),
             onPressed: () => setState(() {
               _selecting = !_selecting;
               if (!_selecting) _selected.clear();
@@ -186,7 +189,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Explore',
+            tooltip: tr("Explore"),
             onPressed: () => openExplore(context, type: _type),
             icon: const Icon(Icons.explore_outlined),
           ),
@@ -208,11 +211,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ? BottomAppBar(
               child: Row(
                 children: [
-                  Text('${_selected.length} selected'),
+                  Text(tr("{0} selected", [_selected.length])),
                   const Spacer(),
                   TextButton(
                     onPressed: _selected.isEmpty ? null : _markSelectedWatched,
-                    child: const Text('Mark watched'),
+                    child: Text(tr("Mark watched")),
                   ),
                 ],
               ),
@@ -223,9 +226,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'series', label: Text('Shows')),
+              segments: [
+                ButtonSegment(value: 'movie', label: Text(tr("Movies"))),
+                ButtonSegment(value: 'series', label: Text(tr("Shows"))),
               ],
               selected: {_type},
               onSelectionChanged: (value) => _switchType(value.first),
@@ -257,7 +260,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       setState(() => _filters = const _Filters());
                       _load(reset: true);
                     },
-                    child: const Text('Clear', style: TextStyle(fontSize: 12)),
+                    child: Text(tr("Clear"), style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ),
@@ -289,9 +292,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
         children: [
           EmptyState(
             title: _type == 'movie'
-                ? 'Your movie library is empty'
-                : 'Your show library is empty',
-            body: 'Connect a media server in Settings and run a sync, or add titles from Discover.',
+                ? tr("Your movie library is empty")
+                : tr("Your show library is empty"),
+            body: tr(
+              "Connect a media server in Settings and run a sync, or add titles from Discover.",
+            ),
           ),
         ],
       );
@@ -362,10 +367,10 @@ class _Filters {
   String get summary {
     final parts = <String>[];
     if (watched != null)
-      parts.add(watched == 'watched' ? 'Watched' : 'Unwatched');
-    if (rating != null) parts.add('Rated $rating');
+      parts.add(watched == 'watched' ? tr("Watched") : tr("Unwatched"));
+    if (rating != null) parts.add(tr("Rated {0}", [rating]));
     if (inList != null)
-      parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
+      parts.add(inList == 'in' ? tr("In a list") : tr("Not in a list"));
     if (year != null) parts.add('$year');
     parts.addAll(genres);
     if (sort != 'created_at') parts.add(_sortLabel(sort));
@@ -404,7 +409,7 @@ const _sorts = {
   'last_watched': 'Last watched',
 };
 
-String _sortLabel(String key) => _sorts[key] ?? key;
+String _sortLabel(String key) => tr(_sorts[key] ?? key);
 
 class _FilterSheet extends StatefulWidget {
   const _FilterSheet({required this.initial, required this.type});
@@ -479,7 +484,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     final params = _currentParams();
     if (params.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one filter first')),
+        SnackBar(content: Text(tr("Select at least one filter first"))),
       );
       return;
     }
@@ -487,20 +492,20 @@ class _FilterSheetState extends State<_FilterSheet> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save filters'),
+        title: Text(tr("Save filters")),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: tr("Name")),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
+            child: Text(tr("Save")),
           ),
         ],
       ),
@@ -518,7 +523,9 @@ class _FilterSheetState extends State<_FilterSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not save filters: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not save filters: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -533,7 +540,9 @@ class _FilterSheetState extends State<_FilterSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not delete filter: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not delete filter: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -548,6 +557,7 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -560,22 +570,22 @@ class _FilterSheetState extends State<_FilterSheet> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Filters',
+                    tr("Filters"),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                 ),
                 TextButton(
                   onPressed: () => setState(() => _value = const _Filters()),
-                  child: const Text('Reset'),
+                  child: Text(tr("Reset")),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             if (_saved.isNotEmpty) ...[
-              const Text(
-                'Saved filters',
+              Text(
+                tr("Saved filters"),
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
@@ -609,14 +619,14 @@ class _FilterSheetState extends State<_FilterSheet> {
               child: TextButton.icon(
                 onPressed: _saveCurrent,
                 icon: const Icon(Icons.bookmark_add_outlined, size: 16),
-                label: const Text(
-                  'Save current filters',
+                label: Text(
+                  tr("Save current filters"),
                   style: TextStyle(fontSize: 11),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Sort', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(tr("Sort"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: _value.sort,
@@ -629,30 +639,27 @@ class _FilterSheetState extends State<_FilterSheet> {
                   setState(() => _value = _value.copyWith(sort: v)),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Watched',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
+            Text(tr("Watched"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Any'),
+                  label: Text(tr("Any")),
                   selected: _value.watched == null,
                   onSelected: (_) => setState(
                     () => _value = _value.copyWith(clearWatched: true),
                   ),
                 ),
                 ChoiceChip(
-                  label: const Text('Watched'),
+                  label: Text(tr("Watched")),
                   selected: _value.watched == 'watched',
                   onSelected: (_) => setState(
                     () => _value = _value.copyWith(watched: 'watched'),
                   ),
                 ),
                 ChoiceChip(
-                  label: const Text('Unwatched'),
+                  label: Text(tr("Unwatched")),
                   selected: _value.watched == 'unwatched',
                   onSelected: (_) => setState(
                     () => _value = _value.copyWith(watched: 'unwatched'),
@@ -661,15 +668,15 @@ class _FilterSheetState extends State<_FilterSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
-              'My rating',
+            Text(
+              tr("My rating"),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             DropdownButtonFormField<int?>(
               initialValue: _value.rating,
               items: [
-                const DropdownMenuItem(value: null, child: Text('Any rating')),
+                DropdownMenuItem(value: null, child: Text(tr("Any rating"))),
                 ...List.generate(
                   10,
                   (i) => DropdownMenuItem(
@@ -685,8 +692,8 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'List membership',
+            Text(
+              tr("List membership"),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
@@ -694,20 +701,20 @@ class _FilterSheetState extends State<_FilterSheet> {
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Any'),
+                  label: Text(tr("Any")),
                   selected: _value.inList == null,
                   onSelected: (_) => setState(
                     () => _value = _value.copyWith(clearInList: true),
                   ),
                 ),
                 ChoiceChip(
-                  label: const Text('In a list'),
+                  label: Text(tr("In a list")),
                   selected: _value.inList == 'in',
                   onSelected: (_) =>
                       setState(() => _value = _value.copyWith(inList: 'in')),
                 ),
                 ChoiceChip(
-                  label: const Text('Not in a list'),
+                  label: Text(tr("Not in a list")),
                   selected: _value.inList == 'out',
                   onSelected: (_) =>
                       setState(() => _value = _value.copyWith(inList: 'out')),
@@ -718,13 +725,13 @@ class _FilterSheetState extends State<_FilterSheet> {
             TextField(
               controller: _year,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Year',
-                hintText: 'Any year',
+              decoration: InputDecoration(
+                labelText: tr("Year"),
+                hintText: tr("Any year"),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Genres', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(tr("Genres"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -732,7 +739,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               children: _genres
                   .map(
                     (g) => FilterChip(
-                      label: Text(g, style: const TextStyle(fontSize: 11)),
+                      label: Text(tr(g), style: const TextStyle(fontSize: 11)),
                       selected: _value.genres.contains(g),
                       onSelected: (on) {
                         final next = {..._value.genres};
@@ -757,7 +764,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Apply filters'),
+              child: Text(tr("Apply filters")),
             ),
           ],
         ),

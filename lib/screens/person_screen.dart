@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -58,6 +60,7 @@ class _PersonScreenState extends State<PersonScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final person = _person;
     if (person == null && _loading) {
@@ -66,13 +69,16 @@ class _PersonScreenState extends State<PersonScreen> {
     if (person == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: ErrorView(message: _error ?? 'Person not found', onRetry: _load),
+        body: ErrorView(
+          message: _error ?? tr("Person not found"),
+          onRetry: _load,
+        ),
       );
     }
     final photo = app.imageUrl(person.s('profile_path'), size: 'w342');
     final credits = _credits;
     return Scaffold(
-      appBar: AppBar(title: Text(person.s('name') ?? 'Person')),
+      appBar: AppBar(title: Text(person.s('name') ?? tr("Person"))),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 28),
         children: [
@@ -115,7 +121,7 @@ class _PersonScreenState extends State<PersonScreen> {
                       const SizedBox(height: 8),
                       if (person.s('birthday') != null)
                         Text(
-                          'Born ${fmtDate(person.s('birthday'))}',
+                          tr("Born {0}", [fmtDate(person.s('birthday'))]),
                           style: const TextStyle(fontSize: 11, color: kMuted),
                         ),
                       if (person.s('place_of_birth') != null)
@@ -125,7 +131,10 @@ class _PersonScreenState extends State<PersonScreen> {
                         ),
                       const SizedBox(height: 8),
                       Text(
-                        '${credits.length} of $_totalCredits credits',
+                        tr("{0} of {1} credits", [
+                          credits.length,
+                          _totalCredits,
+                        ]),
                         style: const TextStyle(fontSize: 11, color: kMuted),
                       ),
                     ],
@@ -140,8 +149,8 @@ class _PersonScreenState extends State<PersonScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: const Text(
-                  'Biography',
+                title: Text(
+                  tr("Biography"),
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -161,10 +170,10 @@ class _PersonScreenState extends State<PersonScreen> {
                 ],
               ),
             ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Text(
-              'Credits',
+              tr("Credits"),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
           ),
@@ -200,7 +209,9 @@ class _PersonScreenState extends State<PersonScreen> {
               padding: const EdgeInsets.all(16),
               child: FilledButton.tonal(
                 onPressed: _loading ? null : _load,
-                child: Text(_loading ? 'Loading…' : 'Load more credits'),
+                child: Text(
+                  _loading ? tr("Loading…") : tr("Load more credits"),
+                ),
               ),
             ),
           if (_error != null)

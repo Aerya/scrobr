@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,8 +44,9 @@ class _ContinueWatchingScreenState extends State<ContinueWatchingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Continue Watching')),
+      appBar: AppBar(title: Text(tr("Continue Watching"))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snapshot) {
@@ -58,9 +61,9 @@ class _ContinueWatchingScreenState extends State<ContinueWatchingScreen> {
           }
           final items = snapshot.data ?? const [];
           if (items.isEmpty) {
-            return const EmptyState(
-              title: 'Nothing in progress',
-              body: 'Start watching something and it will show up here.',
+            return EmptyState(
+              title: tr("Nothing in progress"),
+              body: tr("Start watching something and it will show up here."),
             );
           }
           return RefreshIndicator(
@@ -78,10 +81,13 @@ class _ContinueWatchingScreenState extends State<ContinueWatchingScreen> {
                 final pct = entry.d('progress_percent') ?? 0;
                 return _WideMediaTile(
                   media: media,
-                  subtitle:
-                      'S${media.i('season_number') ?? ''}E${media.i('episode_number') ?? ''} · ${pct.round()}% watched',
+                  subtitle: tr("S{0}E{1} · {2}% watched", [
+                    media.i('season_number') ?? '',
+                    media.i('episode_number') ?? '',
+                    pct.round(),
+                  ]),
                   trailing: IconButton(
-                    tooltip: 'Dismiss',
+                    tooltip: tr("Dismiss"),
                     onPressed: () {
                       final id = media.i('id');
                       if (id != null) _dismiss(id);
@@ -187,12 +193,13 @@ class _NextUpScreenState extends State<NextUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Next Up'),
+        title: Text(tr("Next Up")),
         actions: [
           IconButton(
-            tooltip: _searching ? 'Close search' : 'Search Next Up',
+            tooltip: _searching ? tr("Close search") : tr("Search Next Up"),
             onPressed: () {
               setState(() {
                 _searching = !_searching;
@@ -207,7 +214,9 @@ class _NextUpScreenState extends State<NextUpScreen> {
             ),
           ),
           IconButton(
-            tooltip: _includeHidden ? 'Hide hidden shows' : 'Show hidden shows',
+            tooltip: _includeHidden
+                ? tr("Hide hidden shows")
+                : tr("Show hidden shows"),
             onPressed: () {
               setState(() => _includeHidden = !_includeHidden);
               setState(() => _future = _load());
@@ -219,7 +228,7 @@ class _NextUpScreenState extends State<NextUpScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: tr("Refresh"),
             onPressed: () => setState(() => _future = _load()),
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -237,12 +246,12 @@ class _NextUpScreenState extends State<NextUpScreen> {
                 textInputAction: TextInputAction.search,
                 autocorrect: false,
                 decoration: InputDecoration(
-                  hintText: 'Search shows or episodes',
+                  hintText: tr("Search shows or episodes"),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: tr("Clear search"),
                           onPressed: () {
                             _search.clear();
                             setState(() => _query = '');
@@ -268,15 +277,17 @@ class _NextUpScreenState extends State<NextUpScreen> {
                 final all = snapshot.data ?? const [];
                 final items = _filter(all);
                 if (all.isEmpty) {
-                  return const EmptyState(
-                    title: 'You are all caught up',
-                    body: 'Watch an episode and the next one will appear here.',
+                  return EmptyState(
+                    title: tr("You are all caught up"),
+                    body: tr(
+                      "Watch an episode and the next one will appear here.",
+                    ),
                   );
                 }
                 if (items.isEmpty) {
-                  return const EmptyState(
-                    title: 'No matches',
-                    body: 'Try a show name or episode number.',
+                  return EmptyState(
+                    title: tr("No matches"),
+                    body: tr("Try a show name or episode number."),
                   );
                 }
                 return RefreshIndicator(
@@ -294,7 +305,7 @@ class _NextUpScreenState extends State<NextUpScreen> {
                       return _WideMediaTile(
                         media: item,
                         subtitle:
-                            'S${item.i('season_number')}E${item.i('episode_number')} · ${item.s('show_title') ?? ''}${left != null ? ' · $left left' : ''}',
+                            'S${item.i('season_number')}E${item.i('episode_number')} · ${item.s('show_title') ?? ''}${left != null ? tr(" · {0} left", [left]) : ''}',
                         onWatchToggle: () => _markWatched(item),
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {
@@ -305,14 +316,14 @@ class _NextUpScreenState extends State<NextUpScreen> {
                           },
                           itemBuilder: (_) => [
                             if (item.b('next_up_hidden'))
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'unhide',
-                                child: Text('Unhide show'),
+                                child: Text(tr("Unhide show")),
                               )
                             else
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'hide',
-                                child: Text('Hide show'),
+                                child: Text(tr("Hide show")),
                               ),
                           ],
                         ),
@@ -366,16 +377,20 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress')),
+      appBar: AppBar(title: Text(tr("Progress"))),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'watched', label: Text('Watched')),
-                ButtonSegment(value: 'collection', label: Text('Collected')),
+              segments: [
+                ButtonSegment(value: 'watched', label: Text(tr("Watched"))),
+                ButtonSegment(
+                  value: 'collection',
+                  label: Text(tr("Collected")),
+                ),
               ],
               selected: {_type},
               onSelectionChanged: (value) {
@@ -389,7 +404,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: FilterChip(
-                label: const Text('Hide completed'),
+                label: Text(tr("Hide completed")),
                 avatar: Icon(
                   _hideComplete
                       ? Icons.check_rounded
@@ -422,11 +437,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 if (shows.isEmpty) {
                   return EmptyState(
                     title: _hideComplete
-                        ? 'Everything here is finished'
-                        : 'No progress to show',
+                        ? tr("Everything here is finished")
+                        : tr("No progress to show"),
                     body: _hideComplete
-                        ? 'Turn off "Hide completed" to see finished shows.'
-                        : 'Start a show and its progress will appear here.',
+                        ? tr(
+                            "Turn off \"Hide completed\" to see finished shows.",
+                          )
+                        : tr("Start a show and its progress will appear here."),
                   );
                 }
                 return RefreshIndicator(
@@ -451,8 +468,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           'poster_path': show.s('poster_path'),
                         },
                         subtitle: pct >= 100
-                            ? 'Completed · $total episodes'
-                            : '$watched / $total episodes · ${pct.round()}%',
+                            ? tr("Completed · {0} episodes", [total])
+                            : tr("{0} / {1} episodes · {2}%", [
+                                watched,
+                                total,
+                                pct.round(),
+                              ]),
                         progress: pct,
                         onTap: show.i('tmdb_id') == null
                             ? null
@@ -503,8 +524,9 @@ class _DroppedScreenState extends State<DroppedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Dropped')),
+      appBar: AppBar(title: Text(tr("Dropped"))),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snapshot) {
@@ -521,9 +543,9 @@ class _DroppedScreenState extends State<DroppedScreen> {
           final shows = data.maps('shows');
           final movies = data.maps('movies');
           if (shows.isEmpty && movies.isEmpty) {
-            return const EmptyState(
-              title: 'Nothing dropped',
-              body: 'Shows and movies you drop will appear here.',
+            return EmptyState(
+              title: tr("Nothing dropped"),
+              body: tr("Shows and movies you drop will appear here."),
             );
           }
           return RefreshIndicator(
@@ -534,7 +556,7 @@ class _DroppedScreenState extends State<DroppedScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
               children: [
-                if (shows.isNotEmpty) const SectionHeader(title: 'Shows'),
+                if (shows.isNotEmpty) SectionHeader(title: tr("Shows")),
                 ...shows.map((show) {
                   final id = show.i('tmdb_id');
                   return _WideMediaTile(
@@ -551,11 +573,11 @@ class _DroppedScreenState extends State<DroppedScreen> {
                         final internal = show.i('id');
                         if (internal != null) _undropShow(internal);
                       },
-                      child: const Text('Undrop'),
+                      child: Text(tr("Undrop")),
                     ),
                   );
                 }),
-                if (movies.isNotEmpty) const SectionHeader(title: 'Movies'),
+                if (movies.isNotEmpty) SectionHeader(title: tr("Movies")),
                 ...movies.map((movie) {
                   final tmdb = movie.i('tmdb_id');
                   return _WideMediaTile(
@@ -573,7 +595,7 @@ class _DroppedScreenState extends State<DroppedScreen> {
                         final mediaId = movie.i('media_id');
                         if (mediaId != null) _undropMovie(mediaId);
                       },
-                      child: const Text('Undrop'),
+                      child: Text(tr("Undrop")),
                     ),
                   );
                 }),
@@ -605,6 +627,7 @@ class _WideMediaTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final poster = app.imageUrl(posterPathFor(media), size: 'w185');
     final title = media.s('show_title') ?? media.s('title') ?? '';
@@ -630,7 +653,7 @@ class _WideMediaTile extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.7),
                         shape: const CircleBorder(),
                         child: Tooltip(
-                          message: 'Mark watched',
+                          message: tr("Mark watched"),
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () {

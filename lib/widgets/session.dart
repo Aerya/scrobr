@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +33,7 @@ Future<void> startManualSession(
     if (key == null || key.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not start a session')),
+          SnackBar(content: Text(tr("Could not start a session"))),
         );
       }
       return;
@@ -44,13 +46,15 @@ Future<void> startManualSession(
       builder: (_) => ManualSessionDialog(
         sessionKey: key,
         runtimeMinutes: runtime,
-        title: media.s('title') ?? 'Session',
+        title: media.s('title') ?? tr("Session"),
       ),
     );
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not start session: ${friendlyError(e)}')),
+        SnackBar(
+          content: Text(tr("Could not start session: {0}", [friendlyError(e)])),
+        ),
       );
     }
   }
@@ -126,7 +130,9 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not complete session: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not complete session: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -147,9 +153,10 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final pct = _total > 0 ? (_elapsed / _total * 100).clamp(0, 100) : 0;
     return AlertDialog(
-      title: const Text('Watching session'),
+      title: Text(tr("Watching session")),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,7 +177,7 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
               ),
               const SizedBox(width: 6),
               Text(
-                _playing ? 'Playing' : 'Paused',
+                _playing ? tr("Playing") : tr("Paused"),
                 style: const TextStyle(fontSize: 11, color: kMuted),
               ),
               const Spacer(),
@@ -195,7 +202,7 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
           ),
           const SizedBox(height: 6),
           Text(
-            '${pct.round()}% · progress syncs to Now Playing',
+            tr("{0}% · progress syncs to Now Playing", [pct.round()]),
             style: const TextStyle(fontSize: 10, color: kMuted),
           ),
         ],
@@ -203,15 +210,15 @@ class _ManualSessionDialogState extends State<ManualSessionDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : _dismiss,
-          child: const Text('Discard'),
+          child: Text(tr("Discard")),
         ),
         TextButton(
           onPressed: _busy ? null : _toggle,
-          child: Text(_playing ? 'Pause' : 'Resume'),
+          child: Text(_playing ? tr("Pause") : tr("Resume")),
         ),
         FilledButton(
           onPressed: _busy ? null : _complete,
-          child: Text(_busy ? 'Saving…' : 'Mark watched'),
+          child: Text(_busy ? tr("Saving…") : tr("Mark watched")),
         ),
       ],
     );

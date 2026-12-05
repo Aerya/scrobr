@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -127,9 +129,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore'),
+        title: Text(tr("Explore")),
         actions: [
           IconButton(
             onPressed: _openFilters,
@@ -146,9 +149,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'series', label: Text('Shows')),
+              segments: [
+                ButtonSegment(value: 'movie', label: Text(tr("Movies"))),
+                ButtonSegment(value: 'series', label: Text(tr("Shows"))),
               ],
               selected: {_type},
               onSelectionChanged: (value) => _setType(value.first),
@@ -160,10 +163,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                for (final entry in const {
-                  'popular': 'Popular',
-                  'top_rated': 'Top rated',
-                  'trending': 'Trending',
+                for (final entry in {
+                  'popular': tr("Popular"),
+                  'top_rated': tr("Top rated"),
+                  'trending': tr("Trending"),
                 }.entries) ...[
                   ChoiceChip(
                     label: Text(
@@ -196,7 +199,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       setState(() => _filters = const _ExploreFilters());
                       _load(reset: true);
                     },
-                    child: const Text('Clear', style: TextStyle(fontSize: 10)),
+                    child: Text(tr("Clear"), style: TextStyle(fontSize: 10)),
                   ),
                 ],
               ),
@@ -220,10 +223,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     if (_items.isEmpty) {
       return ListView(
-        children: const [
+        children: [
           EmptyState(
-            title: 'Nothing found',
-            body: 'Try another category or clear some filters.',
+            title: tr("Nothing found"),
+            body: tr("Try another category or clear some filters."),
           ),
         ],
       );
@@ -289,12 +292,13 @@ class _ExploreFilters {
 
   String summary(String type) {
     final parts = <String>[];
-    if (watch != null) parts.add(watch == 'watched' ? 'Watched' : 'Unwatched');
+    if (watch != null)
+      parts.add(watch == 'watched' ? tr("Watched") : tr("Unwatched"));
     if (inList != null)
-      parts.add(inList == 'in' ? 'In a list' : 'Not in a list');
-    if (myRating != null) parts.add('My rating $myRating');
+      parts.add(inList == 'in' ? tr("In a list") : tr("Not in a list"));
+    if (myRating != null) parts.add(tr("My rating {0}", [myRating]));
     if (minRating != null)
-      parts.add('${minRating!.toStringAsFixed(0)}+ rating');
+      parts.add(tr("{0}+ rating", [minRating!.toStringAsFixed(0)]));
     if (year != null) parts.add('$year');
     parts.addAll(genres);
     return parts.join(' · ');
@@ -333,6 +337,7 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -345,9 +350,9 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Explore filters',
+                    tr("Explore filters"),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -361,30 +366,27 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                     _myRating = null;
                     _yearController.clear();
                   }),
-                  child: const Text('Reset'),
+                  child: Text(tr("Reset")),
                 ),
               ],
             ),
-            const Text(
-              'Watched',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
+            Text(tr("Watched"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Any'),
+                  label: Text(tr("Any")),
                   selected: _watch == null,
                   onSelected: (_) => setState(() => _watch = null),
                 ),
                 ChoiceChip(
-                  label: const Text('Watched'),
+                  label: Text(tr("Watched")),
                   selected: _watch == 'watched',
                   onSelected: (_) => setState(() => _watch = 'watched'),
                 ),
                 ChoiceChip(
-                  label: const Text('Unwatched'),
+                  label: Text(tr("Unwatched")),
                   selected: _watch == 'unwatched',
                   onSelected: (_) => setState(() => _watch = 'unwatched'),
                 ),
@@ -396,9 +398,9 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                 Expanded(
                   child: DropdownButtonFormField<double?>(
                     initialValue: _minRating,
-                    decoration: const InputDecoration(labelText: 'Min rating'),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('Any')),
+                    decoration: InputDecoration(labelText: tr("Min rating")),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(tr("Any"))),
                       DropdownMenuItem(value: 5, child: Text('5+')),
                       DropdownMenuItem(value: 6, child: Text('6+')),
                       DropdownMenuItem(value: 7, child: Text('7+')),
@@ -413,7 +415,7 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                   child: TextField(
                     controller: _yearController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Year'),
+                    decoration: InputDecoration(labelText: tr("Year")),
                     onChanged: (v) =>
                         setState(() => _year = int.tryParse(v.trim())),
                   ),
@@ -426,9 +428,9 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                 Expanded(
                   child: DropdownButtonFormField<int?>(
                     initialValue: _myRating,
-                    decoration: const InputDecoration(labelText: 'My rating'),
+                    decoration: InputDecoration(labelText: tr("My rating")),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('Any')),
+                      DropdownMenuItem(value: null, child: Text(tr("Any"))),
                       ...List.generate(
                         10,
                         (i) => DropdownMenuItem(
@@ -444,13 +446,16 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                 Expanded(
                   child: DropdownButtonFormField<String?>(
                     initialValue: _inList,
-                    decoration: const InputDecoration(labelText: 'List'),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('Any')),
-                      DropdownMenuItem(value: 'in', child: Text('In a list')),
+                    decoration: InputDecoration(labelText: tr("List")),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(tr("Any"))),
+                      DropdownMenuItem(
+                        value: 'in',
+                        child: Text(tr("In a list")),
+                      ),
                       DropdownMenuItem(
                         value: 'out',
-                        child: Text('Not in a list'),
+                        child: Text(tr("Not in a list")),
                       ),
                     ],
                     onChanged: (v) => setState(() => _inList = v),
@@ -459,14 +464,14 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text('Genres', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(tr("Genres"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
               runSpacing: 2,
               children: _genresList.map((genre) {
                 return FilterChip(
-                  label: Text(genre, style: const TextStyle(fontSize: 11)),
+                  label: Text(tr(genre), style: const TextStyle(fontSize: 11)),
                   selected: _genres.contains(genre),
                   onSelected: (on) => setState(() {
                     on ? _genres.add(genre) : _genres.remove(genre);
@@ -492,7 +497,7 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Apply filters'),
+              child: Text(tr("Apply filters")),
             ),
           ],
         ),

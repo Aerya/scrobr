@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/services.dart';
 
 import 'calendar_notification_plan.dart';
@@ -84,7 +86,7 @@ class CalendarNotificationStatus {
       fallbackMinutes:
           asInt(map['fallback_minutes']) ?? defaultCalendarNotificationMinutes,
       exactEpisodeTimes: asBool(map['exact_episode_times']),
-      timeZone: map.s('time_zone') ?? 'Unknown',
+      timeZone: map.s('time_zone') ?? tr("Unknown"),
       scheduledCount: asInt(map['scheduled_count']) ?? 0,
       lastSyncAt: lastSync == null
           ? null
@@ -110,7 +112,7 @@ class CalendarNotificationStatus {
     exactAlarmAllowed: false,
     fallbackMinutes: defaultCalendarNotificationMinutes,
     exactEpisodeTimes: true,
-    timeZone: 'Unknown',
+    timeZone: tr("Unknown"),
     scheduledCount: 0,
     lastSyncAt: null,
     lastError: null,
@@ -122,22 +124,24 @@ class CalendarNotificationStatus {
   );
 
   String get permissionLabel {
-    if (permission && notificationsEnabled) return 'Allowed';
-    if (!notificationsEnabled) return 'Blocked for this app';
-    return 'Not granted';
+    if (permission && notificationsEnabled) return tr("Allowed");
+    if (!notificationsEnabled) return tr("Blocked for this app");
+    return tr("Not granted");
   }
 
   String get exactAlarmLabel {
-    if (!exactAlarmRequired) return 'Not needed on this Android version';
-    return exactAlarmAllowed ? 'Allowed' : 'Not allowed — alarms may be late';
+    if (!exactAlarmRequired) return tr("Not needed on this Android version");
+    return exactAlarmAllowed
+        ? tr("Allowed")
+        : tr("Not allowed — alarms may be late");
   }
 
   String get channelImportanceLabel => switch (channelImportance) {
-    0 => 'None (channel off)',
-    1 => 'Min',
-    2 => 'Low',
-    3 => 'Default',
-    4 => 'High',
+    0 => tr("None (channel off)"),
+    1 => tr("Min"),
+    2 => tr("Low"),
+    3 => tr("Default"),
+    4 => tr("High"),
     _ => '$channelImportance',
   };
 }
@@ -185,7 +189,7 @@ class CalendarNotifications {
     } on MissingPluginException {
       CalendarNotificationDebugLog.add(
         'channel',
-        '$method is unavailable on this platform',
+        tr("{0} is unavailable on this platform", [method]),
         level: 'WARN',
       );
       return null;

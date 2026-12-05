@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 /// Cleartext HTTP is only accepted for local/LAN servers. The OS still permits
 /// cleartext for the app (self-hosted setups need it), so the app enforces the
 /// narrower policy before it will save or contact a server URL.
@@ -42,6 +44,7 @@ bool isPrivateHttpHost(String value) {
 String? insecureServerHint(String value) {
   final text = value.trim().toLowerCase();
   if (!text.startsWith('http://')) return null;
-  return 'HTTP is not encrypted. Use HTTPS for a public server; plain HTTP is '
-      'only accepted for localhost, .local and private LAN addresses.';
+  return tr(
+    "HTTP is not encrypted. Use HTTPS for a public server; plain HTTP is only accepted for localhost, .local and private LAN addresses.",
+  );
 }

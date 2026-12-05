@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:math';
 
 import 'format.dart';
@@ -11,10 +13,11 @@ enum ListSort {
   year('year', 'Release year'),
   random('random', 'Random');
 
-  const ListSort(this.id, this.label);
+  const ListSort(this.id, this._label);
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 ListSort listSortFromId(String? id) {

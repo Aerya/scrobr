@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -175,7 +177,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not delete entry: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not delete entry: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -205,31 +209,33 @@ class _HistoryScreenState extends State<HistoryScreen> {
       SnackBar(
         content: Text(
           deleted == ids.length
-              ? 'Deleted $deleted entries'
-              : 'Deleted $deleted of ${ids.length} entries',
+              ? tr("Deleted {0} entries", [deleted])
+              : tr("Deleted {0} of {1} entries", [deleted, ids.length]),
         ),
       ),
     );
   }
 
   Future<void> _confirmUnwatch(Map<String, dynamic> media) async {
-    final title = media.s('show_title') ?? media.s('title') ?? 'this title';
+    final title = media.s('show_title') ?? media.s('title') ?? tr("this title");
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unwatch title?'),
+        title: Text(tr("Unwatch title?")),
         content: Text(
-          'This removes "$title" from your watched list. '
-          'To remove just one viewing, use "Delete entry" instead.',
+          tr(
+            "This removes \"{0}\" from your watched list. To remove just one viewing, use \"Delete entry\" instead.",
+            [title],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Unwatch', style: TextStyle(color: kDanger)),
+            child: Text(tr("Unwatch"), style: TextStyle(color: kDanger)),
           ),
         ],
       ),
@@ -252,7 +258,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not unwatch: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not unwatch: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -260,14 +268,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
         title: _searching
             ? TextField(
                 controller: _search,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search history',
+                decoration: InputDecoration(
+                  hintText: tr("Search history"),
                   isDense: true,
                 ),
                 onSubmitted: (value) {
@@ -275,10 +284,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   _reload();
                 },
               )
-            : const Text('History'),
+            : Text(tr("History")),
         actions: [
           IconButton(
-            tooltip: _selecting ? 'Cancel selection' : 'Select history',
+            tooltip: _selecting ? tr("Cancel selection") : tr("Select history"),
             onPressed: () => setState(() {
               _selecting = !_selecting;
               if (!_selecting) _selected.clear();
@@ -304,11 +313,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ? BottomAppBar(
               child: Row(
                 children: [
-                  Text('${_selected.length} selected'),
+                  Text(tr("{0} selected", [_selected.length])),
                   const Spacer(),
                   TextButton(
                     onPressed: _selected.isEmpty ? null : _deleteSelected,
-                    child: const Text('Delete'),
+                    child: Text(tr("Delete")),
                   ),
                 ],
               ),
@@ -319,10 +328,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: '', label: Text('All')),
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'episode', label: Text('Episodes')),
+              segments: [
+                ButtonSegment(value: '', label: Text(tr("All"))),
+                ButtonSegment(value: 'movie', label: Text(tr("Movies"))),
+                ButtonSegment(value: 'episode', label: Text(tr("Episodes"))),
               ],
               selected: {_type},
               onSelectionChanged: (value) => _setType(value.first),
@@ -374,10 +383,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
     if (feed.events.isEmpty) {
       return ListView(
-        children: const [
+        children: [
           EmptyState(
-            title: 'No watch history yet',
-            body: 'Mark something watched or connect a media server.',
+            title: tr("No watch history yet"),
+            body: tr("Mark something watched or connect a media server."),
           ),
         ],
       );
@@ -387,10 +396,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final today = DateTime(now.year, now.month, now.day);
     String dateOf(Map<String, dynamic> event) {
       final watchedAt = AppTime.parse(event.s('watched_at'));
-      if (watchedAt == null) return 'Unknown date';
+      if (watchedAt == null) return tr("Unknown date");
       final day = DateTime(watchedAt.year, watchedAt.month, watchedAt.day);
-      if (day == today) return 'Today';
-      if (day == today.subtract(const Duration(days: 1))) return 'Yesterday';
+      if (day == today) return tr("Today");
+      if (day == today.subtract(const Duration(days: 1)))
+        return tr("Yesterday");
       return fmtDay(watchedAt);
     }
 
@@ -437,7 +447,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
             child: Row(
               children: [
-                if (date == 'Today')
+                if (date == tr("Today"))
                   Container(
                     width: 7,
                     height: 7,
@@ -453,7 +463,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: date == 'Today' ? kAccentSoft : kMuted,
+                    color: date == tr("Today") ? kAccentSoft : kMuted,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -539,6 +549,7 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final media = asMap(event['media']);
     final isEpisode = media.s('type') == 'episode';
@@ -623,7 +634,7 @@ class _HistoryTile extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(left: 6),
                               child: Text(
-                                '${progress.round()}% watched',
+                                tr("{0}% watched", [progress.round()]),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: kMuted,
@@ -641,12 +652,15 @@ class _HistoryTile extends StatelessWidget {
                     if (value == 'delete') onDelete();
                     if (value == 'unwatch') onUnwatch();
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'unwatch',
-                      child: Text('Unwatch title'),
+                      child: Text(tr("Unwatch title")),
                     ),
-                    PopupMenuItem(value: 'delete', child: Text('Delete entry')),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(tr("Delete entry")),
+                    ),
                   ],
                 ),
               ],
@@ -696,6 +710,7 @@ class _HistoryGroupTileState extends State<_HistoryGroupTile> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final media = asMap(widget.events.first['media']);
     final title = media.s('show_title') ?? media.s('title') ?? '';
@@ -703,7 +718,7 @@ class _HistoryGroupTileState extends State<_HistoryGroupTile> {
     final count = widget.events.length;
     final range = _range();
     final subtitle = [
-      '$count episodes',
+      tr("{0} episodes", [count]),
       if (range.isNotEmpty) range,
     ].join(' · ');
 
@@ -720,7 +735,8 @@ class _HistoryGroupTileState extends State<_HistoryGroupTile> {
             Semantics(
               button: true,
               expanded: _open,
-              label: '$title, $subtitle. ${_open ? 'Collapse' : 'Expand'}',
+              label:
+                  '$title, $subtitle. ${_open ? tr("Collapse") : tr("Expand")}',
               excludeSemantics: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(kRadius),

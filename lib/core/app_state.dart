@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'friendly_error.dart';
@@ -44,6 +46,7 @@ const _kLegacyFollowingMirror = 'scrobr_following_mirror';
 const _kWatchQueuePrefix = 'scrobr_watch_queue:';
 const _kCachedMe = 'scrobr_cached_me:';
 const _kCachedSettings = 'scrobr_cached_settings:';
+const _kLanguage = 'scrobr_language';
 const _kFontId = 'scrobr_font_id';
 const _kTimeZone = 'scrobr_time_zone';
 const _kHomeShortcuts = 'scrobr_home_shortcuts';
@@ -73,6 +76,7 @@ class AppState extends ChangeNotifier {
   int calendarDays = 21;
   String accentId = defaultAccentId;
   String? accentSolidId;
+  String languageCode = 'system';
   String fontId = 'system';
   String? timeZoneId;
   List<String> homeShortcutOrder = [...defaultHomeShortcutIds];
@@ -104,14 +108,14 @@ class AppState extends ChangeNotifier {
   String get displayName =>
       me?.s('display_name') ??
       me?.s('username') ??
-      (isApiKeyMode ? 'API key' : 'Scrob user');
+      (isApiKeyMode ? tr("API key") : tr("Scrob user"));
   String? get fontFamily => appFontById(fontId).family;
   String get origin => server;
   String get proxyUrl => hasServer ? '$server/api/proxy' : '';
 
   ApiClient get client {
     if (!hasServer) {
-      throw StateError('No Scrob server configured');
+      throw StateError(tr("No Scrob server configured"));
     }
     return _client ??= ApiClient(
       baseUrl: proxyUrl,
@@ -136,6 +140,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    languageCode = _prefs.getString(_kLanguage) ?? 'system';
+    if (!const ['system', 'en', 'fr'].contains(languageCode))
+      languageCode = 'system';
+    AppStrings.languageCode = AppStrings.resolve(
+      languageCode,
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+    );
     server = normalizeOrigin(_prefs.getString(_kServer) ?? '');
     showLibraryTab = _prefs.getBool(_kShowLibrary) ?? false;
     calendarNotifications = _prefs.getBool(_kCalendarNotifications) ?? false;
@@ -292,7 +303,7 @@ class AppState extends ChangeNotifier {
     if (server.startsWith('http://') && !isPrivateHttpHost(server)) {
       throw ApiException(
         0,
-        insecureServerHint(server) ?? 'HTTPS is required for this server.',
+        insecureServerHint(server) ?? tr("HTTPS is required for this server."),
       );
     }
   }
@@ -806,6 +817,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setLanguage(String code) async {
+    if (!const ['system', 'en', 'fr'].contains(code)) return;
+    languageCode = code;
+    AppStrings.languageCode = AppStrings.resolve(
+      code,
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+    );
+    await _prefs.setString(_kLanguage, code);
+    notifyListeners();
+  }
+
   Future<void> setFont(String id) async {
     fontId = appFontById(id).id;
     await _prefs.setString(_kFontId, fontId);
@@ -918,7 +940,7 @@ class AppState extends ChangeNotifier {
     );
     final id = created.i('id');
     if (id == null) {
-      throw ApiException(0, 'Could not create the Following list');
+      throw ApiException(0, tr("Could not create the Following list"));
     }
     _followingListId = id;
     await _prefs.setInt(_followingListKey, id);
@@ -1042,12 +1064,12 @@ class AppState extends ChangeNotifier {
   static Future<String> verifyServer(String value) async {
     final origin = normalizeOrigin(value);
     if (origin.isEmpty) {
-      throw ApiException(0, 'Enter your server URL');
+      throw ApiException(0, tr("Enter your server URL"));
     }
     if (origin.startsWith('http://') && !isPrivateHttpHost(origin)) {
       throw ApiException(
         0,
-        insecureServerHint(origin) ?? 'HTTPS is required for this server.',
+        insecureServerHint(origin) ?? tr("HTTPS is required for this server."),
       );
     }
     final api = ApiClient(baseUrl: '$origin/api/proxy');
@@ -1056,17 +1078,20 @@ class AppState extends ChangeNotifier {
       data = asMap(await api.get('/auth/has-users'));
     } on ApiException catch (e) {
       if (e.status == 401 || e.status == 404) {
-        throw ApiException(e.status, 'No Scrob server found at $origin');
+        throw ApiException(
+          e.status,
+          tr("No Scrob server found at {0}", [origin]),
+        );
       }
       throw ApiException(
         e.status,
-        'Could not connect to $origin: ${e.message}',
+        tr("Could not connect to {0}: {1}", [origin, e.message]),
       );
     } catch (_) {
-      throw ApiException(0, 'Could not connect to $origin');
+      throw ApiException(0, tr("Could not connect to {0}", [origin]));
     }
     if (!data.containsKey('has_users')) {
-      throw ApiException(0, 'That URL is not a Scrob server.');
+      throw ApiException(0, tr("That URL is not a Scrob server."));
     }
     return origin;
   }

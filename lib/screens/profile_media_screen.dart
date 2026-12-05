@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -96,6 +98,7 @@ class _ProfileMediaScreenState extends State<ProfileMediaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: RefreshIndicator(
@@ -117,7 +120,7 @@ class _ProfileMediaScreenState extends State<ProfileMediaScreen> {
       );
     }
     if (_items.isEmpty) {
-      return ListView(children: const [EmptyState(title: 'Nothing here yet')]);
+      return ListView(children: [EmptyState(title: tr("Nothing here yet"))]);
     }
     return GridView.builder(
       controller: _scroll,

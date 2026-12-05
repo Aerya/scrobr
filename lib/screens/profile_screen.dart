@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final isOwn = widget.userId == null || widget.userId == app.userId;
 
@@ -61,15 +64,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(tr("Profile")),
         actions: [
           IconButton(
-            tooltip: 'Search users',
+            tooltip: tr("Search users"),
             onPressed: () => openSearch(context),
             icon: const Icon(Icons.person_search_outlined),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: tr("Settings"),
             onPressed: () => openSettings(context),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -82,14 +85,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
             itemBuilder: (_) => [
               if (isOwn) ...[
-                const PopupMenuItem(value: 'edit', child: Text('Edit profile')),
-                const PopupMenuItem(
+                PopupMenuItem(value: 'edit', child: Text(tr("Edit profile"))),
+                PopupMenuItem(
                   value: 'avatar',
-                  child: Text('Change avatar'),
+                  child: Text(tr("Change avatar")),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'removeAvatar',
-                  child: Text('Remove avatar'),
+                  child: Text(tr("Remove avatar")),
                 ),
               ],
             ],
@@ -110,7 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
           final profile = snapshot.data;
           if (profile == null) {
-            return const EmptyState(title: 'No profile available');
+            return EmptyState(title: tr("No profile available"));
           }
           return _ProfileBody(
             profile: profile,
@@ -128,15 +131,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
+        title: Text(tr("Sign out?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
+            child: Text(tr("Sign out")),
           ),
         ],
       ),
@@ -161,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mime == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Use a JPEG, PNG or WebP image')),
+          SnackBar(content: Text(tr("Use a JPEG, PNG or WebP image"))),
         );
       }
       return;
@@ -181,12 +184,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       _reload();
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Avatar updated')));
+          .showSnackBar(SnackBar(content: Text(tr("Avatar updated"))));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not update avatar: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not update avatar: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -197,15 +202,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove avatar?'),
+        title: Text(tr("Remove avatar?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(tr("Remove")),
           ),
         ],
       ),
@@ -222,7 +227,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not remove avatar: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not remove avatar: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -246,55 +253,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Edit profile'),
+          title: Text(tr("Edit profile")),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: name,
-                  decoration: const InputDecoration(labelText: 'Display name'),
+                  decoration: InputDecoration(labelText: tr("Display name")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: bio,
                   maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Bio'),
+                  decoration: InputDecoration(labelText: tr("Bio")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: country,
-                  decoration: const InputDecoration(labelText: 'Country'),
+                  decoration: InputDecoration(labelText: tr("Country")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: metadataLanguage,
-                  decoration: const InputDecoration(
-                    labelText: 'Metadata language',
-                    hintText: 'e.g. en-US',
+                  decoration: InputDecoration(
+                    labelText: tr("Metadata language"),
+                    hintText: tr("e.g. en-US"),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: contentLanguage,
-                  decoration: const InputDecoration(
-                    labelText: 'Content language',
-                    hintText: 'e.g. en',
+                  decoration: InputDecoration(
+                    labelText: tr("Content language"),
+                    hintText: tr("e.g. en"),
                   ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: privacy,
-                  items: const [
-                    DropdownMenuItem(value: 'private', child: Text('Private')),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'private',
+                      child: Text(tr("Private")),
+                    ),
                     DropdownMenuItem(
                       value: 'friends_only',
-                      child: Text('Friends only'),
+                      child: Text(tr("Friends only")),
                     ),
-                    DropdownMenuItem(value: 'public', child: Text('Public')),
+                    DropdownMenuItem(
+                      value: 'public',
+                      child: Text(tr("Public")),
+                    ),
                   ],
                   onChanged: (v) => setState(() => privacy = v ?? 'private'),
-                  decoration: const InputDecoration(labelText: 'Privacy'),
+                  decoration: InputDecoration(labelText: tr("Privacy")),
                 ),
               ],
             ),
@@ -302,11 +315,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save'),
+              child: Text(tr("Save")),
             ),
           ],
         ),
@@ -388,7 +401,9 @@ class _ProfileBody extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not update follow: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not update follow: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -397,6 +412,7 @@ class _ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final topMovies = profile.maps('top_rated_movies');
     final topShows = profile.maps('top_rated_shows');
@@ -481,7 +497,10 @@ class _ProfileBody extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '@${profile.s('username') ?? ''} · Joined ${fmtDate(profile.s('created_at'))}',
+                        tr("@{0} · Joined {1}", [
+                          profile.s('username') ?? '',
+                          fmtDate(profile.s('created_at')),
+                        ]),
                         style: const TextStyle(fontSize: 12, color: kMuted),
                       ),
                     ],
@@ -506,7 +525,10 @@ class _ProfileBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '@${profile.s('username') ?? ''} · Joined ${fmtDate(profile.s('created_at'))}',
+                  tr("@{0} · Joined {1}", [
+                    profile.s('username') ?? '',
+                    fmtDate(profile.s('created_at')),
+                  ]),
                   style: const TextStyle(fontSize: 12, color: kMuted),
                 ),
               ],
@@ -528,7 +550,7 @@ class _ProfileBody extends StatelessWidget {
                 child: isOwn
                     ? ActionPill(
                         icon: Icons.edit_outlined,
-                        label: 'Edit',
+                        label: tr("Edit"),
                         onTap: onEdit,
                       )
                     : ActionPill(
@@ -536,8 +558,8 @@ class _ProfileBody extends StatelessWidget {
                             ? Icons.person_remove_alt_1_outlined
                             : Icons.person_add_alt_1_outlined,
                         label: profile.b('is_following')
-                            ? 'Unfollow'
-                            : 'Follow',
+                            ? tr("Unfollow")
+                            : tr("Follow"),
                         active: profile.b('is_following'),
                         onTap: () => _follow(context),
                       ),
@@ -546,7 +568,7 @@ class _ProfileBody extends StatelessWidget {
               Expanded(
                 child: ActionPill(
                   icon: Icons.insights_rounded,
-                  label: 'Stats',
+                  label: tr("Stats"),
                   onTap: () {
                     final id = profile.i('id');
                     if (id != null) openStats(context, id);
@@ -557,7 +579,7 @@ class _ProfileBody extends StatelessWidget {
               Expanded(
                 child: ActionPill(
                   icon: Icons.view_list_rounded,
-                  label: 'Lists',
+                  label: tr("Lists"),
                   onTap: () => openLists(context),
                 ),
               ),
@@ -571,23 +593,26 @@ class _ProfileBody extends StatelessWidget {
           child: Row(
             children: [
               _Stat(
-                label: 'Watch time',
+                label: tr("Watch time"),
                 value: stats.isEmpty
                     ? '—'
                     : fmtMinutes(stats.i('total_watch_minutes')),
               ),
               const _StatDivider(),
               _Stat(
-                label: 'Movies',
+                label: tr("Movies"),
                 value: fmtCount(profile.i('movies_watched')),
               ),
               const _StatDivider(),
               _Stat(
-                label: 'Shows',
+                label: tr("Shows"),
                 value: fmtCount(profile.i('shows_watched')),
               ),
               const _StatDivider(),
-              _Stat(label: 'Rated', value: fmtCount(profile.i('total_rated'))),
+              _Stat(
+                label: tr("Rated"),
+                value: fmtCount(profile.i('total_rated')),
+              ),
             ],
           ),
         ),
@@ -595,7 +620,7 @@ class _ProfileBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: _PeopleStrip(
-              title: 'Following',
+              title: tr("Following"),
               people: following,
               onTap: (id) => openProfile(context, id),
             ),
@@ -604,43 +629,43 @@ class _ProfileBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: _PeopleStrip(
-              title: 'Followers',
+              title: tr("Followers"),
               people: followers,
               onTap: (id) => openProfile(context, id),
             ),
           ),
         if (topMovies.isNotEmpty)
           MediaRow(
-            title: 'Top Rated Movies',
+            title: tr("Top Rated Movies"),
             items: topMovies.map(_asMedia).toList(),
             onSeeAll: () =>
-                _openMore(context, 'top-rated-movies', 'Top Rated Movies'),
+                _openMore(context, 'top-rated-movies', tr("Top Rated Movies")),
           ),
         if (topShows.isNotEmpty)
           MediaRow(
-            title: 'Top Rated Shows',
+            title: tr("Top Rated Shows"),
             items: topShows.map(_asMedia).toList(),
             onSeeAll: () =>
-                _openMore(context, 'top-rated-shows', 'Top Rated Shows'),
+                _openMore(context, 'top-rated-shows', tr("Top Rated Shows")),
           ),
         if (recentMovies.isNotEmpty)
           MediaRow(
-            title: 'Recently Watched Movies',
+            title: tr("Recently Watched Movies"),
             items: recentMovies.map(_asMedia).toList(),
             onSeeAll: () => _openMore(
               context,
               'recently-watched-movies',
-              'Recently Watched Movies',
+              tr("Recently Watched Movies"),
             ),
           ),
         if (recentShows.isNotEmpty)
           MediaRow(
-            title: 'Recently Watched Shows',
+            title: tr("Recently Watched Shows"),
             items: recentShows.map(_asMedia).toList(),
             onSeeAll: () => _openMore(
               context,
               'recently-watched-shows',
-              'Recently Watched Shows',
+              tr("Recently Watched Shows"),
             ),
           ),
         if (lists.isNotEmpty)
@@ -649,7 +674,7 @@ class _ProfileBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeader(title: 'Lists'),
+                SectionHeader(title: tr("Lists")),
                 const SizedBox(height: 10),
                 ...lists.map(
                   (list) => Padding(
@@ -701,7 +726,10 @@ class _ProfileBody extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${list.i('item_count') ?? 0} items · ${list.s('privacy_level') ?? ''}',
+                                      tr("{0} items · {1}", [
+                                        list.i('item_count') ?? 0,
+                                        list.s('privacy_level') ?? '',
+                                      ]),
                                       style: const TextStyle(
                                         fontSize: 11,
                                         color: kMuted,
@@ -730,7 +758,7 @@ class _ProfileBody extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onLogout,
               icon: const Icon(Icons.logout_rounded, size: 16),
-              label: const Text('Sign out'),
+              label: Text(tr("Sign out")),
             ),
           ),
       ],
@@ -746,6 +774,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Expanded(
       child: Column(
         children: [
@@ -786,6 +815,7 @@ class _PeopleStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -836,9 +866,10 @@ class _ApiKeyProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(tr("Profile")),
         actions: [
           IconButton(
             onPressed: onSettings,
@@ -863,7 +894,7 @@ class _ApiKeyProfile extends StatelessWidget {
                     Icon(Icons.key_rounded, color: kAccent),
                     SizedBox(width: 8),
                     Text(
-                      'API-key session',
+                      tr("API-key session"),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -872,14 +903,16 @@ class _ApiKeyProfile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'You can browse, track and sync. Sign in with your password for comments, account settings, connections and admin tools.',
+                Text(
+                  tr(
+                    "You can browse, track and sync. Sign in with your password for comments, account settings, connections and admin tools.",
+                  ),
                   style: TextStyle(fontSize: 12, color: kMuted, height: 1.4),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.tonal(
                   onPressed: () => showAccountSwitcher(context),
-                  child: const Text('Switch account'),
+                  child: Text(tr("Switch account")),
                 ),
               ],
             ),
@@ -887,25 +920,25 @@ class _ApiKeyProfile extends StatelessWidget {
           const SizedBox(height: 14),
           ListTile(
             leading: const Icon(Icons.list_alt_rounded),
-            title: const Text('My lists'),
+            title: Text(tr("My lists")),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => openLists(context),
           ),
           ListTile(
             leading: const Icon(Icons.history_rounded),
-            title: const Text('Watch history'),
+            title: Text(tr("Watch history")),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => openHistory(context),
           ),
           ListTile(
             leading: const Icon(Icons.calendar_month_outlined),
-            title: const Text('Calendar'),
+            title: Text(tr("Calendar")),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => openCalendar(context),
           ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('Settings'),
+            title: Text(tr("Settings")),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: onSettings,
           ),

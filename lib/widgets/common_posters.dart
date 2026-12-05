@@ -16,6 +16,7 @@ class Poster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     // Small posters (list rows, calendar) already sit next to their title, so
     // repeating it inside a 50px box only wraps it letter by letter. Show the
     // title only when there is room, and keep it out of the accessibility tree
@@ -63,7 +64,7 @@ class Poster extends StatelessWidget {
     // A hairline border keeps dark posters from dissolving into the page.
     return Semantics(
       image: true,
-      label: title == null || title!.isEmpty ? 'Poster' : title!,
+      label: title == null || title!.isEmpty ? tr("Poster") : title!,
       excludeSemantics: true,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
@@ -115,6 +116,7 @@ class CachedArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final empty = placeholder ?? Container(color: kCard);
     if (url == null || url!.isEmpty) return empty;
@@ -178,6 +180,7 @@ class MediaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final type = item.s('type');
     final isEpisode = type == 'episode';
@@ -199,11 +202,11 @@ class MediaCard extends StatelessWidget {
       ].join();
       subtitle = [se, rawTitle].where((e) => e.isNotEmpty).join(' · ');
     } else if (isPerson) {
-      subtitle = item.s('known_for_department') ?? 'Person';
+      subtitle = item.s('known_for_department') ?? tr("Person");
     } else {
       subtitle = [
         year,
-        type == 'series' ? 'Series' : 'Movie',
+        type == 'series' ? tr("Series") : tr("Movie"),
       ].where((e) => e.isNotEmpty).join(' · ');
     }
 
@@ -238,7 +241,7 @@ class MediaCard extends StatelessWidget {
                       left: 6,
                       top: 6,
                       child: Semantics(
-                        label: 'Rating ${fmtRating(rating)}',
+                        label: tr("Rating {0}", [fmtRating(rating)]),
                         excludeSemantics: true,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -278,7 +281,7 @@ class MediaCard extends StatelessWidget {
                       right: 6,
                       top: 6,
                       child: Semantics(
-                        label: 'Watched',
+                        label: tr("Watched"),
                         excludeSemantics: true,
                         child: Container(
                           padding: const EdgeInsets.all(3),
@@ -320,7 +323,7 @@ class MediaCard extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.7),
                         shape: const CircleBorder(),
                         child: Tooltip(
-                          message: 'Mark watched',
+                          message: tr("Mark watched"),
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () {

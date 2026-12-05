@@ -1,3 +1,4 @@
+import '../l10n/strings.dart';
 import 'format.dart';
 
 class QueuedWatch {
@@ -21,7 +22,7 @@ class QueuedWatch {
     if (key is! String || key.isEmpty || body is! Map) return null;
     return QueuedWatch(
       key: key,
-      label: label is String ? label : 'Watched item',
+      label: label is String ? label : tr("Watched item"),
       body: Map<String, dynamic>.from(body),
     );
   }
@@ -66,12 +67,12 @@ String? watchKeyFor(Map<String, dynamic> media) {
 String watchLabelFor(Map<String, dynamic> media) {
   final type = normalizedMediaType(media);
   if (type == 'episode') {
-    final title = media.s('show_title') ?? media.s('title') ?? 'Episode';
+    final title = media.s('show_title') ?? media.s('title') ?? tr("Episode");
     final season = media.i('season_number');
     final episode = media.i('episode_number');
     if (season == null || episode == null) return title;
     return '$title · S${season.toString().padLeft(2, '0')}'
         'E${episode.toString().padLeft(2, '0')}';
   }
-  return media.s('title') ?? 'Untitled';
+  return media.s('title') ?? tr("Untitled");
 }

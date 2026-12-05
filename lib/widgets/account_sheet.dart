@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -18,10 +20,10 @@ Future<void> showAccountSwitcher(BuildContext context) async {
         shrinkWrap: true,
         padding: const EdgeInsets.only(bottom: 12),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: Text(
-              'Accounts',
+              tr("Accounts"),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
@@ -50,7 +52,9 @@ Future<void> showAccountSwitcher(BuildContext context) async {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Could not switch account: ${friendlyError(error)}',
+                          tr("Could not switch account: {0}", [
+                            friendlyError(error),
+                          ]),
                         ),
                       ),
                     );
@@ -61,8 +65,8 @@ Future<void> showAccountSwitcher(BuildContext context) async {
           const Divider(height: 1),
           ListTile(
             leading: Icon(Icons.person_add_alt_1_rounded, color: kAccent),
-            title: const Text('Add account'),
-            subtitle: const Text('Sign in to another Scrob account'),
+            title: Text(tr("Add account")),
+            subtitle: Text(tr("Sign in to another Scrob account")),
             onTap: () async {
               Navigator.pop(sheetContext);
               await app.addAccount();
