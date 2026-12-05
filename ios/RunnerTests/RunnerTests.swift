@@ -1,4 +1,5 @@
 import XCTest
+import Flutter
 @testable import Runner
 
 final class RunnerTests: XCTestCase {
@@ -38,7 +39,12 @@ final class RunnerTests: XCTestCase {
     let key = "test-" + UUID().uuidString
     func call(_ method: String, _ args: [String: Any]) async -> Any? {
       await withCheckedContinuation { continuation in
-        native.secure(method, args) { continuation.resume(returning: $0) }
+        native.secure(method, args) { value in
+          if let error = value as? FlutterError {
+            XCTFail("Keychain \(method): \(error.message ?? error.code)")
+          }
+          continuation.resume(returning: value)
+        }
       }
     }
     let first = await call("set", ["key": key, "value": "first"])

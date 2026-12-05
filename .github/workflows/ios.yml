@@ -61,17 +61,25 @@ jobs:
             build/ipa/Scrobr.ipa
             build/ipa/Scrobr.ipa.sha256
           if-no-files-found: error
+      - name: Build simulator app
+        run: flutter build ios --simulator --debug
       - name: Native tests and simulator launch
+        timeout-minutes: 20
         run: |
-          flutter build ios --simulator --debug
           DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if "iPhone" in d["name"]))')
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
-          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination "id=$DEVICE" -resultBundlePath build/ios-tests.xcresult CODE_SIGNING_ALLOWED=NO
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination "id=$DEVICE" -resultBundlePath build/ios-tests.xcresult -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
           xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
           xcrun simctl launch "$DEVICE" net.aerya.scrobr
           sleep 5
           xcrun simctl io "$DEVICE" screenshot build/ios-launch.png
+      - name: Native test summary
+        if: always()
+        run: |
+          if [ -d build/ios-tests.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path build/ios-tests.xcresult
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -111,7 +119,7 @@ jobs:
           cat > /tmp/release-notes.md <<'NOTES'
           Portage iOS de Scrobr, application originale de driftywinds, sous licence AGPL-3.0.
 
-          IPA ARM64 non signé pour AltStore Classic, SideStore et Sideloadly. Aucun abonnement Apple Developer payant requis. La signature et son renouvellement sont effectués par l'outil d'installation avec votre identifiant Apple.
+          IPA ARM64 sans signature Apple pour AltStore Classic, SideStore et Sideloadly. Aucun abonnement Apple Developer payant requis. La signature et son renouvellement sont effectués par l'outil d'installation avec votre identifiant Apple.
 
           Tests Flutter, tests natifs et lancement sur simulateur exécutés par la CI macOS. Les permissions matérielles, le sideloading et les tâches en arrière-plan nécessitent encore une vérification sur un iPhone réel.
 
