@@ -436,6 +436,10 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
             schedule[id] = ["release": entry["release_date"] as? String ?? "", "at": at.timeIntervalSince1970]
             count += 1
+            if !notificationsEnabled {
+                center.removeAllPendingNotificationRequests()
+                return 0
+            }
         }
         let validKeys = Set(entries().compactMap { $0["key"] as? String })
         prefs.set(schedule.filter { validKeys.contains($0.key) }, forKey: "scrobr.ios.lastSchedule")
@@ -555,7 +559,23 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         // Keep the cache bounded and preserve the source of each existing entry.
         cache = cache.filter { Date().timeIntervalSince1970 - ($0.value["at"] as? Double ?? 0) < 7 * 86400 }
         prefs.set(cache, forKey: "scrobr.ios.tvmaze")
-        prefs.set(try? JSONSerialization.data(withJSONObject: all), forKey: "scrobr.ios.entries")
+        // An account switch or a newer calendar may have arrived while networking.
+        // Only enrich rows that still exist with the same date; never resurrect old rows.
+        let resolved = Dictionary(uniqueKeysWithValues: all.compactMap { row -> (String, [String: Any])? in
+            guard let id = row["key"] as? String else { return nil }
+            return (id, row)
+        })
+        let current = entries().map { row -> [String: Any] in
+            guard let id = row["key"] as? String, let updated = resolved[id],
+                  row["release_date"] as? String == updated["release_date"] as? String,
+                  parseInstant(row["exact_at"] as? String) == nil,
+                  let stamp = updated["exact_at"] as? String else { return row }
+            var enriched = row
+            enriched["exact_at"] = stamp
+            enriched["exact_source"] = updated["exact_source"]
+            return enriched
+        }
+        prefs.set(try? JSONSerialization.data(withJSONObject: current), forKey: "scrobr.ios.entries")
     }
     private func publicJSON(_ url: String) async throws -> Any {
         try await Task.sleep(nanoseconds: 350_000_000)
