@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -46,7 +48,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Edit list'),
+          title: Text(tr("Edit list")),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -54,34 +56,40 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                 TextField(
                   controller: name,
                   readOnly: isWatchlist,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(labelText: tr("Name")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: description,
-                  decoration: const InputDecoration(labelText: 'Description'),
+                  decoration: InputDecoration(labelText: tr("Description")),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: privacy,
-                  items: const [
-                    DropdownMenuItem(value: 'private', child: Text('Private')),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'private',
+                      child: Text(tr("Private")),
+                    ),
                     DropdownMenuItem(
                       value: 'friends_only',
-                      child: Text('Friends only'),
+                      child: Text(tr("Friends only")),
                     ),
-                    DropdownMenuItem(value: 'public', child: Text('Public')),
+                    DropdownMenuItem(
+                      value: 'public',
+                      child: Text(tr("Public")),
+                    ),
                   ],
                   onChanged: isWatchlist
                       ? null
                       : (v) => setState(() => privacy = v ?? 'private'),
-                  decoration: const InputDecoration(labelText: 'Privacy'),
+                  decoration: InputDecoration(labelText: tr("Privacy")),
                 ),
                 if (isWatchlist)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'The watchlist is always private.',
+                      tr("The watchlist is always private."),
                       style: TextStyle(fontSize: 12, color: kMuted),
                     ),
                   ),
@@ -91,11 +99,11 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save'),
+              child: Text(tr("Save")),
             ),
           ],
         ),
@@ -119,7 +127,9 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update list: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not update list: {0}", [friendlyError(e)])),
+          ),
         );
       }
     } finally {
@@ -132,15 +142,15 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete list?'),
+        title: Text(tr("Delete list?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr("Delete")),
           ),
         ],
       ),
@@ -152,7 +162,9 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete list: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not delete list: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -166,7 +178,9 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not remove item: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not remove item: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -174,12 +188,13 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('List'),
+        title: Text(tr("List")),
         actions: [
           PopupMenuButton<ListSort>(
-            tooltip: 'Sort list',
+            tooltip: tr("Sort list"),
             icon: const Icon(Icons.sort_rounded),
             onSelected: (value) {
               final app = ScrobScope.of(context);
@@ -223,11 +238,11 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit list')),
+                  PopupMenuItem(value: 'edit', child: Text(tr("Edit list"))),
                   if (!list.b('is_watchlist'))
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'delete',
-                      child: Text('Delete list'),
+                      child: Text(tr("Delete list")),
                     ),
                 ],
               );
@@ -286,16 +301,20 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                       ],
                       const SizedBox(height: 6),
                       Text(
-                        '${list.i('item_count') ?? items.length} items · ${list.s('privacy_level') ?? ''} · ${_sort.label}',
+                        tr("{0} items · {1} · {2}", [
+                          list.i('item_count') ?? items.length,
+                          list.s('privacy_level') ?? '',
+                          _sort.label,
+                        ]),
                         style: const TextStyle(fontSize: 11, color: kMuted),
                       ),
                     ],
                   ),
                 ),
                 if (items.isEmpty)
-                  const EmptyState(
-                    title: 'This list is empty',
-                    body: 'Open a movie or show and use "Add to list".',
+                  EmptyState(
+                    title: tr("This list is empty"),
+                    body: tr("Open a movie or show and use \"Add to list\"."),
                   )
                 else
                   GridView.builder(
@@ -338,16 +357,16 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove from list?'),
+        title: Text(tr("Remove from list?")),
         content: Text(asMap(entry['media']).s('title') ?? ''),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(tr("Remove")),
           ),
         ],
       ),

@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -49,17 +51,19 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
 
   String _status(AppState app) {
     if (app.watchSyncing) {
-      return 'Sending ${app.watchSending.length} action'
-          '${app.watchSending.length == 1 ? '' : 's'}…';
+      return tr("Sending {0} action{1}…", [
+        app.watchSending.length,
+        app.watchSending.length == 1 ? '' : 's',
+      ]);
     }
     if (app.watchPendingCount > 0) {
       final at = app.watchFlushAt;
-      if (at == null) return 'Waiting to send';
+      if (at == null) return tr("Waiting to send");
       final seconds = at.difference(DateTime.now()).inSeconds.clamp(0, 5);
-      return 'Waiting ${seconds}s for more changes';
+      return tr("Waiting {0}s for more changes", [seconds]);
     }
-    if (app.watchSyncError != null) return 'Last sync failed';
-    return 'Up to date';
+    if (app.watchSyncError != null) return tr("Last sync failed");
+    return tr("Up to date");
   }
 
   IconData _statusIcon(AppState app) {
@@ -71,6 +75,7 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return AnimatedBuilder(
       animation: widget.app,
       builder: (context, _) {
@@ -91,7 +96,7 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Sync status',
+                        tr("Sync status"),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -132,7 +137,9 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                       TextButton(
                         onPressed: app.flushWatchQueue,
                         child: Text(
-                          app.watchSyncError == null ? 'Send now' : 'Retry',
+                          app.watchSyncError == null
+                              ? tr("Send now")
+                              : tr("Retry"),
                         ),
                       ),
                   ],
@@ -159,12 +166,12 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
                   children: [
                     if (sending.isNotEmpty) ...[
-                      const _SyncSection('Sending'),
+                      _SyncSection(tr("Sending")),
                       for (final action in sending)
                         _ActionRow(action: action, icon: Icons.sync_rounded),
                     ],
                     if (waiting.isNotEmpty) ...[
-                      const _SyncSection('Waiting in queue'),
+                      _SyncSection(tr("Waiting in queue")),
                       for (final action in waiting)
                         _ActionRow(
                           action: action,
@@ -172,16 +179,25 @@ class _WatchSyncSheetState extends State<WatchSyncSheet> {
                         ),
                     ],
                     if (active.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(bottom: 14),
                         child: Text(
-                          'No actions queued.',
+                          tr("No actions queued."),
                           style: TextStyle(fontSize: 12, color: kMuted),
                         ),
                       ),
                     if (app.lastWatchBatch.isNotEmpty) ...[
                       _SyncSection(
-                        'Last batch · ${app.lastWatchSyncAt == null ? '—' : fmtDateTime(app.lastWatchSyncAt!.toUtc().toIso8601String(), use24h: true)}',
+                        tr("Last batch · {0}", [
+                          app.lastWatchSyncAt == null
+                              ? '—'
+                              : fmtDateTime(
+                                  app.lastWatchSyncAt!
+                                      .toUtc()
+                                      .toIso8601String(),
+                                  use24h: true,
+                                ),
+                        ]),
                       ),
                       for (final action in app.lastWatchBatch)
                         _ActionRow(
@@ -245,7 +261,7 @@ class _ActionRow extends StatelessWidget {
             style: const TextStyle(fontSize: 12.5),
           ),
         ),
-        const Text('Watched', style: TextStyle(fontSize: 10, color: kMuted)),
+        Text(tr("Watched"), style: TextStyle(fontSize: 10, color: kMuted)),
       ],
     ),
   );

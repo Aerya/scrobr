@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,6 +60,7 @@ class _UpNextTileState extends State<UpNextTile> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final total = widget.total;
     final watched = widget.watched;
     final left = total != null && watched != null ? total - watched : null;
@@ -69,7 +72,7 @@ class _UpNextTileState extends State<UpNextTile> {
 
     return Semantics(
       button: true,
-      label: '${widget.title}. Open next episode',
+      label: tr("{0}. Open next episode", [widget.title]),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -163,8 +166,12 @@ class _UpNextTileState extends State<UpNextTile> {
                       if (total != null && watched != null) ...[
                         Text(
                           left == null
-                              ? '$watched / $total episodes'
-                              : '$watched / $total episodes · $left left',
+                              ? tr("{0} / {1} episodes", [watched, total])
+                              : tr("{0} / {1} episodes · {2} left", [
+                                  watched,
+                                  total,
+                                  left,
+                                ]),
                           style: const TextStyle(fontSize: 11, color: kMuted),
                         ),
                         const SizedBox(height: 5),
@@ -181,7 +188,7 @@ class _UpNextTileState extends State<UpNextTile> {
                       width: 48,
                       height: 48,
                       child: Tooltip(
-                        message: 'Mark watched',
+                        message: tr("Mark watched"),
                         child: OutlinedButton(
                           onPressed: (_busy || widget.loading) ? null : _check,
                           style: OutlinedButton.styleFrom(

@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -138,7 +140,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not refresh calendar: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not refresh calendar: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -149,9 +153,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calendar'),
+        title: Text(tr("Calendar")),
         actions: [
           IconButton(
             onPressed: _refreshing ? null : _refresh,
@@ -181,7 +186,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             );
           }
           if (data == null) {
-            return const EmptyState(title: 'Nothing airing');
+            return EmptyState(title: tr("Nothing airing"));
           }
           final calendar = asMap(data['calendar']);
           final entries = calendar.maps('entries');
@@ -189,10 +194,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
             return Column(
               children: [
                 _daysControl(app),
-                const Expanded(
+                Expanded(
                   child: EmptyState(
-                    title: 'Nothing airing',
-                    body: 'Collect or follow a show, or mark an episode watched, and its upcoming episodes will appear here.',
+                    title: tr("Nothing airing"),
+                    body: tr(
+                      "Collect or follow a show, or mark an episode watched, and its upcoming episodes will appear here.",
+                    ),
                     icon: Icons.calendar_month_outlined,
                   ),
                 ),
@@ -201,7 +208,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           }
           final grouped = <String, List<Map<String, dynamic>>>{};
           for (final entry in entries) {
-            final date = entry.s('air_date') ?? 'Unknown';
+            final date = entry.s('air_date') ?? tr("Unknown");
             grouped.putIfAbsent(date, () => []).add(entry);
           }
           final dates = grouped.keys.toList()..sort();
@@ -217,7 +224,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Text(
-                    'Next ${app.calendarDays} days · ${entries.length} items',
+                    tr("Next {0} days · {1} items", [
+                      app.calendarDays,
+                      entries.length,
+                    ]),
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ),
@@ -271,6 +281,7 @@ class _CalendarShowGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.read(context);
     final first = episodes.first;
     final poster = app.imageUrl(first.s('poster_path'), size: 'w185');
@@ -337,9 +348,9 @@ class _CalendarShowGroup extends StatelessWidget {
                           if (entry.b('following'))
                             const _FollowingBadge()
                           else if (entry.b('watched'))
-                            const TagChip(label: 'Watched')
+                            TagChip(label: tr("Watched"))
                           else if (entry.b('collected'))
-                            const TagChip(label: 'Collected'),
+                            TagChip(label: tr("Collected")),
                         ],
                       ),
                     ),
@@ -361,6 +372,7 @@ class _CalendarMovieGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.read(context);
     final tmdbId = entry.i('tmdb_id');
     final poster = app.imageUrl(entry.s('poster_path'), size: 'w185');
@@ -395,8 +407,8 @@ class _CalendarMovieGroup extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  const Text(
-                    'Movie release',
+                  Text(
+                    tr("Movie release"),
                     style: TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ],
@@ -449,6 +461,7 @@ class _DateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final d = parsed;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
@@ -478,7 +491,7 @@ class _DateHeader extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _months[d.month - 1],
+                        tr(_months[d.month - 1]),
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
@@ -497,7 +510,7 @@ class _DateHeader extends StatelessWidget {
                 Text(
                   d == null
                       ? raw
-                      : (isToday ? 'Today' : _weekdays[d.weekday - 1]),
+                      : (isToday ? tr("Today") : tr(_weekdays[d.weekday - 1])),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -524,8 +537,9 @@ class _FollowingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Semantics(
-      label: 'You follow this title',
+      label: tr("You follow this title"),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -543,7 +557,7 @@ class _FollowingBadge extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              'Following',
+              tr("Following"),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,

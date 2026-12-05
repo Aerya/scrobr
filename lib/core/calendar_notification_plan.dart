@@ -1,3 +1,4 @@
+import '../l10n/strings.dart';
 import 'format.dart';
 
 /// Minutes after local midnight used when Scrob only gives a release date.
@@ -173,7 +174,7 @@ CalendarNotificationPlanEntry? calendarNotificationEntryFor(
   if (title.trim().isEmpty) return null;
 
   final subtitle = mediaType == 'movie'
-      ? 'Movie release'
+      ? tr("Movie release")
       : _episodeSubtitle(season, episode, episodeName);
 
   final exactAt =
@@ -203,7 +204,7 @@ String _episodeSubtitle(int? season, int? episode, String name) {
   if (code.isNotEmpty && name.isNotEmpty) return '$code · $name';
   if (code.isNotEmpty) return code;
   if (name.isNotEmpty) return name;
-  return 'New episode';
+  return tr("New episode");
 }
 
 String? _releaseDate(String? raw) {

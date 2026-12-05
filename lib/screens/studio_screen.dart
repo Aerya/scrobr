@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -96,11 +98,13 @@ class _StudioScreenState extends State<StudioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final header = _header;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          header?.s('name') ?? (widget.isNetwork ? 'Network' : 'Studio'),
+          header?.s('name') ??
+              (widget.isNetwork ? tr("Network") : tr("Studio")),
         ),
       ),
       body: _items.isEmpty && _loading
@@ -150,6 +154,7 @@ class _StudioHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final logo = app.imageUrl(header.s('logo_path'), size: 'w185');
     return Padding(
@@ -199,10 +204,7 @@ class _StudioHeader extends StatelessWidget {
                       Uri.parse(header.s('homepage')!),
                       mode: LaunchMode.externalApplication,
                     ),
-                    child: const Text(
-                      'Homepage',
-                      style: TextStyle(fontSize: 11),
-                    ),
+                    child: Text(tr("Homepage"), style: TextStyle(fontSize: 11)),
                   ),
               ],
             ),

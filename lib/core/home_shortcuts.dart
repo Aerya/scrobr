@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 const defaultHomeShortcutIds = [
   'lists',
   'calendar',
@@ -14,7 +16,7 @@ const homeShortcutLabels = {
   'requests': 'Requests',
 };
 
-String homeShortcutLabel(String id) => homeShortcutLabels[id] ?? id;
+String homeShortcutLabel(String id) => tr(homeShortcutLabels[id] ?? id);
 
 /// Keeps known ids in the saved order, then appends any newly added ones.
 List<String> normalizeHomeShortcutOrder(Object? raw) {

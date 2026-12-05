@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -12,7 +14,7 @@ class AppTime {
 
   static String? get zoneId => _zoneId;
 
-  static String get label => _zoneId ?? 'Phone time zone';
+  static String get label => _zoneId ?? tr("Phone time zone");
 
   static void initialize(String? zoneId) {
     _zoneId = isValidZone(zoneId) ? zoneId : null;
