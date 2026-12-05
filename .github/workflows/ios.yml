@@ -134,7 +134,6 @@ jobs:
             git switch -C altstore origin/altstore
           else
             git switch --orphan altstore
-            git rm -rf .
           fi
           cp /tmp/altstore.json altstore.json
           git config user.name 'github-actions[bot]'
