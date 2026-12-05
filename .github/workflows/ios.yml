@@ -1,0 +1,45 @@
+name: iOS
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Build unsigned ARM64 app
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - name: Package IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          lipo -verify_arch arm64 build/ipa/Payload/Runner.app/Runner
+          cd build/ipa
+          zip -qry Scrobr.ipa Payload
+          shasum -a 256 Scrobr.ipa > Scrobr.ipa.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scrobr-ios-unsigned
+          path: |
+            build/ipa/Scrobr.ipa
+            build/ipa/Scrobr.ipa.sha256
+          if-no-files-found: error
