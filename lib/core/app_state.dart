@@ -188,6 +188,7 @@ class AppState extends ChangeNotifier {
     _apiCache = ApiCache(_prefs, currentAccountKey);
     // Cached prefs/session make the first frame useful immediately. The
     // network refresh runs in the background instead of blocking startup.
+    await CalendarNotifications.setLanguage(languageCode);
     initialized = true;
     notifyListeners();
     if (hasServer && token != null && token!.isNotEmpty) {
@@ -825,6 +826,7 @@ class AppState extends ChangeNotifier {
       WidgetsBinding.instance.platformDispatcher.locale.languageCode,
     );
     await _prefs.setString(_kLanguage, code);
+    await CalendarNotifications.setLanguage(code);
     notifyListeners();
   }
 

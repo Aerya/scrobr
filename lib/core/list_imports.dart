@@ -62,6 +62,6 @@ String listImportSummary(Map<String, dynamic> job) {
   final skipped = job.i('skipped') ?? 0;
   return tr("Imported {0} item(s){1}", [
     added,
-    skipped > 0 ? ', skipped $skipped' : '',
+    skipped > 0 ? tr(", skipped {0}", [skipped]) : '',
   ]);
 }

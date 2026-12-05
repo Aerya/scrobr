@@ -316,7 +316,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
       _reload();
       showSnack(
         context,
-        tr("{0} {1} episode(s)", [watched ? 'Marked' : 'Unmarked', changed]),
+        tr("{0} {1} episode(s)", [
+          watched ? tr('Marked') : tr('Unmarked'),
+          changed,
+        ]),
       );
     } catch (e) {
       showSnack(

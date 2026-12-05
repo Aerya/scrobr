@@ -196,6 +196,10 @@ class CalendarNotifications {
     }
   }
 
+  static Future<void> setLanguage(String language) async {
+    await _invoke<void>('setLanguage', {'language': language});
+  }
+
   static Future<bool> setEnabled(bool enabled) async {
     CalendarNotificationDebugLog.add('setEnabled', enabled);
     final granted = await _invoke<bool>('setEnabled', {'enabled': enabled});

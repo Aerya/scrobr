@@ -32,6 +32,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
         private fun build(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.calendar_widget)
+            views.setTextViewText(R.id.widget_heading, AppLanguage.text(context, "SCROBR · NEXT UP", "SCROBR · À VENIR"))
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                 .format(System.currentTimeMillis())
             val next = CalendarNotificationStore.entries(context)
@@ -47,21 +48,21 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, pending)
             if (next == null) {
-                views.setTextViewText(R.id.widget_title, "Nothing coming up")
-                views.setTextViewText(R.id.widget_subtitle, "Follow a show or movie to see it here")
+                views.setTextViewText(R.id.widget_title, AppLanguage.text(context, "Nothing coming up", "Aucune sortie à venir"))
+                views.setTextViewText(R.id.widget_subtitle, AppLanguage.text(context, "Follow a show or movie to see it here", "Suivez une série ou un film pour le voir ici"))
                 views.setTextViewText(R.id.widget_date, "")
                 return views
             }
             val date = runCatching {
                 val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                     .parse(next.releaseDate)
-                SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(parsed!!)
+                SimpleDateFormat("EEE, d MMM", AppLanguage.locale(context)).format(parsed!!)
             }.getOrDefault(next.releaseDate)
-            val subtitle = next.subtitle.ifBlank {
+            val subtitle = (if (next.isMovie && next.subtitle == "Movie release") AppLanguage.text(context, "Movie release", "Sortie du film") else next.subtitle).ifBlank {
                 if (next.mediaType == "episode") {
                     "S${next.seasonNumber ?: "?"}E${next.episodeNumber ?: "?"}"
                 } else {
-                    "Movie"
+                    AppLanguage.text(context, "Movie", "Film")
                 }
             }
             views.setTextViewText(R.id.widget_title, next.title)
