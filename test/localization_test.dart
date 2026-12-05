@@ -48,7 +48,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final state = AppState();
-    await state.init();
+    await tester.runAsync(state.init);
     await tester.pumpWidget(ScrobApp(state: state));
     await tester.pumpAndSettle();
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -57,15 +57,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Keep my draft');
-    await state.setLanguage('fr');
+    await tester.runAsync(() => state.setLanguage('fr'));
     await tester.pumpAndSettle();
     expect(find.text('Paramètres'), findsOneWidget);
     expect(find.text('Keep my draft'), findsOneWidget);
     expect(navigator.canPop(), isTrue);
     final restored = AppState();
-    await restored.init();
+    await tester.runAsync(restored.init);
     expect(restored.languageCode, 'fr');
-    await state.setLanguage('en');
+    await tester.runAsync(() => state.setLanguage('en'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Keep my draft'), findsOneWidget);

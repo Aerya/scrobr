@@ -1075,6 +1075,18 @@ class _SettingsScreenState extends State<SettingsScreen>
               value: app.showLibraryTab,
               onChanged: (v) => app.setShowLibraryTab(v),
             ),
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(tr("App language")),
+              subtitle: Text(
+                app.languageCode == 'fr'
+                    ? 'Français'
+                    : app.languageCode == 'en'
+                    ? 'English'
+                    : tr("System language"),
+              ),
+              onTap: _chooseLanguage,
+            ),
             _tvmazeDiscoveryTile(app),
             _Section(tr("Notifications")),
             ..._notificationTiles(app),
