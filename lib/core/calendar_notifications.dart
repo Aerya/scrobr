@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 import 'calendar_notification_plan.dart';
 import 'format.dart';
@@ -128,7 +129,11 @@ class CalendarNotificationStatus {
   }
 
   String get exactAlarmLabel {
-    if (!exactAlarmRequired) return 'Not needed on this Android version';
+    if (!exactAlarmRequired) {
+      return defaultTargetPlatform == TargetPlatform.iOS
+          ? 'Managed by iOS'
+          : 'Not needed on this Android version';
+    }
     return exactAlarmAllowed ? 'Allowed' : 'Not allowed — alarms may be late';
   }
 

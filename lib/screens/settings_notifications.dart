@@ -63,7 +63,7 @@ mixin _SettingsNotificationTiles on State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Enabled, but Android has not allowed notifications. '
+            'Enabled, but the system has not allowed notifications. '
             'Use the test lab to check and fix the permission.',
           ),
         ),

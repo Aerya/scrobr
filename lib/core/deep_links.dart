@@ -34,12 +34,13 @@ class DeepLinkTarget {
 
 DeepLinkTarget? parseDeepLink(String raw) {
   final uri = Uri.tryParse(raw.trim());
-  if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+  if (uri == null || !const ['http', 'https', 'scrobr'].contains(uri.scheme)) {
     return null;
   }
-  final segments = uri.pathSegments
-      .where((segment) => segment.isNotEmpty)
-      .toList(growable: false);
+  final segments = [
+    if (uri.scheme == 'scrobr' && uri.host.isNotEmpty) uri.host,
+    ...uri.pathSegments,
+  ].where((segment) => segment.isNotEmpty).toList(growable: false);
   if (segments.length < 2) return null;
 
   final kind = segments[0].toLowerCase();

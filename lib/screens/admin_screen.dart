@@ -160,6 +160,12 @@ class _AdminScreenState extends State<AdminScreen>
       if (!mounted) return;
       await SharePlus.instance.share(
         ShareParams(
+          sharePositionOrigin: Rect.fromLTWH(
+            0,
+            0,
+            MediaQuery.sizeOf(context).width,
+            1,
+          ),
           files: [XFile(file.path, mimeType: 'application/octet-stream')],
           subject: 'Scrob database backup',
         ),

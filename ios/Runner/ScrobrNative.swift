@@ -110,7 +110,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         guard status == errSecSuccess else { throw error("Keychain unavailable (\(status))") }
         return (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
     }
-    private func secure(_ method: String, _ args: [String: Any], _ result: @escaping FlutterResult) {
+    func secure(_ method: String, _ args: [String: Any], _ result: @escaping FlutterResult) {
         guard let name = args["key"] as? String else { failure(result, error("Missing key")); return }
         do {
             let query = secureQuery(name)
@@ -118,6 +118,11 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             case "get": result(try readSecret(name)); return
             case "remove":
                 let status = SecItemDelete(query as CFDictionary)
+                if name == "active_token" || name == "active_api_key" {
+                    center.removeAllPendingNotificationRequests()
+                    prefs.removeObject(forKey: "scrobr.ios.entries")
+                    prefs.removeObject(forKey: "scrobr.ios.lastSchedule")
+                }
                 guard status == errSecSuccess || status == errSecItemNotFound else { throw error("Keychain error (\(status))") }
             case "set":
                 guard let value = args["value"] as? String else { throw error("Missing value") }
@@ -220,7 +225,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         prefs.set(error.localizedDescription, forKey: key("scrobr_backup_last_error"))
         log("Backup failed: \(error.localizedDescription)")
     }
-    private func backup() async throws {
+    @MainActor private func backup() async throws {
         // Calls enter on the main actor through the channel or BGTask callback.
         guard !backupRunning else { throw error("A backup is already running") }
         backupRunning = true
@@ -240,7 +245,8 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         NSFileCoordinator().coordinate(writingItemAt: file, options: [], error: &coordinationError) { target in
             do { try bytes.write(to: target, options: .atomic) } catch { writeError = error }
         }
-        if let error = coordinationError ?? writeError as NSError? { throw error }
+        if let error = coordinationError { throw error }
+        if let error = writeError { throw error }
         let keep = max(1, min(100, integer("scrobr_backup_keep", 7)))
         let backups = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isRegularFileKey])
             .filter { $0.lastPathComponent.hasPrefix("scrobr-backup-") && $0.pathExtension == "bak" && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
@@ -255,7 +261,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
     private var fallbackMinutes: Int { max(0, min(1439, integer("scrobr_notification_minutes", 540))) }
     private var notificationCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = string("scrobr_time_zone").flatMap(TimeZone.init(identifier:)) ?? .current
+        calendar.timeZone = .current
         return calendar
     }
     private func authorized() async -> Bool {
@@ -313,7 +319,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
                         "fallback_minutes": fallbackMinutes, "exact_episode_times": bool("scrobr_notification_exact", true),
                         "time_zone": notificationCalendar.timeZone.identifier, "scheduled_count": upcoming.count,
                         "last_sync_at": prefs.object(forKey: "scrobr.ios.lastSync") ?? NSNull(),
-                        "last_error": prefs.string(forKey: "scrobr.ios.notificationError") ?? NSNull() as Any,
+                        "last_error": (prefs.string(forKey: "scrobr.ios.notificationError") as Any?) ?? NSNull(),
                         "needs_sign_in": token == nil && apiKey == nil, "upcoming": upcoming,
                         "channel_importance": allowed ? 3 : 0, "battery_optimizations_ignored": true,
                         "now": Date().timeIntervalSince1970 * 1000])
@@ -340,7 +346,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             } catch { recordNotificationError(error); failure(result, error) }
         }
     }
-    private func parseInstant(_ value: String?) -> Date? {
+    func parseInstant(_ value: String?) -> Date? {
         guard var value = value, value.count > 10 else { return nil }
         if !value.hasSuffix("Z") && value.range(of: "[+-][0-9]{2}:?[0-9]{2}$", options: .regularExpression) == nil { value += "Z" }
         let formatter = ISO8601DateFormatter()
@@ -349,7 +355,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         formatter.formatOptions = [.withInternetDateTime]
         return formatter.date(from: value)
     }
-    private func effectiveDate(_ entry: [String: Any]) -> Date? {
+    func effectiveDate(_ entry: [String: Any]) -> Date? {
         if let instant = parseInstant(entry["exact_at"] as? String) { return instant }
         guard let date = entry["release_date"] as? String else { return nil }
         let parts = date.prefix(10).split(separator: "-").compactMap { Int($0) }
@@ -394,14 +400,26 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { !$0.identifier.hasPrefix("test:") }.map(\.identifier))
         guard notificationsEnabled, await authorized() else { return 0 }
         let now = Date()
+        let previous = prefs.dictionary(forKey: "scrobr.ios.lastSchedule") ?? [:]
         let planned = entries().compactMap { entry -> (String, Date, [String: Any])? in
-            guard let id = entry["key"] as? String, let at = effectiveDate(entry), at > now else { return nil }
+            guard let id = entry["key"] as? String, var at = effectiveDate(entry) else { return nil }
+            if at <= now {
+                guard parseInstant(entry["exact_at"] as? String) == nil,
+                      notificationCalendar.isDate(at, inSameDayAs: now) else { return nil }
+                if let old = previous[id] as? [String: Any],
+                   old["release"] as? String == entry["release_date"] as? String,
+                   let stamp = old["at"] as? Double {
+                    guard stamp > now.timeIntervalSince1970 else { return nil }
+                    at = Date(timeIntervalSince1970: stamp)
+                } else { at = now.addingTimeInterval(2) }
+            }
             let movie = entry["media_type"] as? String == "movie"
             guard bool(movie ? "scrobr_notify_movies" : "scrobr_notify_shows", true) else { return nil }
             return (id, at, entry)
         }.sorted { $0.1 < $1.1 }
         // iOS accepts at most 64 pending local notifications; reserve four slots for tests.
         var count = 0
+        var schedule = previous
         for (id, at, entry) in planned.prefix(60) {
             let content = UNMutableNotificationContent()
             content.title = entry["title"] as? String ?? "Scrobr"
@@ -415,8 +433,11 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             let components = notificationCalendar.dateComponents([.timeZone, .year, .month, .day, .hour, .minute, .second], from: at)
             try await center.add(UNNotificationRequest(identifier: id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+            schedule[id] = ["release": entry["release_date"] as? String ?? "", "at": at.timeIntervalSince1970]
             count += 1
         }
+        let validKeys = Set(entries().compactMap { $0["key"] as? String })
+        prefs.set(schedule.filter { validKeys.contains($0.key) }, forKey: "scrobr.ios.lastSchedule")
         log("Scheduled \(count) notifications; pending limit 60 plus test slots")
         return count
     }

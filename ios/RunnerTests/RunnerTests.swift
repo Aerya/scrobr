@@ -1,13 +1,47 @@
-import Flutter
-import Testing
-import UIKit
+import XCTest
+@testable import Runner
 
-struct RunnerTests {
-
-  func testExample() {
-    // If you add code to the Runner application, consider adding tests here.
-    // See https://developer.apple.com/xcode/swift-testing/ for more information about using
-    // Swift Testing.
+final class RunnerTests: XCTestCase {
+  func testDateOnlyIsNotAnInstant() {
+    XCTAssertNil(ScrobrNative.shared.parseInstant("2026-12-05"))
+    XCTAssertNil(ScrobrNative.shared.parseInstant("invalid"))
   }
 
+  func testServerTimestampWithoutZoneIsUTC() {
+    let native = ScrobrNative.shared
+    XCTAssertEqual(native.parseInstant("2026-12-05T12:30:00"),
+                   native.parseInstant("2026-12-05T12:30:00Z"))
+    XCTAssertEqual(native.parseInstant("2026-12-05T13:30:00+01:00"),
+                   native.parseInstant("2026-12-05T12:30:00.000Z"))
+    XCTAssertNotNil(native.parseInstant("2026-12-05T12:30:00.123456Z"))
+  }
+
+  func testExactTimeWinsOverDateFallback() {
+    let native = ScrobrNative.shared
+    let entry: [String: Any] = ["release_date": "2026-12-05", "exact_at": "2026-12-06T01:00:00Z"]
+    XCTAssertEqual(native.effectiveDate(entry), native.parseInstant("2026-12-06T01:00:00Z"))
+    XCTAssertNil(native.effectiveDate(["release_date": "invalid"]))
+  }
+
+  @MainActor func testKeychainRoundTripUpdateAndDelete() async {
+    let native = ScrobrNative.shared
+    let key = "test-" + UUID().uuidString
+    func call(_ method: String, _ args: [String: Any]) async -> Any? {
+      await withCheckedContinuation { continuation in
+        native.secure(method, args) { continuation.resume(returning: $0) }
+      }
+    }
+    let first = await call("set", ["key": key, "value": "first"])
+    XCTAssertNil(first)
+    let read = await call("get", ["key": key])
+    XCTAssertEqual(read as? String, "first")
+    let update = await call("set", ["key": key, "value": "second"])
+    XCTAssertNil(update)
+    let updated = await call("get", ["key": key])
+    XCTAssertEqual(updated as? String, "second")
+    let deleted = await call("remove", ["key": key])
+    XCTAssertNil(deleted)
+    let missing = await call("get", ["key": key])
+    XCTAssertNil(missing)
+  }
 }

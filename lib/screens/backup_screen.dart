@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -126,7 +127,12 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(() => _busy = true);
     try {
       await BackupService.backupNow();
-      _snack('Backup queued');
+      await _prefs?.reload();
+      _snack(
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? 'Backup saved'
+            : 'Backup queued',
+      );
     } catch (e) {
       _snack('Could not start backup: ${_shortError(e)}');
     } finally {
@@ -192,8 +198,10 @@ class _BackupScreenState extends State<BackupScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.schedule_rounded),
                     title: const Text('Run at'),
-                    subtitle: const Text(
-                      'WorkManager may delay the run while the device sleeps',
+                    subtitle: Text(
+                      defaultTargetPlatform == TargetPlatform.iOS
+                          ? 'iOS chooses when background work runs; this time is a preference'
+                          : 'WorkManager may delay the run while the device sleeps',
                     ),
                     trailing: Text(
                       TimeOfDay(hour: _hour, minute: _minute).format(context),

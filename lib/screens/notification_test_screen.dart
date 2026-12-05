@@ -145,7 +145,16 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
   Future<void> _shareLogs() async {
     final text = _diagnosticText();
     await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'Scrobr release notification debug log'),
+      ShareParams(
+        text: text,
+        subject: 'Scrobr release notification debug log',
+        sharePositionOrigin: Rect.fromLTWH(
+          0,
+          0,
+          MediaQuery.sizeOf(context).width,
+          1,
+        ),
+      ),
     );
   }
 
@@ -155,7 +164,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
       ..writeln('Scrobr calendar notification diagnostics')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('Feature enabled: ${status.enabled}')
-      ..writeln('Android notification permission: ${status.permissionLabel}')
+      ..writeln('System notification permission: ${status.permissionLabel}')
       ..writeln('Exact alarms: ${status.exactAlarmLabel}')
       ..writeln(
         'Release time for date-only items: '
@@ -226,7 +235,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   _WarningCard(
                     icon: Icons.notifications_off_rounded,
                     text:
-                        'Android is blocking Scrobr notifications. Enable '
+                        'The system is blocking Scrobr notifications. Enable '
                         'them in system settings, then run a test again.',
                     actionLabel: 'Open notification settings',
                     onAction: CalendarNotifications.openNotificationSettings,
@@ -578,7 +587,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                           );
                           if (value && !granted) {
                             _snack(
-                              'Enabled, but Android has not granted the '
+                              'Enabled, but the system has not granted the '
                               'notification permission.',
                             );
                           }

@@ -2,7 +2,7 @@ name: iOS
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'ios-v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -27,7 +27,16 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
       - name: Build unsigned ARM64 app
-        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
+          if [ "$REF_TYPE" = tag ]; then
+            VERSION=$(echo "$REF_NAME" | sed -E 's/^(ios-)?v([0-9]+\.[0-9]+\.[0-9]+).*$/\2/')
+          fi
+          flutter build ios --release --no-codesign --build-name="$VERSION" --build-number="$BUILD_NUMBER"
       - name: Package IPA
         run: |
           mkdir -p build/ipa/Payload
@@ -43,3 +52,77 @@ jobs:
             build/ipa/Scrobr.ipa
             build/ipa/Scrobr.ipa.sha256
           if-no-files-found: error
+      - name: Native tests and simulator launch
+        run: |
+          flutter build ios --simulator --debug
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if "iPhone" in d["name"]))')
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination "id=$DEVICE" -resultBundlePath build/ios-tests.xcresult CODE_SIGNING_ALLOWED=NO
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$DEVICE" net.aerya.scrobr
+          xcrun simctl io "$DEVICE" screenshot build/ios-launch.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ios-test-results
+          path: |
+            build/ios-tests.xcresult
+            build/ios-launch.png
+          if-no-files-found: ignore
+  publish:
+    if: startsWith(github.ref, 'refs/tags/') && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ios-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: scrobr-ios-unsigned
+          path: dist
+      - name: Publish IPA and feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show origin/altstore:altstore.json > /tmp/previous.json 2>/dev/null || echo '{}' > /tmp/previous.json
+          python3 scripts/altstore_source.py dist/Scrobr.ipa --repo "$REPOSITORY" --tag "$RELEASE_TAG" --previous /tmp/previous.json --output dist/altstore.json
+          git archive --format=tar.gz -o dist/Scrobr-source.tar.gz HEAD
+          cat > /tmp/release-notes.md <<'NOTES'
+          Portage iOS de Scrobr, application originale de driftywinds, sous licence AGPL-3.0.
+
+          IPA ARM64 non signé pour AltStore Classic, SideStore et Sideloadly. Aucun abonnement Apple Developer payant requis. La signature et son renouvellement sont effectués par l'outil d'installation avec votre identifiant Apple.
+
+          Tests Flutter, tests natifs et lancement sur simulateur exécutés par la CI macOS. Les permissions matérielles, le sideloading et les tâches en arrière-plan nécessitent encore une vérification sur un iPhone réel.
+
+          iOS choisit l'heure effective des tâches en arrière-plan et limite le nombre de notifications en attente. Le widget Android est conservé sur Android ; cette IPA ne contient pas d'extension de widget iOS.
+          NOTES
+          if ! gh release view "$RELEASE_TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$REPOSITORY" --verify-tag --title "Scrobr iOS $RELEASE_TAG" --notes-file /tmp/release-notes.md
+          fi
+          gh release upload "$RELEASE_TAG" dist/Scrobr.ipa dist/Scrobr.ipa.sha256 dist/Scrobr-source.tar.gz dist/altstore.json --repo "$REPOSITORY" --clobber
+          cp dist/altstore.json /tmp/altstore.json
+          if git show-ref --verify --quiet refs/remotes/origin/altstore; then
+            git switch -C altstore origin/altstore
+          else
+            git switch --orphan altstore
+            git rm -rf .
+          fi
+          cp /tmp/altstore.json altstore.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add altstore.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'release: actualiser la source AltStore et SideStore'
+            git push origin altstore
+          fi

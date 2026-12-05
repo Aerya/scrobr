@@ -241,6 +241,12 @@ class _SettingsScreenState extends State<SettingsScreen>
       if (!mounted) return;
       await SharePlus.instance.share(
         ShareParams(
+          sharePositionOrigin: Rect.fromLTWH(
+            0,
+            0,
+            MediaQuery.sizeOf(context).width,
+            1,
+          ),
           files: [XFile(file.path, mimeType: 'application/zip')],
           subject: 'Scrob data export',
         ),
@@ -992,7 +998,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             ..._notificationTiles(app),
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
-              title: const Text('Scrobr for Android'),
+              title: const Text('Scrobr'),
               subtitle: const Text('API-key session'),
               onTap: () => openAbout(context),
             ),
@@ -1426,7 +1432,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.info_outline_rounded),
-                title: const Text('Scrobr for Android'),
+                title: const Text('Scrobr'),
                 subtitle: Text(app.server),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => openAbout(context),

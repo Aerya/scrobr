@@ -49,7 +49,7 @@ class AboutScreen extends StatelessWidget {
           ),
           _AboutTile(
             icon: Icons.info_outline_rounded,
-            title: 'Android app',
+            title: 'Original app by driftywinds',
             subtitle: 'Version $_version',
           ),
           _AboutTile(
