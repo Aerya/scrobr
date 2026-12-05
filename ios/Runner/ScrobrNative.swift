@@ -443,7 +443,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         for (id, at, entry) in planned.prefix(60) {
             let content = UNMutableNotificationContent()
             content.title = entry["title"] as? String ?? "Scrobr"
-            content.body = entry["subtitle"] as? String ?? WidgetStore.text("New release", "Nouvelle sortie")
+            content.body = displaySubtitle(entry)
             content.sound = .default
             content.userInfo = ["exact": parseInstant(entry["exact_at"] as? String) != nil, "source": entry["origin"] as? String ?? "app"]
             if let tmdb = entry["show_tmdb_id"] as? NSNumber ?? entry["tmdb_id"] as? NSNumber {
@@ -609,6 +609,13 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
         return try JSONSerialization.jsonObject(with: data)
     }
 
+    private func displaySubtitle(_ entry: [String: Any]) -> String {
+        if entry["media_type"] as? String == "movie" {
+            return WidgetStore.text("Movie release", "Sortie du film")
+        }
+        return entry["subtitle"] as? String ?? WidgetStore.text("New release", "Nouvelle sortie")
+    }
+
     private func publishWidget() {
         let releases = entries().compactMap { row -> WidgetRelease? in
             guard let id = row["key"] as? String, let date = effectiveDate(row) else { return nil }
@@ -616,7 +623,7 @@ final class ScrobrNative: NSObject, UIDocumentPickerDelegate, URLSessionTaskDele
             let tmdb = row["show_tmdb_id"] as? Int ?? row["tmdb_id"] as? Int
             let link = tmdb.map { "scrobr://\(movie ? "movie" : "show")/\($0)" } ?? "scrobr://calendar"
             return WidgetRelease(id: id, title: row["title"] as? String ?? "Scrobr",
-                subtitle: row["subtitle"] as? String ?? "", date: date,
+                subtitle: displaySubtitle(row), date: date,
                 exact: parseInstant(row["exact_at"] as? String) != nil, link: link)
         }
         if !WidgetStore.write(releases) { log("Widget shared group unavailable; keep the extension and App Groups when signing") }

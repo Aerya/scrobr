@@ -58,7 +58,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     .parse(next.releaseDate)
                 SimpleDateFormat("EEE, d MMM", AppLanguage.locale(context)).format(parsed!!)
             }.getOrDefault(next.releaseDate)
-            val subtitle = (if (next.isMovie && next.subtitle == "Movie release") AppLanguage.text(context, "Movie release", "Sortie du film") else next.subtitle).ifBlank {
+            val subtitle = (if (next.isMovie) AppLanguage.text(context, "Movie release", "Sortie du film") else next.subtitle).ifBlank {
                 if (next.mediaType == "episode") {
                     "S${next.seasonNumber ?: "?"}E${next.episodeNumber ?: "?"}"
                 } else {

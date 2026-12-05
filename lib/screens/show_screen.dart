@@ -547,7 +547,7 @@ class _ShowBody extends StatelessWidget {
                     if (show.b('request_enabled') && showId != null)
                       _ShowAction(
                         icon: Icons.download_rounded,
-                        label: show.s('request_status') ?? 'Request',
+                        label: show.s('request_status') ?? tr('Request'),
                         onTap: () => _act(
                           context,
                           () => requestMedia(context, {

@@ -10,7 +10,7 @@ L’IPA disponible dans les **[Releases](https://github.com/Aerya/scrobr/release
 
 **Interface disponible en français et en anglais.** Choisissez la langue dans les paramètres de l’application, ou utilisez la langue du système.
 
-Les fiches films et séries permettent aussi d’envoyer une demande lorsque cette fonction est activée sur le serveur Scrob.
+**Demandes de films et de séries, avec prise en charge de Seerr via le serveur Scrob.** Le bouton "Demander" apparaît lorsque les demandes sont activées sur le serveur. Pour les transmettre à [Seerr](https://github.com/seerr-team/seerr), utilisez un serveur Scrob prenant en charge cette intégration et configurez-la côté serveur. Aucune clé Seerr n’est à saisir dans l’application.
 
 Pour la présentation du projet, ses fonctionnalités et sa documentation, consultez le **[README original](https://github.com/driftywinds/scrobr/blob/main/README.md)**.
 

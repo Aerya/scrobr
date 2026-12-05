@@ -10,7 +10,7 @@ The IPA available in **[Releases](https://github.com/Aerya/scrobr/releases)** mu
 
 **The interface is available in English and French.** Choose the language in the app settings, or follow the system language.
 
-Movie and TV show detail pages also support sending requests when enabled on the Scrob server.
+**Movie and TV show requests, with Seerr support through the Scrob server.** The "Request" button appears when requests are enabled on the server. To forward them to [Seerr](https://github.com/seerr-team/seerr), use a Scrob server that supports this integration and configure it on the server. No Seerr API key needs to be entered in the app.
 
 For an introduction to the project, its features and documentation, see the **[original README](https://github.com/driftywinds/scrobr/blob/main/README.md)**.
 
