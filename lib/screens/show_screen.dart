@@ -49,7 +49,9 @@ class _ShowScreenState extends State<ShowScreen> {
   }
 
   void _reload() {
-    setState(() => _future = _load());
+    setState(() {
+      _future = _load();
+    });
   }
 
   @override
