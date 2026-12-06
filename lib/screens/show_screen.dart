@@ -47,7 +47,9 @@ class _ShowScreenState extends State<ShowScreen> {
   }
 
   void _reload() {
-    setState(() => _future = _load());
+    setState(() {
+      _future = _load();
+    });
   }
 
   @override
@@ -510,6 +512,18 @@ class _ShowBody extends StatelessWidget {
                       onTap: () =>
                           _act(context, () => toggleCollect(context, show)),
                     ),
+                    if (show.b('request_enabled') && showId != null)
+                      _ShowAction(
+                        icon: Icons.download_rounded,
+                        label: show.s('request_status') ?? 'Request',
+                        onTap: () => _act(
+                          context,
+                          () => requestMedia(context, {
+                            ...show,
+                            'type': 'series',
+                          }),
+                        ),
+                      ),
                     FollowAction(
                       type: 'series',
                       tmdbId: show.i('tmdb_id'),
