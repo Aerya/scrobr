@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -185,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }),
       ]);
       if (results.every((result) => result == null)) {
-        throw Exception('Could not load your Up Next');
+        throw Exception(tr("Could not load your Up Next"));
       }
       final shows = asMaps(asMap(results[0])['next_up']);
       final progress = asMaps(asMap(results[1])['shows']);
@@ -297,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final current = shows ? _showSort : _movieSort;
     final options = shows ? showSortOptions : movieSortOptions;
     return PopupMenuButton<HomeSort>(
-      tooltip: 'Sort: ${current.label}',
+      tooltip: tr("Sort: {0}", [current.label]),
       onSelected: (value) => _changeSort(value, shows: shows),
       // Showing the current sort means the state is visible, not hidden
       // behind an anonymous icon.
@@ -418,8 +420,8 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _showOverrides[showId] = {
           ...item,
-          'episode_name': 'Could not load next episode',
-          'title': 'Could not load next episode',
+          'episode_name': tr("Could not load next episode"),
+          'title': tr("Could not load next episode"),
           'tmdb_id': null,
           'watched': false,
         };
@@ -527,9 +529,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 5),
-          content: Text('Marked $label as watched'),
+          content: Text(tr("Marked {0} as watched", [label])),
           action: SnackBarAction(
-            label: 'Undo',
+            label: tr("Undo"),
             onPressed: () {
               if (key != null && app.unqueueWatch(key)) {
                 onUndone();
@@ -537,9 +539,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 messenger
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'Already synced. Remove it from History to undo.',
+                        tr("Already synced. Remove it from History to undo."),
                       ),
                     ),
                   );
@@ -552,6 +554,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -570,7 +573,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Search',
+            tooltip: tr("Search"),
             onPressed: () async {
               await openSearch(
                 context,
@@ -581,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.search_rounded),
           ),
           IconButton(
-            tooltip: 'Sync status',
+            tooltip: tr("Sync status"),
             onPressed: () => showWatchSyncSheet(context),
             icon: Badge(
               isLabelVisible: app.watchPendingCount > 0,
@@ -601,13 +604,13 @@ class _HomeScreenState extends State<HomeScreen> {
           // menu only carries what the row doesn't: shortcuts you have hidden
           // (so nothing becomes unreachable) and Settings.
           PopupMenuButton<String>(
-            tooltip: 'More',
+            tooltip: tr("More"),
             onSelected: _openMenu,
             itemBuilder: (_) => [
               for (final id in app.homeShortcutOrder)
                 if (app.hiddenHomeShortcuts.contains(id))
                   PopupMenuItem(value: id, child: Text(homeShortcutLabel(id))),
-              const PopupMenuItem(value: 'settings', child: Text('Settings')),
+              PopupMenuItem(value: 'settings', child: Text(tr("Settings"))),
             ],
           ),
         ],
@@ -635,14 +638,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           SizedBox(
                             width: tabsWidth,
                             child: SegmentedTabs<String>(
-                              segments: const [
+                              segments: [
                                 ButtonSegment(
                                   value: 'shows',
-                                  label: Text('Shows'),
+                                  label: Text(tr("Shows")),
                                 ),
                                 ButtonSegment(
                                   value: 'movies',
-                                  label: Text('Movies'),
+                                  label: Text(tr("Movies")),
                                 ),
                               ],
                               selected: {_tab},
@@ -706,7 +709,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: const Icon(Icons.check_circle_outline_rounded),
               title: Text(
-                isEpisode ? 'Mark episode watched' : 'Mark movie watched',
+                isEpisode
+                    ? tr("Mark episode watched")
+                    : tr("Mark movie watched"),
               ),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -717,13 +722,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
                 showSnack(
                   context,
-                  ok ? 'Queued — syncing shortly' : 'Could not queue this item',
+                  ok
+                      ? tr("Queued — syncing shortly")
+                      : tr("Could not queue this item"),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.playlist_add_rounded),
-              title: const Text('Add to list'),
+              title: Text(tr("Add to list")),
               onTap: () {
                 Navigator.pop(sheetContext);
                 addToListDialog(
@@ -738,7 +745,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ListTile(
                 leading: const Icon(Icons.notifications_active_outlined),
                 title: Text(
-                  isEpisode ? 'Follow this show' : 'Follow this movie',
+                  isEpisode ? tr("Follow this show") : tr("Follow this movie"),
                 ),
                 onTap: () async {
                   Navigator.pop(sheetContext);
@@ -751,15 +758,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       showSnack(
                         context,
                         following
-                            ? 'Added to Following'
-                            : 'Removed from Following',
+                            ? tr("Added to Following")
+                            : tr("Removed from Following"),
                       );
                     }
                   } catch (error) {
                     if (context.mounted) {
                       showSnack(
                         context,
-                        'Could not update Following: ${friendlyError(error)}',
+                        tr("Could not update Following: {0}", [
+                          friendlyError(error),
+                        ]),
                       );
                     }
                   }
@@ -777,8 +786,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (_shows.isEmpty) {
       return _EmptyUpNext(
-        title: 'You are all caught up',
-        body: 'Start a show and its next episode will appear here.',
+        title: tr("You are all caught up"),
+        body: tr("Start a show and its next episode will appear here."),
         icon: Icons.play_circle_outline_rounded,
       );
     }
@@ -798,8 +807,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (visibleShows.isEmpty) {
       return _EmptyUpNext(
-        title: 'You are all caught up',
-        body: 'Queued episodes will sync after a short pause.',
+        title: tr("You are all caught up"),
+        body: tr("Queued episodes will sync after a short pause."),
         icon: Icons.cloud_done_outlined,
       );
     }
@@ -866,8 +875,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
     if (movies.isEmpty) {
       return _EmptyUpNext(
-        title: 'No movies saved',
-        body: 'Add a movie to your watchlist or follow it to see it here.',
+        title: tr("No movies saved"),
+        body: tr("Add a movie to your watchlist or follow it to see it here."),
         icon: Icons.movie_outlined,
       );
     }
@@ -922,6 +931,7 @@ class _SyncErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
@@ -941,8 +951,11 @@ class _SyncErrorBanner extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(
                   count == 1
-                      ? "1 watched item hasn't synced. $message"
-                      : "$count watched items haven't synced. $message",
+                      ? tr("1 watched item hasn't synced. {0}", [message])
+                      : tr("{0} watched items haven't synced. {1}", [
+                          count,
+                          message,
+                        ]),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: kBody),
@@ -950,7 +963,7 @@ class _SyncErrorBanner extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(tr("Retry"))),
         ],
       ),
     );
@@ -960,6 +973,7 @@ class _SyncErrorBanner extends StatelessWidget {
 class _ApiKeyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.all(12),
@@ -972,9 +986,11 @@ class _ApiKeyBanner extends StatelessWidget {
         children: [
           Icon(Icons.key_rounded, size: 16, color: kAccentSoft),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
-              'API-key session: account, comments and admin screens are limited.',
+              tr(
+                "API-key session: account, comments and admin screens are limited.",
+              ),
               style: TextStyle(fontSize: 12, color: kMuted),
             ),
           ),
@@ -997,6 +1013,7 @@ class _EmptyUpNext extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: 54, bottom: 24),
@@ -1006,7 +1023,7 @@ class _EmptyUpNext extends StatelessWidget {
           child: TextButton.icon(
             onPressed: () => pushScreen(context, const DiscoverScreen()),
             icon: const Icon(Icons.explore_outlined),
-            label: const Text('Find something to watch'),
+            label: Text(tr("Find something to watch")),
           ),
         ),
       ],
@@ -1019,6 +1036,7 @@ class _UpNextSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -1069,6 +1087,7 @@ class _Shortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final items = [
       for (final id in app.homeShortcutOrder)

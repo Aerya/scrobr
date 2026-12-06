@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -171,14 +173,14 @@ class TvmazeDiscovery {
     }
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger?.showSnackBar(
-      const SnackBar(content: Text('Finding this title on TMDB…')),
+      SnackBar(content: Text(tr("Finding this title on TMDB…"))),
     );
     final resolved = await _resolve(item);
     messenger?.hideCurrentSnackBar();
     if (!context.mounted) return;
     if (resolved == null) {
       messenger?.showSnackBar(
-        const SnackBar(content: Text('No TMDB match found for this title')),
+        SnackBar(content: Text(tr("No TMDB match found for this title"))),
       );
       return;
     }

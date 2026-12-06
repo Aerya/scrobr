@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -56,7 +58,7 @@ class ApiClient {
       .timeout(
         timeout,
         onTimeout: () =>
-            throw ApiException(0, 'Request timed out', request.url.path),
+            throw ApiException(0, tr("Request timed out"), request.url.path),
       );
 
   /// Completes a request and gives every transport failure the same
@@ -69,7 +71,11 @@ class ApiClient {
     } on ApiException {
       rethrow;
     } catch (error) {
-      throw ApiException(0, 'Network error: $error', request.url.path);
+      throw ApiException(
+        0,
+        tr("Network error: {0}", [error]),
+        request.url.path,
+      );
     }
   }
 
@@ -101,7 +107,7 @@ class ApiClient {
     return ApiException(
       response.statusCode,
       detail == null || '$detail'.isEmpty
-          ? (response.reasonPhrase ?? 'Request failed')
+          ? (response.reasonPhrase ?? tr("Request failed"))
           : '$detail',
       path,
     );

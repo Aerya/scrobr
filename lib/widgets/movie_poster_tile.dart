@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,13 +49,14 @@ class _MoviePosterTileState extends State<MoviePosterTile> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Semantics(
             button: true,
-            label: 'Open ${widget.title}',
+            label: tr("Open {0}", [widget.title]),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: Stack(
@@ -75,7 +78,7 @@ class _MoviePosterTileState extends State<MoviePosterTile> {
                       bottom: 2,
                       child: Semantics(
                         button: true,
-                        label: 'Mark ${widget.title} watched',
+                        label: tr("Mark {0} watched", [widget.title]),
                         child: Material(
                           color: Colors.black.withValues(alpha: 0.62),
                           shape: const CircleBorder(),

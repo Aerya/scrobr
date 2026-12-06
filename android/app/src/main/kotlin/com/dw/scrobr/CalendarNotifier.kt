@@ -24,10 +24,10 @@ object CalendarNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Calendar releases",
+            AppLanguage.text(context, "Calendar releases", "Sorties du calendrier"),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "One alert per episode or movie on its release date"
+            description = AppLanguage.text(context, "One alert per episode or movie on its release date", "Une alerte par épisode ou film à sa date de sortie")
             setShowBadge(true)
         }
         context.getSystemService(NotificationManager::class.java)
@@ -74,13 +74,13 @@ object CalendarNotifier {
 
         val notificationId = CalendarNotificationStore.notificationIdFor(context, entry.key)
         val title = if (entry.title.isBlank()) {
-            if (entry.isMovie) "New movie" else "New episode"
+            if (entry.isMovie) AppLanguage.text(context, "New movie", "Nouveau film") else AppLanguage.text(context, "New episode", "Nouvel épisode")
         } else {
             entry.title
         }
         val displayTitle = if (test) "Test · $title" else title
-        val text = entry.subtitle.ifBlank {
-            if (entry.isMovie) "Movie release" else "New episode"
+        val text = (if (entry.isMovie) AppLanguage.text(context, "Movie release", "Sortie du film") else entry.subtitle).ifBlank {
+            if (entry.isMovie) AppLanguage.text(context, "Movie release", "Sortie du film") else AppLanguage.text(context, "New episode", "Nouvel épisode")
         }
         val whenMillis = entry.exactAt
             ?: CalendarTime.millisAtLocal(
@@ -137,12 +137,12 @@ object CalendarNotifier {
             .setShowWhen(true)
             .addAction(
                 R.drawable.ic_stat_calendar,
-                "Mark watched",
+                AppLanguage.text(context, "Mark watched", "Marquer comme vu"),
                 actionPending(CalendarNotificationActionReceiver.ACTION_MARK_WATCHED, 1),
             )
             .addAction(
                 R.drawable.ic_stat_calendar,
-                "Snooze 1h",
+                AppLanguage.text(context, "Snooze 1h", "Reporter de 1 h"),
                 actionPending(CalendarNotificationActionReceiver.ACTION_SNOOZE, 2),
             )
             .build()

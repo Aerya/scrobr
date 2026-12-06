@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:math';
 
 import 'format.dart';
@@ -10,10 +12,11 @@ enum HomeSort {
   myRating('my_rating', 'My rating'),
   random('random', 'Random');
 
-  const HomeSort(this.id, this.label);
+  const HomeSort(this.id, this._label);
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 HomeSort homeSortFromId(String? id, HomeSort fallback) {

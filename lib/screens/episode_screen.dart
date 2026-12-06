@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/actions.dart';
@@ -51,6 +53,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
@@ -146,7 +149,9 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        'Next · E${next.first.i('episode_number') ?? ''}',
+                                        tr("Next · E{0}", [
+                                          next.first.i('episode_number') ?? '',
+                                        ]),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -172,7 +177,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                 // block, so use a plain pinned bar naming the show.
                 if (hasStill)
                   DetailSliverAppBar(
-                    title: detail.s('title') ?? 'Episode',
+                    title: detail.s('title') ?? tr("Episode"),
                     imageUrl: still,
                     expandedHeight: 220,
                     showTitleOnHero: false,
@@ -231,7 +236,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          detail.s('title') ?? 'Episode',
+                          detail.s('title') ?? tr("Episode"),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
@@ -250,7 +255,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                             if (detail.d('tmdb_rating') != null &&
                                 detail.d('tmdb_rating')! > 0)
                               RatingChip(rating: detail.d('tmdb_rating')),
-                            if (watched) const TagChip(label: 'Watched'),
+                            if (watched) TagChip(label: tr("Watched")),
                           ],
                         ),
                       ],
@@ -267,7 +272,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                           icon: watched
                               ? Icons.check_circle
                               : Icons.check_circle_outline,
-                          label: watched ? 'Watched' : 'Mark watched',
+                          label: watched ? tr("Watched") : tr("Mark watched"),
                           active: watched,
                           onTap: () async {
                             final changed = await toggleWatched(
@@ -289,8 +294,10 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                               label:
                                   detail.d('user_rating') != null &&
                                       detail.d('user_rating')! > 0
-                                  ? 'Rated ${fmtRating(detail.d('user_rating'))}'
-                                  : 'Rate',
+                                  ? tr("Rated {0}", [
+                                      fmtRating(detail.d('user_rating')),
+                                    ])
+                                  : tr("Rate"),
                               active:
                                   detail.d('user_rating') != null &&
                                   detail.d('user_rating')! > 0,
@@ -304,12 +311,12 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                             ),
                             _EpisodeAction(
                               icon: Icons.playlist_add_rounded,
-                              label: 'Add show to list',
+                              label: tr("Add show to list"),
                               onTap: () => addToListDialog(context, episode),
                             ),
                             _EpisodeAction(
                               icon: Icons.timer_outlined,
-                              label: 'Session',
+                              label: tr("Session"),
                               onTap: () async {
                                 await startManualSession(context, episode);
                                 _reload();
@@ -338,7 +345,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                 if (cast.isNotEmpty)
                   SliverToBoxAdapter(
                     child: _PeopleRow(
-                      title: 'Cast',
+                      title: tr("Cast"),
                       people: cast,
                       showPoster: showPoster,
                     ),
@@ -346,7 +353,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                 if (guestStars.isNotEmpty)
                   SliverToBoxAdapter(
                     child: _PeopleRow(
-                      title: 'Guest stars',
+                      title: tr("Guest stars"),
                       people: guestStars,
                       showPoster: showPoster,
                     ),
@@ -357,7 +364,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
                     tmdbId: detail.i('tmdb_id'),
                     seasonNumber: widget.seasonNumber,
                     episodeNumber: widget.episodeNumber,
-                    title: 'Episode comments',
+                    title: tr("Episode comments"),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -410,6 +417,7 @@ class _EpisodeAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ActionPill(
       icon: icon,
       label: label,

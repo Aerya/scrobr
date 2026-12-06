@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/actions.dart';
@@ -90,8 +92,8 @@ class _ListsScreenState extends State<ListsScreen> {
       SnackBar(
         content: Text(
           deleted == ids.length
-              ? 'Deleted $deleted lists'
-              : 'Deleted $deleted of ${ids.length} lists',
+              ? tr("Deleted {0} lists", [deleted])
+              : tr("Deleted {0} of {1} lists", [deleted, ids.length]),
         ),
       ),
     );
@@ -102,23 +104,23 @@ class _ListsScreenState extends State<ListsScreen> {
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Import ${source.label}'),
+        title: Text(tr("Import {0}", [source.label])),
         content: TextField(
           controller: input,
           autofocus: true,
           decoration: InputDecoration(
-            labelText: 'List ID or URL',
+            labelText: tr("List ID or URL"),
             hintText: source.hint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, input.text.trim()),
-            child: const Text('Import'),
+            child: Text(tr("Import")),
           ),
         ],
       ),
@@ -139,12 +141,12 @@ class _ListsScreenState extends State<ListsScreen> {
       if (jobId == null) {
         if (!mounted) return;
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Import started')));
+            .showSnackBar(SnackBar(content: Text(tr("Import started"))));
         return;
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Import started')));
+          .showSnackBar(SnackBar(content: Text(tr("Import started"))));
       for (var attempt = 0; attempt < 120; attempt++) {
         await Future<void>.delayed(const Duration(seconds: 1));
         if (!mounted) return;
@@ -158,14 +160,16 @@ class _ListsScreenState extends State<ListsScreen> {
         }
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Import is still running')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tr("Import is still running"))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not import list: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not import list: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -179,7 +183,7 @@ class _ListsScreenState extends State<ListsScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('New list'),
+          title: Text(tr("New list")),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -187,26 +191,32 @@ class _ListsScreenState extends State<ListsScreen> {
                 TextField(
                   controller: name,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(labelText: tr("Name")),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: description,
-                  decoration: const InputDecoration(labelText: 'Description'),
+                  decoration: InputDecoration(labelText: tr("Description")),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: privacy,
-                  items: const [
-                    DropdownMenuItem(value: 'private', child: Text('Private')),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'private',
+                      child: Text(tr("Private")),
+                    ),
                     DropdownMenuItem(
                       value: 'friends_only',
-                      child: Text('Friends only'),
+                      child: Text(tr("Friends only")),
                     ),
-                    DropdownMenuItem(value: 'public', child: Text('Public')),
+                    DropdownMenuItem(
+                      value: 'public',
+                      child: Text(tr("Public")),
+                    ),
                   ],
                   onChanged: (v) => setState(() => privacy = v ?? 'private'),
-                  decoration: const InputDecoration(labelText: 'Privacy'),
+                  decoration: InputDecoration(labelText: tr("Privacy")),
                 ),
               ],
             ),
@@ -214,11 +224,11 @@ class _ListsScreenState extends State<ListsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr("Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Create'),
+              child: Text(tr("Create")),
             ),
           ],
         ),
@@ -246,7 +256,9 @@ class _ListsScreenState extends State<ListsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not create list: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not create list: {0}", [friendlyError(e)])),
+          ),
         );
       }
     } finally {
@@ -257,13 +269,14 @@ class _ListsScreenState extends State<ListsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lists'),
+        title: Text(tr("Lists")),
         actions: [
           if (_tab == 'mine')
             IconButton(
-              tooltip: _selecting ? 'Cancel selection' : 'Select lists',
+              tooltip: _selecting ? tr("Cancel selection") : tr("Select lists"),
               onPressed: () => setState(() {
                 _selecting = !_selecting;
                 if (!_selecting) _selected.clear();
@@ -274,7 +287,7 @@ class _ListsScreenState extends State<ListsScreen> {
             ),
           if (_tab == 'mine') ...[
             PopupMenuButton<ListImportSource>(
-              tooltip: 'Import a list',
+              tooltip: tr("Import a list"),
               icon: const Icon(Icons.playlist_add_rounded),
               onSelected: _startImport,
               itemBuilder: (_) => [
@@ -290,11 +303,11 @@ class _ListsScreenState extends State<ListsScreen> {
           ? BottomAppBar(
               child: Row(
                 children: [
-                  Text('${_selected.length} selected'),
+                  Text(tr("{0} selected", [_selected.length])),
                   const Spacer(),
                   TextButton(
                     onPressed: _selected.isEmpty ? _deleteSelected : null,
-                    child: const Text('Delete'),
+                    child: Text(tr("Delete")),
                   ),
                 ],
               ),
@@ -305,9 +318,9 @@ class _ListsScreenState extends State<ListsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'mine', label: Text('My lists')),
-                ButtonSegment(value: 'public', label: Text('Public')),
+              segments: [
+                ButtonSegment(value: 'mine', label: Text(tr("My lists"))),
+                ButtonSegment(value: 'public', label: Text(tr("Public"))),
               ],
               selected: {_tab},
               onSelectionChanged: (value) {
@@ -342,9 +355,13 @@ class _ListsScreenState extends State<ListsScreen> {
                 final lists = snapshot.data ?? const [];
                 if (lists.isEmpty) {
                   return EmptyState(
-                    title: _tab == 'mine' ? 'No lists yet' : 'No public lists',
+                    title: _tab == 'mine'
+                        ? tr("No lists yet")
+                        : tr("No public lists"),
                     body: _tab == 'mine'
-                        ? 'Create a list and add movies and shows from their pages.'
+                        ? tr(
+                            "Create a list and add movies and shows from their pages.",
+                          )
                         : null,
                   );
                 }
@@ -386,20 +403,23 @@ class _ListsScreenState extends State<ListsScreen> {
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: const Text('Delete list?'),
+                                  title: Text(tr("Delete list?")),
                                   content: Text(
-                                    'Delete "${lists[index].s('name')}"? This cannot be undone.',
+                                    tr(
+                                      "Delete \"{0}\"? This cannot be undone.",
+                                      [lists[index].s('name')],
+                                    ),
                                   ),
                                   actions: [
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, false),
-                                      child: const Text('Cancel'),
+                                      child: Text(tr("Cancel")),
                                     ),
                                     FilledButton(
                                       onPressed: () =>
                                           Navigator.pop(context, true),
-                                      child: const Text('Delete'),
+                                      child: Text(tr("Delete")),
                                     ),
                                   ],
                                 ),
@@ -412,7 +432,7 @@ class _ListsScreenState extends State<ListsScreen> {
                                 _reload();
                                 showUndoSnack(
                                   context,
-                                  'List deleted',
+                                  tr("List deleted"),
                                   () async {
                                     await app.post('/lists', {
                                       'name': deleted.s('name'),
@@ -429,7 +449,9 @@ class _ListsScreenState extends State<ListsScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Could not delete: ${friendlyError(e)}',
+                                        tr("Could not delete: {0}", [
+                                          friendlyError(e),
+                                        ]),
                                       ),
                                     ),
                                   );
@@ -470,6 +492,7 @@ class _ListEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final previews = list.maps('preview_posters');
     final privacy = list.s('privacy_level') ?? '';
@@ -593,7 +616,7 @@ class _ListEntry extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '${list.i('item_count') ?? 0} items',
+                          tr("{0} items", [list.i('item_count') ?? 0]),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -613,8 +636,11 @@ class _ListEntry extends StatelessWidget {
                 PopupMenuButton<String>(
                   iconSize: 18,
                   onSelected: (_) => onDelete!(),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'delete', child: Text('Delete list')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(tr("Delete list")),
+                    ),
                   ],
                 ),
             ],

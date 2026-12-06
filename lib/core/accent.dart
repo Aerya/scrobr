@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 const defaultAccentId = 'blue';
@@ -7,15 +9,16 @@ const accentSolidPrefKey = 'scrobr_accent_solid';
 class AccentPreset {
   const AccentPreset({
     required this.id,
-    required this.name,
+    required String name,
     required this.primary,
     required this.soft,
     required this.solid,
     required this.gradientEnd,
-  });
+  }) : _name = name;
 
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final Color primary;
   final Color soft;
   final Color solid;

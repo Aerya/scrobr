@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -39,8 +41,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the web connections page'),
+          SnackBar(
+            content: Text(tr("Could not open the web connections page")),
           ),
         );
       }
@@ -55,7 +57,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not update connection: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not update connection: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -68,12 +72,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
           .post('/sync/connection/$id', null, full ? {'full': true} : null);
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Sync started')));
+            .showSnackBar(SnackBar(content: Text(tr("Sync started"))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not start sync: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not start sync: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -84,12 +90,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       await ScrobScope.of(context).post('/sync/connection/$id/push');
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Push started')));
+            .showSnackBar(SnackBar(content: Text(tr("Push started"))));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not start push: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not start push: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -110,7 +118,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sync schedule'),
+        title: Text(tr("Sync schedule")),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -118,26 +126,26 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               TextField(
                 controller: sync,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Auto sync interval',
-                  hintText: 'minutes, empty = off',
+                decoration: InputDecoration(
+                  labelText: tr("Auto sync interval"),
+                  hintText: tr("minutes, empty = off"),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: push,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Auto push interval',
-                  hintText: 'minutes, empty = off',
+                decoration: InputDecoration(
+                  labelText: tr("Auto push interval"),
+                  hintText: tr("minutes, empty = off"),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: scrobble,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Scrobble at % watched',
+                decoration: InputDecoration(
+                  labelText: tr("Scrobble at % watched"),
                   hintText: '1–100',
                 ),
               ),
@@ -147,11 +155,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: Text(tr("Save")),
           ),
         ],
       ),
@@ -183,7 +191,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: const Text('Libraries'),
+            title: Text(tr("Libraries")),
             content: SizedBox(
               width: 340,
               child: ListView(
@@ -204,11 +212,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(tr("Cancel")),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, selected),
-                child: const Text('Save'),
+                child: Text(tr("Save")),
               ),
             ],
           ),
@@ -224,7 +232,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not load libraries: ${friendlyError(e)}'),
+            content: Text(
+              tr("Could not load libraries: {0}", [friendlyError(e)]),
+            ),
           ),
         );
       }
@@ -235,15 +245,15 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete connection?'),
+        title: Text(tr("Delete connection?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr("Delete")),
           ),
         ],
       ),
@@ -255,7 +265,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete: ${friendlyError(e)}')),
+          SnackBar(
+            content: Text(tr("Could not delete: {0}", [friendlyError(e)])),
+          ),
         );
       }
     }
@@ -263,22 +275,25 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     if (app.isApiKeyMode) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Connections')),
+        appBar: AppBar(title: Text(tr("Connections"))),
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const EmptyState(
-              title: 'Password login required',
-              body: 'Connections use account-level credentials. Sign in with your password, or manage them on the Scrob web UI.',
+            EmptyState(
+              title: tr("Password login required"),
+              body: tr(
+                "Connections use account-level credentials. Sign in with your password, or manage them on the Scrob web UI.",
+              ),
               icon: Icons.lock_outline_rounded,
             ),
             FilledButton.tonalIcon(
               onPressed: _openWeb,
               icon: const Icon(Icons.open_in_new_rounded, size: 16),
-              label: const Text('Open web connections'),
+              label: Text(tr("Open web connections")),
             ),
           ],
         ),
@@ -286,7 +301,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Connections'),
+        title: Text(tr("Connections")),
         actions: [
           IconButton(
             onPressed: _openWeb,
@@ -311,15 +326,17 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             return Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const EmptyState(
-                  title: 'No media servers connected',
-                  body: 'Link Jellyfin, Emby, Plex, Nuvio, Stremio or Arvio on the Scrob web UI.',
+                EmptyState(
+                  title: tr("No media servers connected"),
+                  body: tr(
+                    "Link Jellyfin, Emby, Plex, Nuvio, Stremio or Arvio on the Scrob web UI.",
+                  ),
                   icon: Icons.dns_outlined,
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _openWeb,
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: const Text('Open web connections'),
+                  label: Text(tr("Open web connections")),
                 ),
               ],
             );
@@ -375,26 +392,26 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                             if (value == 'libraries') _libraries(id);
                             if (value == 'delete') _delete(id);
                           },
-                          itemBuilder: (_) => const [
+                          itemBuilder: (_) => [
                             PopupMenuItem(
                               value: 'sync',
-                              child: Text('Sync now'),
+                              child: Text(tr("Sync now")),
                             ),
                             PopupMenuItem(
                               value: 'full',
-                              child: Text('Full resync'),
+                              child: Text(tr("Full resync")),
                             ),
                             PopupMenuItem(
                               value: 'push',
-                              child: Text('Push now'),
+                              child: Text(tr("Push now")),
                             ),
                             PopupMenuItem(
                               value: 'libraries',
-                              child: Text('Choose libraries'),
+                              child: Text(tr("Choose libraries")),
                             ),
                             PopupMenuItem(
                               value: 'delete',
-                              child: Text('Delete'),
+                              child: Text(tr("Delete")),
                             ),
                           ],
                         ),
@@ -406,70 +423,70 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                       runSpacing: 4,
                       children: [
                         _Toggle(
-                          label: 'Collection',
+                          label: tr("Collection"),
                           value: connection.b('sync_collection'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'sync_collection': v}),
                         ),
                         _Toggle(
-                          label: 'Watched',
+                          label: tr("Watched"),
                           value: connection.b('sync_watched'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'sync_watched': v}),
                         ),
                         _Toggle(
-                          label: 'Ratings',
+                          label: tr("Ratings"),
                           value: connection.b('sync_ratings'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'sync_ratings': v}),
                         ),
                         _Toggle(
-                          label: 'Playback',
+                          label: tr("Playback"),
                           value: connection.b('sync_playback'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'sync_playback': v}),
                         ),
                         _Toggle(
-                          label: 'Push watched',
+                          label: tr("Push watched"),
                           value: connection.b('push_watched'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'push_watched': v}),
                         ),
                         _Toggle(
-                          label: 'Push collection',
+                          label: tr("Push collection"),
                           value: connection.b('push_collection'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'push_collection': v}),
                         ),
                         _Toggle(
-                          label: 'Push playback',
+                          label: tr("Push playback"),
                           value: connection.b('push_playback'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'push_playback': v}),
                         ),
                         _Toggle(
-                          label: 'Push ratings',
+                          label: tr("Push ratings"),
                           value: connection.b('push_ratings'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'push_ratings': v}),
                         ),
                         _Toggle(
-                          label: 'Watchlist → Radarr',
+                          label: tr("Watchlist → Radarr"),
                           value: connection.b('watchlist_to_radarr'),
                           onChanged: id == null
                               ? null
                               : (v) => _patch(id, {'watchlist_to_radarr': v}),
                         ),
                         _Toggle(
-                          label: 'Watchlist → Sonarr',
+                          label: tr("Watchlist → Sonarr"),
                           value: connection.b('watchlist_to_sonarr'),
                           onChanged: id == null
                               ? null
@@ -477,14 +494,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                         ),
                         if (connection.s('type') == 'plex') ...[
                           _Toggle(
-                            label: 'Plex sync watchlist',
+                            label: tr("Plex sync watchlist"),
                             value: connection.b('plex_sync_watchlist'),
                             onChanged: id == null
                                 ? null
                                 : (v) => _patch(id, {'plex_sync_watchlist': v}),
                           ),
                           _Toggle(
-                            label: 'Plex push watchlist',
+                            label: tr("Plex push watchlist"),
                             value: connection.b('plex_push_watchlist'),
                             onChanged: id == null
                                 ? null
@@ -500,7 +517,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                                 Icons.schedule_rounded,
                                 size: 16,
                               ),
-                              label: const Text('Sync schedule'),
+                              label: Text(tr("Sync schedule")),
                             ),
                           ),
                       ],
@@ -529,6 +546,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return FilterChip(
       label: Text(label, style: const TextStyle(fontSize: 10)),
       selected: value,

@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,9 +17,10 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+      appBar: AppBar(title: Text(tr("About"))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -36,25 +39,25 @@ class AboutScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
           ),
-          const Text(
-            'Your library, watch history and lists.',
+          Text(
+            tr("Your library, watch history and lists."),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: kMuted),
           ),
           const SizedBox(height: 20),
           _AboutTile(
             icon: Icons.dns_outlined,
-            title: 'Server',
+            title: tr("Server"),
             subtitle: app.server,
           ),
           _AboutTile(
             icon: Icons.info_outline_rounded,
-            title: 'Android app',
-            subtitle: 'Version $_version',
+            title: tr("Android app"),
+            subtitle: tr("Version {0}", [_version]),
           ),
           _AboutTile(
             icon: Icons.code_rounded,
-            title: 'Scrob server source',
+            title: tr("Scrob server source"),
             subtitle: 'github.com/ellite/scrob',
             onTap: () => launchUrl(
               Uri.parse('https://github.com/ellite/scrob'),
@@ -63,7 +66,7 @@ class AboutScreen extends StatelessWidget {
           ),
           _AboutTile(
             icon: Icons.public_rounded,
-            title: 'Open web UI',
+            title: tr("Open web UI"),
             subtitle: app.server,
             onTap: () => launchUrl(
               Uri.parse(app.server),
@@ -71,9 +74,10 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Scrob is self-hosted media tracking software. This client talks to '
-            'your server’s API and stores your session token locally on the device.',
+          Text(
+            tr(
+              "Scrob is self-hosted media tracking software. This client talks to your server’s API and stores your session token locally on the device.",
+            ),
             style: TextStyle(fontSize: 11, height: 1.5, color: kMuted),
           ),
         ],
@@ -97,6 +101,7 @@ class _AboutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: kAccent),

@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -55,18 +57,19 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats')),
+      appBar: AppBar(title: Text(tr("Stats"))),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'all', label: Text('All time')),
-                ButtonSegment(value: 'year', label: Text('Year')),
-                ButtonSegment(value: 'month', label: Text('Month')),
-                ButtonSegment(value: 'week', label: Text('7 days')),
+              segments: [
+                ButtonSegment(value: 'all', label: Text(tr("All time"))),
+                ButtonSegment(value: 'year', label: Text(tr("Year"))),
+                ButtonSegment(value: 'month', label: Text(tr("Month"))),
+                ButtonSegment(value: 'week', label: Text(tr("7 days"))),
               ],
               selected: {_range},
               onSelectionChanged: (value) {
@@ -140,6 +143,7 @@ class _StatsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final activity = stats
         .maps('watch_activity')
         .where((e) => e.s('month') != '1969-12')
@@ -162,23 +166,23 @@ class _StatsBody extends StatelessWidget {
             runSpacing: 8,
             children: [
               _StatCard(
-                label: 'Watch time',
+                label: tr("Watch time"),
                 value: fmtMinutes(stats.i('total_watch_minutes')),
               ),
               _StatCard(
-                label: 'Movies',
+                label: tr("Movies"),
                 value: fmtCount(stats.i('movies_watched')),
               ),
               _StatCard(
-                label: 'Shows',
+                label: tr("Shows"),
                 value: fmtCount(stats.i('shows_watched')),
               ),
               _StatCard(
-                label: 'Episodes',
+                label: tr("Episodes"),
                 value: fmtCount(stats.i('episodes_watched')),
               ),
               _StatCard(
-                label: 'Rated',
+                label: tr("Rated"),
                 value:
                     '${fmtRating(stats.d('avg_movie_rating'))} / ${fmtRating(stats.d('avg_show_rating'))}',
               ),
@@ -187,12 +191,14 @@ class _StatsBody extends StatelessWidget {
         ),
         if (activity.isNotEmpty)
           _ChartSection(
-            title: activity.length > 18 ? 'Activity by year' : 'Activity',
+            title: activity.length > 18
+                ? tr("Activity by year")
+                : tr("Activity"),
             child: _activityChart(activity),
           ),
         if (ratings.isNotEmpty)
           _ChartSection(
-            title: 'Ratings',
+            title: tr("Ratings"),
             child: _BarChart(
               values: ratings.map((e) => (e.i('count') ?? 0) + 0.0).toList(),
               labels: ratings.map((e) {
@@ -206,7 +212,7 @@ class _StatsBody extends StatelessWidget {
           ),
         if (weekdays.isNotEmpty)
           _ChartSection(
-            title: 'Weekday activity',
+            title: tr("Weekday activity"),
             child: _BarChart(
               values: weekdays.map((e) => e.d('avg') ?? 0).toList(),
               labels: weekdays.map((e) => e.s('day') ?? '').toList(),
@@ -215,31 +221,31 @@ class _StatsBody extends StatelessWidget {
           ),
         if (topMovies.isNotEmpty)
           MediaRow(
-            title: 'Most watched movies',
+            title: tr("Most watched movies"),
             items: topMovies.map((e) => _media(e, 'movie')).toList(),
           ),
         if (topShows.isNotEmpty)
           MediaRow(
-            title: 'Most watched shows',
+            title: tr("Most watched shows"),
             items: topShows.map((e) => _media(e, 'series')).toList(),
           ),
         if (genres.isNotEmpty)
           _ChipsSection(
-            title: 'Top movie genres',
+            title: tr("Top movie genres"),
             items: genres
                 .map((e) => '${e.s('name')} · ${e.i('count')}')
                 .toList(),
           ),
         if (networks.isNotEmpty)
           _ChipsSection(
-            title: 'Top networks',
+            title: tr("Top networks"),
             items: networks
                 .map((e) => '${e.s('name')} · ${e.i('count') ?? ''}')
                 .toList(),
           ),
         if ((people['actors'] as List?)?.isNotEmpty ?? false)
           _ChipsSection(
-            title: 'Top actors',
+            title: tr("Top actors"),
             items: asMaps(people['actors'])
                 .map(
                   (e) =>
@@ -260,6 +266,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       width: (MediaQuery.sizeOf(context).width - 48) / 3,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -291,6 +298,7 @@ class _ChartSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
       child: Column(
@@ -333,6 +341,7 @@ class _BarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     if (values.isEmpty) return const SizedBox.shrink();
     final maxValue = values.reduce((a, b) => a > b ? a : b);
     final barColor = color ?? kAccent;
@@ -423,6 +432,7 @@ class _ChipsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
       child: Column(

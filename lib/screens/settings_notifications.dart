@@ -4,50 +4,53 @@ mixin _SettingsNotificationTiles on State<SettingsScreen> {
   List<Widget> _notificationTiles(AppState app) {
     return [
       SwitchListTile(
-        title: const Text('Calendar releases'),
-        subtitle: const Text(
-          'One alert per episode or movie on its release date. Date-only '
-          'items alert at the time below in the phone’s time zone.',
+        title: Text(tr("Calendar releases")),
+        subtitle: Text(
+          tr(
+            "One alert per episode or movie on its release date. Date-only items alert at the time below in the phone’s time zone.",
+          ),
         ),
         value: app.calendarNotifications,
         onChanged: (value) => _setCalendarNotifications(app, value),
       ),
       ListTile(
         leading: const Icon(Icons.schedule_rounded),
-        title: const Text('Release time for date-only items'),
+        title: Text(tr("Release time for date-only items")),
         subtitle: Text(
-          '${formatCalendarNotificationTime(app.calendarNotificationMinutes)} '
-          'on the release date · phone time zone',
+          tr("{0} on the release date · phone time zone", [
+            formatCalendarNotificationTime(app.calendarNotificationMinutes),
+          ]),
         ),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _pickNotificationTime(app),
       ),
       SwitchListTile(
-        title: const Text('Show releases'),
-        subtitle: const Text('Episodes from followed shows'),
+        title: Text(tr("Show releases")),
+        subtitle: Text(tr("Episodes from followed shows")),
         value: app.notifyShows,
         onChanged: (value) => app.setNotifyShows(value),
       ),
       SwitchListTile(
-        title: const Text('Movie releases'),
-        subtitle: const Text('Movies from your followed/tracked list'),
+        title: Text(tr("Movie releases")),
+        subtitle: Text(tr("Movies from your followed/tracked list")),
         value: app.notifyMovies,
         onChanged: (value) => app.setNotifyMovies(value),
       ),
       SwitchListTile(
-        title: const Text('Exact episode air times'),
-        subtitle: const Text(
-          'Looks up TVmaze’s public schedule (no key needed) and converts '
-          'UTC air times to the phone’s local time',
+        title: Text(tr("Exact episode air times")),
+        subtitle: Text(
+          tr(
+            "Looks up TVmaze’s public schedule (no key needed) and converts UTC air times to the phone’s local time",
+          ),
         ),
         value: app.calendarExactTimes,
         onChanged: (value) => app.setCalendarExactTimes(value),
       ),
       ListTile(
         leading: const Icon(Icons.science_outlined),
-        title: const Text('Notification test lab'),
-        subtitle: const Text(
-          'Fire test releases, inspect scheduled alarms, copy debug logs',
+        title: Text(tr("Notification test lab")),
+        subtitle: Text(
+          tr("Fire test releases, inspect scheduled alarms, copy debug logs"),
         ),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => pushScreen(context, const NotificationTestScreen()),
@@ -61,10 +64,11 @@ mixin _SettingsNotificationTiles on State<SettingsScreen> {
     unawaited(syncCalendarNotificationsForApp(app, force: true));
     if (!granted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Enabled, but Android has not allowed notifications. '
-            'Use the test lab to check and fix the permission.',
+            tr(
+              "Enabled, but Android has not allowed notifications. Use the test lab to check and fix the permission.",
+            ),
           ),
         ),
       );

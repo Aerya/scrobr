@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -79,7 +81,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     setState(() => _busy = true);
     try {
       await action();
-      _snack('$label done');
+      _snack(tr("{0} done", [label]));
     } catch (error) {
       _snack('$label failed: $error');
     } finally {
@@ -92,14 +94,16 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     final movie = mediaType == 'movie';
     final posted = await CalendarNotifications.testNow(
       mediaType: mediaType,
-      title: movie ? 'Test movie' : 'Test show',
-      subtitle: movie ? 'Movie release' : 'S01E01 · Test episode',
+      title: movie ? tr("Test movie") : tr("Test show"),
+      subtitle: movie ? tr("Movie release") : tr("S01E01 · Test episode"),
     );
     if (!mounted) return;
     _snack(
       posted
-          ? 'Test notification posted'
-          : 'Could not post. Check the notification permission and channel.',
+          ? tr("Test notification posted")
+          : tr(
+              "Could not post. Check the notification permission and channel.",
+            ),
     );
     await _refresh();
   }
@@ -108,15 +112,15 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     final movie = mediaType == 'movie';
     final at = await CalendarNotifications.scheduleTest(
       mediaType: mediaType,
-      title: movie ? 'Test movie' : 'Test show',
-      subtitle: movie ? 'Movie release' : 'S01E01 · Test episode',
+      title: movie ? tr("Test movie") : tr("Test show"),
+      subtitle: movie ? tr("Movie release") : tr("S01E01 · Test episode"),
       delaySeconds: seconds,
     );
     if (!mounted) return;
     _snack(
       at == null
-          ? 'Could not schedule the test alarm'
-          : 'Test alarm set for ${_clock(at)}',
+          ? tr("Could not schedule the test alarm")
+          : tr("Test alarm set for {0}", [_clock(at)]),
     );
     await _refresh();
   }
@@ -130,7 +134,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     final picked = await showTimePicker(context: context, initialTime: initial);
     if (picked == null) return;
     await _act(
-      'Release time',
+      tr("Release time"),
       () =>
           app.setCalendarNotificationMinutes(picked.hour * 60 + picked.minute),
     );
@@ -139,41 +143,50 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
   Future<void> _copyLogs() async {
     final text = _diagnosticText();
     await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) _snack('Debug log copied to clipboard');
+    if (mounted) _snack(tr("Debug log copied to clipboard"));
   }
 
   Future<void> _shareLogs() async {
     final text = _diagnosticText();
     await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'Scrobr release notification debug log'),
+      ShareParams(
+        text: text,
+        subject: tr("Scrobr release notification debug log"),
+      ),
     );
   }
 
   String _diagnosticText() {
     final status = _status;
     final buffer = StringBuffer()
-      ..writeln('Scrobr calendar notification diagnostics')
-      ..writeln('Generated: ${DateTime.now().toIso8601String()}')
-      ..writeln('Feature enabled: ${status.enabled}')
-      ..writeln('Android notification permission: ${status.permissionLabel}')
-      ..writeln('Exact alarms: ${status.exactAlarmLabel}')
+      ..writeln(tr("Scrobr calendar notification diagnostics"))
+      ..writeln(tr("Generated: {0}", [DateTime.now().toIso8601String()]))
+      ..writeln(tr("Feature enabled: {0}", [status.enabled]))
       ..writeln(
-        'Release time for date-only items: '
-        '${formatCalendarNotificationTime(status.fallbackMinutes)}',
+        tr("Android notification permission: {0}", [status.permissionLabel]),
       )
-      ..writeln('Exact episode times (TVmaze): ${status.exactEpisodeTimes}')
-      ..writeln('Time zone: ${status.timeZone}')
-      ..writeln('Scheduled alarms: ${status.scheduledCount}')
-      ..writeln('Channel importance: ${status.channelImportanceLabel}')
+      ..writeln(tr("Exact alarms: {0}", [status.exactAlarmLabel]))
       ..writeln(
-        'Battery optimization ignored: '
-        '${status.batteryOptimizationsIgnored}',
+        tr("Release time for date-only items: {0}", [
+          formatCalendarNotificationTime(status.fallbackMinutes),
+        ]),
       )
-      ..writeln('Last sync: ${_stamp(status.lastSyncAt)}')
-      ..writeln('Sign-in required: ${status.needsSignIn}')
-      ..writeln('Last error: ${status.lastError ?? 'none'}')
+      ..writeln(
+        tr("Exact episode times (TVmaze): {0}", [status.exactEpisodeTimes]),
+      )
+      ..writeln(tr("Time zone: {0}", [status.timeZone]))
+      ..writeln(tr("Scheduled alarms: {0}", [status.scheduledCount]))
+      ..writeln(tr("Channel importance: {0}", [status.channelImportanceLabel]))
+      ..writeln(
+        tr("Battery optimization ignored: {0}", [
+          status.batteryOptimizationsIgnored,
+        ]),
+      )
+      ..writeln(tr("Last sync: {0}", [_stamp(status.lastSyncAt)]))
+      ..writeln(tr("Sign-in required: {0}", [status.needsSignIn]))
+      ..writeln(tr("Last error: {0}", [status.lastError ?? 'none']))
       ..writeln('--- log ---')
-      ..writeln(_logs.isEmpty ? '(no entries)' : _logs);
+      ..writeln(_logs.isEmpty ? tr("(no entries)") : _logs);
     return buffer.toString();
   }
 
@@ -194,22 +207,25 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
     if (at == null) return '—';
     final diff = at.difference(DateTime.now());
     if (diff.isNegative) return 'past';
-    if (diff.inDays > 0) return 'in ${diff.inDays}d ${diff.inHours % 24}h';
-    if (diff.inHours > 0) return 'in ${diff.inHours}h ${diff.inMinutes % 60}m';
+    if (diff.inDays > 0)
+      return tr("in {0}d {1}h", [diff.inDays, diff.inHours % 24]);
+    if (diff.inHours > 0)
+      return tr("in {0}h {1}m", [diff.inHours, diff.inMinutes % 60]);
     if (diff.inMinutes > 0)
-      return 'in ${diff.inMinutes}m ${diff.inSeconds % 60}s';
-    return 'in ${diff.inSeconds}s';
+      return tr("in {0}m {1}s", [diff.inMinutes, diff.inSeconds % 60]);
+    return tr("in {0}s", [diff.inSeconds]);
   }
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Release notifications'),
+        title: Text(tr("Release notifications")),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: tr("Refresh"),
             onPressed: _refreshing ? null : () => _refresh(),
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -228,7 +244,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                     text:
                         'Android is blocking Scrobr notifications. Enable '
                         'them in system settings, then run a test again.',
-                    actionLabel: 'Open notification settings',
+                    actionLabel: tr("Open notification settings"),
                     onAction: CalendarNotifications.openNotificationSettings,
                   ),
                 ],
@@ -236,11 +252,10 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   const SizedBox(height: 10),
                   _WarningCard(
                     icon: Icons.lock_clock_rounded,
-                    text:
-                        'Calendar notifications stopped because the session '
-                        'expired. Sign in again to resume the background '
-                        'refresh.',
-                    actionLabel: 'Back to settings',
+                    text: tr(
+                      "Calendar notifications stopped because the session expired. Sign in again to resume the background refresh.",
+                    ),
+                    actionLabel: tr("Back to settings"),
                     onAction: () async => Navigator.pop(context),
                   ),
                 ],
@@ -249,23 +264,23 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   const SizedBox(height: 10),
                   _WarningCard(
                     icon: Icons.alarm_off_rounded,
-                    text:
-                        'Exact alarms are not allowed. Alerts still arrive, '
-                        'but Android may delay them.',
-                    actionLabel: 'Allow exact alarms',
+                    text: tr(
+                      "Exact alarms are not allowed. Alerts still arrive, but Android may delay them.",
+                    ),
+                    actionLabel: tr("Allow exact alarms"),
                     onAction: CalendarNotifications.requestExactAlarmPermission,
                   ),
                 ],
                 const SizedBox(height: 18),
-                _section('Test alerts'),
+                _section(tr("Test alerts")),
                 _card(
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(14, 12, 14, 0),
                       child: Text(
-                        'These use the real alarm, receiver and notification '
-                        'path. “Now” posts immediately; the others schedule a '
-                        'one-off exact alarm.',
+                        tr(
+                          "These use the real alarm, receiver and notification path. “Now” posts immediately; the others schedule a one-off exact alarm.",
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           color: kMuted,
@@ -285,7 +300,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                               Icons.play_arrow_rounded,
                               size: 18,
                             ),
-                            label: const Text('Episode now'),
+                            label: Text(tr("Episode now")),
                           ),
                           FilledButton.icon(
                             onPressed: _busy ? null : () => _sendNow('movie'),
@@ -293,31 +308,31 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                               Icons.play_arrow_rounded,
                               size: 18,
                             ),
-                            label: const Text('Movie now'),
+                            label: Text(tr("Movie now")),
                           ),
                           OutlinedButton(
                             onPressed: _busy
                                 ? null
                                 : () => _scheduleTest('episode', 10),
-                            child: const Text('Episode +10s'),
+                            child: Text(tr("Episode +10s")),
                           ),
                           OutlinedButton(
                             onPressed: _busy
                                 ? null
                                 : () => _scheduleTest('movie', 10),
-                            child: const Text('Movie +10s'),
+                            child: Text(tr("Movie +10s")),
                           ),
                           OutlinedButton(
                             onPressed: _busy
                                 ? null
                                 : () => _scheduleTest('episode', 60),
-                            child: const Text('Episode +60s'),
+                            child: Text(tr("Episode +60s")),
                           ),
                           OutlinedButton(
                             onPressed: _busy
                                 ? null
                                 : () => _scheduleTest('movie', 60),
-                            child: const Text('Movie +60s'),
+                            child: Text(tr("Movie +60s")),
                           ),
                         ],
                       ),
@@ -325,9 +340,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.sync_rounded),
-                      title: const Text('Run background sync now'),
-                      subtitle: const Text(
-                        'Queues the six-hour calendar refresh immediately',
+                      title: Text(tr("Run background sync now")),
+                      subtitle: Text(
+                        tr("Queues the six-hour calendar refresh immediately"),
                       ),
                       trailing: _busy
                           ? const SizedBox(
@@ -338,22 +353,23 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                           : const Icon(Icons.chevron_right_rounded),
                       onTap: _busy
                           ? null
-                          : () => _act('Background sync', () async {
+                          : () => _act(tr("Background sync"), () async {
                               await CalendarNotifications.runSyncNow();
                             }),
                     ),
                     ListTile(
                       leading: const Icon(Icons.event_repeat_rounded),
-                      title: const Text('Sync app calendar'),
-                      subtitle: const Text(
-                        'Fetches followed movies/shows and hands them to the '
-                        'native scheduler',
+                      title: Text(tr("Sync app calendar")),
+                      subtitle: Text(
+                        tr(
+                          "Fetches followed movies/shows and hands them to the native scheduler",
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: _busy
                           ? null
                           : () => _act(
-                              'App calendar sync',
+                              tr("App calendar sync"),
                               () => syncCalendarNotificationsForApp(
                                 app,
                                 force: true,
@@ -362,53 +378,58 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_sweep_outlined),
-                      title: const Text('Cancel scheduled test alerts'),
+                      title: Text(tr("Cancel scheduled test alerts")),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: _busy
                           ? null
                           : () => _act(
-                              'Cancel test alerts',
+                              tr("Cancel test alerts"),
                               CalendarNotifications.cancelTests,
                             ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 18),
-                _section('Timing'),
+                _section(tr("Timing")),
                 _card(
                   children: [
                     ListTile(
                       leading: const Icon(Icons.schedule_rounded),
-                      title: const Text('Release time for date-only items'),
+                      title: Text(tr("Release time for date-only items")),
                       subtitle: Text(
-                        '${formatCalendarNotificationTime(app.calendarNotificationMinutes)} '
-                        'on the release date · movies and episodes without a '
-                        'known air time',
+                        tr(
+                          "{0} on the release date · movies and episodes without a known air time",
+                          [
+                            formatCalendarNotificationTime(
+                              app.calendarNotificationMinutes,
+                            ),
+                          ],
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: _busy ? null : _pickTime,
                     ),
                     SwitchListTile(
-                      title: const Text('Exact episode air times'),
-                      subtitle: const Text(
-                        'Uses TVmaze’s public schedule. No account or API key '
-                        'is needed; only the show’s TVDB id is looked up.',
+                      title: Text(tr("Exact episode air times")),
+                      subtitle: Text(
+                        tr(
+                          "Uses TVmaze’s public schedule. No account or API key is needed; only the show’s TVDB id is looked up.",
+                        ),
                       ),
                       value: app.calendarExactTimes,
                       onChanged: _busy
                           ? null
                           : (value) => _act(
-                              'Exact episode times',
+                              tr("Exact episode times"),
                               () => app.setCalendarExactTimes(value),
                             ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
                       child: Text(
-                        'Alerts always use the phone’s current time zone. '
-                        'Settings → Time zone only changes how dates are '
-                        'displayed; exact UTC air times are converted to the '
-                        'phone clock automatically.',
+                        tr(
+                          "Alerts always use the phone’s current time zone. Settings → Time zone only changes how dates are displayed; exact UTC air times are converted to the phone clock automatically.",
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           color: kMuted,
@@ -419,15 +440,16 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                _section('Scheduled alarms'),
+                _section(tr("Scheduled alarms")),
                 _card(
                   children: _scheduled.isEmpty
-                      ? const [
+                      ? [
                           Padding(
                             padding: EdgeInsets.all(16),
                             child: Text(
-                              'No alarms scheduled. Enable the feature or run '
-                              '“Sync app calendar”.',
+                              tr(
+                                "No alarms scheduled. Enable the feature or run “Sync app calendar”.",
+                              ),
                               style: TextStyle(fontSize: 12, color: kMuted),
                             ),
                           ),
@@ -450,7 +472,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                                 subtitle: Text(
                                   '${item.subtitle} · ${_stamp(item.at)} · '
                                   '${_relative(item.at)}'
-                                  '${item.source == 'test' ? ' · TEST' : ''}',
+                                  '${item.source == 'test' ? tr(" · TEST") : ''}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -459,16 +481,16 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                             .toList(),
                 ),
                 const SizedBox(height: 18),
-                _section('Next real releases'),
+                _section(tr("Next real releases")),
                 _card(
                   children: _status.upcoming.isEmpty
-                      ? const [
+                      ? [
                           Padding(
                             padding: EdgeInsets.all(16),
                             child: Text(
-                              'Nothing upcoming in the next two weeks. The '
-                              'calendar must contain episodes or followed '
-                              'movies first.',
+                              tr(
+                                "Nothing upcoming in the next two weeks. The calendar must contain episodes or followed movies first.",
+                              ),
                               style: TextStyle(fontSize: 12, color: kMuted),
                             ),
                           ),
@@ -491,7 +513,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                                 subtitle: Text(
                                   '${item.subtitle} · ${_stamp(item.at)} · '
                                   '${_relative(item.at)}'
-                                  '${item.exact ? ' · exact' : ' · date fallback'}',
+                                  '${item.exact ? tr(" · exact") : tr(" · date fallback")}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -502,21 +524,23 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    Expanded(child: _section('Debug log')),
+                    Expanded(child: _section(tr("Debug log"))),
                     TextButton.icon(
                       onPressed: _copyLogs,
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy'),
+                      label: Text(tr("Copy")),
                     ),
                     IconButton(
-                      tooltip: 'Share log',
+                      tooltip: tr("Share log"),
                       onPressed: _shareLogs,
                       icon: const Icon(Icons.ios_share_rounded, size: 18),
                     ),
                     IconButton(
-                      tooltip: 'Clear log',
-                      onPressed: () =>
-                          _act('Clear log', CalendarNotifications.clearLogs),
+                      tooltip: tr("Clear log"),
+                      onPressed: () => _act(
+                        tr("Clear log"),
+                        CalendarNotifications.clearLogs,
+                      ),
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                     ),
                   ],
@@ -527,7 +551,7 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                   constraints: const BoxConstraints(maxHeight: 320),
                   child: SingleChildScrollView(
                     child: SelectableText(
-                      _logs.isEmpty ? 'No log entries yet.' : _logs,
+                      _logs.isEmpty ? tr("No log entries yet.") : _logs,
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 10.5,
@@ -558,9 +582,9 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                 color: _status.permission && _status.enabled ? kAccent : kMuted,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Calendar releases',
+                  tr("Calendar releases"),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
               ),
@@ -570,8 +594,8 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
                     ? null
                     : (value) => _act(
                         value
-                            ? 'Calendar notifications on'
-                            : 'Calendar notifications off',
+                            ? tr("Calendar notifications on")
+                            : tr("Calendar notifications off"),
                         () async {
                           final granted = await app.setCalendarNotifications(
                             value,
@@ -594,19 +618,20 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
             ],
           ),
           const SizedBox(height: 2),
-          _info('Notification permission', _status.permissionLabel),
-          _info('Exact alarms', _status.exactAlarmLabel),
-          _info('Channel', _status.channelImportanceLabel),
-          _info('Time zone', _status.timeZone),
-          _info('Scheduled', '${_status.scheduledCount}'),
-          _info('Last background sync', _stamp(_status.lastSyncAt)),
-          _info('Last error', _status.lastError ?? 'none'),
+          _info(tr("Notification permission"), _status.permissionLabel),
+          _info(tr("Exact alarms"), _status.exactAlarmLabel),
+          _info(tr("Channel"), _status.channelImportanceLabel),
+          _info(tr("Time zone"), _status.timeZone),
+          _info(tr("Scheduled"), '${_status.scheduledCount}'),
+          _info(tr("Last background sync"), _stamp(_status.lastSyncAt)),
+          _info(tr("Last error"), _status.lastError ?? 'none'),
           if (!_status.batteryOptimizationsIgnored)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6, bottom: 8),
               child: Text(
-                'Battery optimization is on. Some Android builds delay exact '
-                'alarms; the test log records whether a late alarm fired.',
+                tr(
+                  "Battery optimization is on. Some Android builds delay exact alarms; the test log records whether a late alarm fired.",
+                ),
                 style: TextStyle(fontSize: 11, color: kMuted, height: 1.4),
               ),
             ),
@@ -678,6 +703,7 @@ class _WarningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
       decoration: BoxDecoration(

@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:flutter/services.dart';
 
 import 'friendly_error.dart';
@@ -33,13 +35,16 @@ void showUndoSnack(
       SnackBar(
         content: Text(message, style: const TextStyle(color: Colors.white)),
         action: SnackBarAction(
-          label: 'Undo',
+          label: tr("Undo"),
           onPressed: () async {
             try {
               await undo();
             } catch (error) {
               if (context.mounted) {
-                showSnack(context, 'Undo failed: ${friendlyError(error)}');
+                showSnack(
+                  context,
+                  tr("Undo failed: {0}", [friendlyError(error)]),
+                );
               }
             }
           },
@@ -65,12 +70,12 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Cancel'),
+          child: Text(tr("Cancel")),
         ),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           child: Text(
-            confirmLabel,
+            tr(confirmLabel),
             style: destructive ? const TextStyle(color: kDanger) : null,
           ),
         ),
@@ -117,7 +122,7 @@ Future<bool> toggleWatched(
     }
     HapticFeedback.selectionClick();
     if (!watched && watchBody != null) {
-      showUndoSnack(context, 'Marked as unwatched', () async {
+      showUndoSnack(context, tr("Marked as unwatched"), () async {
         await app.post('/history', watchBody);
         app.bumpHistory();
         if (type == 'movie') {
@@ -126,7 +131,10 @@ Future<bool> toggleWatched(
         }
       });
     } else {
-      showSnack(context, watched ? 'Marked as watched' : 'Marked as unwatched');
+      showSnack(
+        context,
+        watched ? tr("Marked as watched") : tr("Marked as unwatched"),
+      );
     }
     if (watched) {
       final promptKey = type == 'episode'
@@ -143,7 +151,10 @@ Future<bool> toggleWatched(
     }
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update watch state: ${friendlyError(e)}');
+    showSnack(
+      context,
+      tr("Could not update watch state: {0}", [friendlyError(e)]),
+    );
     return false;
   }
 }
@@ -163,8 +174,8 @@ Future<bool> openRatingDialog(
       builder: (context, setState) => AlertDialog(
         title: Text(
           seasonNumber != null
-              ? 'Rate season $seasonNumber'
-              : 'Rate ${media.s('title') ?? 'this title'}',
+              ? tr("Rate season {0}", [seasonNumber])
+              : tr("Rate {0}", [media.s('title') ?? 'this title']),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -185,8 +196,8 @@ Future<bool> openRatingDialog(
               label: value.toStringAsFixed(1),
               onChanged: (v) => setState(() => value = v),
             ),
-            const Text(
-              '0 removes the rating',
+            Text(
+              tr("0 removes the rating"),
               style: TextStyle(fontSize: 11, color: kMuted),
             ),
           ],
@@ -195,15 +206,15 @@ Future<bool> openRatingDialog(
           if (current > 0)
             TextButton(
               onPressed: () => Navigator.pop(context, -1.0),
-              child: const Text('Remove'),
+              child: Text(tr("Remove")),
             ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(tr("Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, value),
-            child: const Text('Save'),
+            child: Text(tr("Save")),
           ),
         ],
       ),
@@ -217,14 +228,14 @@ Future<bool> openRatingDialog(
         'tmdb_id': media.i('tmdb_id'),
         if (seasonNumber != null) 'season_number': seasonNumber,
       });
-      showSnack(context, 'Rating removed');
+      showSnack(context, tr("Rating removed"));
     } else if (result == 0) {
       await app.delete('/ratings', {
         'media_type': type,
         'tmdb_id': media.i('tmdb_id'),
         if (seasonNumber != null) 'season_number': seasonNumber,
       });
-      showSnack(context, 'Rating removed');
+      showSnack(context, tr("Rating removed"));
     } else {
       await app.post('/ratings', {
         'media_type': type,
@@ -237,11 +248,11 @@ Future<bool> openRatingDialog(
         if (media.s('episode_order') != null)
           'episode_order': media.s('episode_order'),
       });
-      showSnack(context, 'Rated ${result.toStringAsFixed(1)} / 10');
+      showSnack(context, tr("Rated {0} / 10", [result.toStringAsFixed(1)]));
     }
     return true;
   } catch (e) {
-    showSnack(context, 'Could not save rating: ${friendlyError(e)}');
+    showSnack(context, tr("Could not save rating: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -258,7 +269,7 @@ Future<bool> addToListDialog(
         ? (media.i('show_tmdb_id') ?? media.i('tmdb_id'))
         : media.i('tmdb_id');
     if (type == null || tmdbId == null) {
-      showSnack(context, 'Could not add to list: unknown media type');
+      showSnack(context, tr("Could not add to list: unknown media type"));
       return false;
     }
     var memberships = _intSet(media['in_lists']);
@@ -281,18 +292,18 @@ Future<bool> addToListDialog(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 10),
               child: Text(
-                'Add to list',
+                tr("Add to list"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ),
             if (lists.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'No lists yet. Create one from the Lists screen.',
+                  tr("No lists yet. Create one from the Lists screen."),
                   style: TextStyle(color: kMuted),
                 ),
               )
@@ -314,8 +325,11 @@ Future<bool> addToListDialog(
                       title: Text(list.s('name') ?? ''),
                       subtitle: Text(
                         already
-                            ? '${list.i('item_count') ?? 0} items · Already in list · Tap to remove'
-                            : '${list.i('item_count') ?? 0} items',
+                            ? tr(
+                                "{0} items · Already in list · Tap to remove",
+                                [list.i('item_count') ?? 0],
+                              )
+                            : tr("{0} items", [list.i('item_count') ?? 0]),
                         style: const TextStyle(fontSize: 11),
                       ),
                       trailing: already
@@ -345,7 +359,7 @@ Future<bool> addToListDialog(
     if (choice.remove) {
       await _removeFromList(app, choice.listId, targetType, targetId);
       app.bumpLists();
-      showSnack(context, 'Removed from list');
+      showSnack(context, tr("Removed from list"));
       return true;
     }
     await app.post('/lists/${choice.listId}/items', {
@@ -353,10 +367,10 @@ Future<bool> addToListDialog(
       'media_type': targetType,
     });
     app.bumpLists();
-    showSnack(context, 'Added to list');
+    showSnack(context, tr("Added to list"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not add to list: ${friendlyError(e)}');
+    showSnack(context, tr("Could not add to list: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -373,15 +387,15 @@ Future<void> openTrailer(
     );
     final key = data.s('key');
     if (key == null || key.isEmpty) {
-      showSnack(context, 'No trailer available');
+      showSnack(context, tr("No trailer available"));
       return;
     }
     final uri = Uri.parse('https://www.youtube.com/watch?v=$key');
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      showSnack(context, 'Could not open trailer');
+      showSnack(context, tr("Could not open trailer"));
     }
   } catch (e) {
-    showSnack(context, 'Could not load trailer: ${friendlyError(e)}');
+    showSnack(context, tr("Could not load trailer: {0}", [friendlyError(e)]));
   }
 }
 
@@ -410,24 +424,24 @@ Future<bool> toggleCollect(
       }
       showSnack(
         context,
-        inLibrary ? 'Removed from library' : 'Added to library',
+        inLibrary ? tr("Removed from library") : tr("Added to library"),
       );
     } else if (inLibrary) {
       await app.delete('/media/collect', {
         'tmdb_id': media.i('tmdb_id'),
         'media_type': type,
       });
-      showSnack(context, 'Removed from library');
+      showSnack(context, tr("Removed from library"));
     } else {
       await app.post('/media/collect', {
         'tmdb_id': media.i('tmdb_id'),
         'media_type': type,
       });
-      showSnack(context, 'Added to library');
+      showSnack(context, tr("Added to library"));
     }
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update library: ${friendlyError(e)}');
+    showSnack(context, tr("Could not update library: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -443,10 +457,10 @@ Future<bool> markSeasonWatched(
       'season_number': seasonNumber,
     });
     ScrobScope.read(context).bumpHistory();
-    showSnack(context, 'Season marked watched');
+    showSnack(context, tr("Season marked watched"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not mark season: ${friendlyError(e)}');
+    showSnack(context, tr("Could not mark season: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -462,10 +476,10 @@ Future<bool> unmarkSeasonWatched(
       'season_number': seasonNumber,
     });
     ScrobScope.read(context).bumpHistory();
-    showSnack(context, 'Season marked unwatched');
+    showSnack(context, tr("Season marked unwatched"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update season: ${friendlyError(e)}');
+    showSnack(context, tr("Could not update season: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -475,10 +489,10 @@ Future<bool> markShowWatched(BuildContext context, int showTmdbId) async {
     await ScrobScope.read(context)
         .post('/history/show-all', {'series_tmdb_id': showTmdbId});
     ScrobScope.read(context).bumpHistory();
-    showSnack(context, 'Show marked watched');
+    showSnack(context, tr("Show marked watched"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not mark show: ${friendlyError(e)}');
+    showSnack(context, tr("Could not mark show: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -488,10 +502,10 @@ Future<bool> unmarkShowWatched(BuildContext context, int showTmdbId) async {
     await ScrobScope.read(context)
         .delete('/history/show-all', {'series_tmdb_id': showTmdbId});
     ScrobScope.read(context).bumpHistory();
-    showSnack(context, 'Show marked unwatched');
+    showSnack(context, tr("Show marked unwatched"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update show: ${friendlyError(e)}');
+    showSnack(context, tr("Could not update show: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -505,14 +519,14 @@ Future<bool> toggleRewatch(
   try {
     if (running) {
       await app.delete('/history/rewatch', {'series_tmdb_id': showTmdbId});
-      showSnack(context, 'Rewatch cancelled');
+      showSnack(context, tr("Rewatch cancelled"));
     } else {
       await app.post('/history/rewatch', null, {'series_tmdb_id': showTmdbId});
-      showSnack(context, 'Rewatch started');
+      showSnack(context, tr("Rewatch started"));
     }
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update rewatch: ${friendlyError(e)}');
+    showSnack(context, tr("Could not update rewatch: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -531,18 +545,18 @@ Future<bool> toggleDrop(
   try {
     if (dropped) {
       await app.delete(path, body);
-      showUndoSnack(context, 'Removed from dropped', () async {
+      showUndoSnack(context, tr("Removed from dropped"), () async {
         await app.post(path, body);
       });
     } else {
       await app.post(path, body);
-      showUndoSnack(context, 'Dropped', () async {
+      showUndoSnack(context, tr("Dropped"), () async {
         await app.delete(path, body);
       });
     }
     return true;
   } catch (e) {
-    showSnack(context, 'Could not update dropped: ${friendlyError(e)}');
+    showSnack(context, tr("Could not update dropped: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -557,10 +571,10 @@ Future<bool> requestMedia(
     final result = asMap(
       await app.post('/media/$type/${media.i('tmdb_id')}/request'),
     );
-    showSnack(context, result.s('message') ?? 'Request sent');
+    showSnack(context, result.s('message') ?? tr("Request sent"));
     return true;
   } catch (e) {
-    showSnack(context, 'Could not send request: ${friendlyError(e)}');
+    showSnack(context, tr("Could not send request: {0}", [friendlyError(e)]));
     return false;
   }
 }
@@ -581,7 +595,7 @@ Future<void> _removeFromList(
     }
   }
   if (itemId == null) {
-    throw Exception('Item not found in list');
+    throw Exception(tr("Item not found in list"));
   }
   await app.delete('/lists/$listId/items/$itemId');
 }

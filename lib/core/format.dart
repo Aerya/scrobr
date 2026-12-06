@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:intl/intl.dart';
 
 import 'app_time.dart';
@@ -79,7 +81,7 @@ String? normalizedMediaType(Map<String, dynamic> item) {
 }
 
 String fmtDate(String? iso) {
-  if (iso == null || iso.isEmpty) return 'Unknown';
+  if (iso == null || iso.isEmpty) return tr("Unknown");
   final d = AppTime.parse(iso);
   if (d == null) return iso;
   return DateFormat('d MMM yyyy').format(d);
@@ -101,7 +103,7 @@ String fmtRuntime(int? minutes) {
   final m = minutes % 60;
   if (h == 0) return '${m}m';
   if (m == 0) return '${h}h';
-  return '${h}h ${m}m';
+  return tr("{0}h {1}m", [h, m]);
 }
 
 String fmtMinutes(int? minutes) {

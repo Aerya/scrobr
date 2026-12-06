@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -40,8 +42,9 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan server QR')),
+      appBar: AppBar(title: Text(tr("Scan server QR"))),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -52,9 +55,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
               margin: const EdgeInsets.all(20),
               padding: const EdgeInsets.all(14),
               decoration: panelDecoration(color: kSurface),
-              child: const Text(
-                'Point the camera at a Scrob server QR code. It can contain '
-                'the server URL, an API key, or JSON with both.',
+              child: Text(
+                tr(
+                  "Point the camera at a Scrob server QR code. It can contain the server URL, an API key, or JSON with both.",
+                ),
                 style: TextStyle(fontSize: 12, color: kBody, height: 1.4),
               ),
             ),

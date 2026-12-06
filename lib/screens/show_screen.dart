@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -54,6 +56,7 @@ class _ShowScreenState extends State<ShowScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       body: FutureBuilder<_ShowData>(
         future: _future,
@@ -133,9 +136,9 @@ class _ShowBody extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Select seasons',
+                            tr("Select seasons"),
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -150,7 +153,9 @@ class _ShowBody extends StatelessWidget {
                               selected.addAll(numbers);
                             }
                           }),
-                          child: Text(allSelected ? 'Clear all' : 'Select all'),
+                          child: Text(
+                            allSelected ? tr("Clear all") : tr("Select all"),
+                          ),
                         ),
                       ],
                     ),
@@ -165,10 +170,12 @@ class _ShowBody extends StatelessWidget {
                             value: selected.contains(season.i('season_number')),
                             title: Text(
                               season.s('name') ??
-                                  'Season ${season.i('season_number')}',
+                                  tr("Season {0}", [season.i('season_number')]),
                             ),
                             subtitle: Text(
-                              '${season.i('episode_count') ?? 0} episodes',
+                              tr("{0} episodes", [
+                                season.i('episode_count') ?? 0,
+                              ]),
                               style: const TextStyle(fontSize: 11),
                             ),
                             onChanged: (on) => setSheet(() {
@@ -196,7 +203,7 @@ class _ShowBody extends StatelessWidget {
                                     'watched': true,
                                     'seasons': selected.toList(),
                                   }),
-                            child: const Text('Mark watched'),
+                            child: Text(tr("Mark watched")),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -208,7 +215,7 @@ class _ShowBody extends StatelessWidget {
                                     'watched': false,
                                     'seasons': selected.toList(),
                                   }),
-                            child: const Text('Unwatch'),
+                            child: Text(tr("Unwatch")),
                           ),
                         ),
                       ],
@@ -244,18 +251,25 @@ class _ShowBody extends StatelessWidget {
       reload();
       showSnack(
         context,
-        '${watched ? 'Marked' : 'Unmarked'} ${ids.length} season(s)',
+        tr("{0} {1} season(s)", [
+          watched ? tr('Marked') : tr('Unmarked'),
+          ids.length,
+        ]),
       );
     } catch (e) {
-      showSnack(context, 'Could not update seasons: ${friendlyError(e)}');
+      showSnack(
+        context,
+        tr("Could not update seasons: {0}", [friendlyError(e)]),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     final app = ScrobScope.of(context);
     final show = data.detail;
-    final title = show.s('title') ?? 'Show';
+    final title = show.s('title') ?? tr("Show");
     final backdrop = app.imageUrl(show.s('backdrop_path'), size: 'w780');
     final poster = app.imageUrl(show.s('poster_path'), size: 'w342');
     final seasons = show.maps('seasons_meta');
@@ -274,7 +288,7 @@ class _ShowBody extends StatelessWidget {
           imageUrl: backdrop,
           actions: [
             IconButton(
-              tooltip: 'Share show',
+              tooltip: tr("Share show"),
               icon: const Icon(Icons.share_outlined),
               onPressed: () {
                 final server = ScrobScope.read(context).server;
@@ -292,24 +306,32 @@ class _ShowBody extends StatelessWidget {
                 PopupMenuItem(
                   value: 'order',
                   child: Text(
-                    'Episode order${show.s('episode_order_label') != null ? ' · ${show.s('episode_order_label')}' : ''}',
+                    tr("Episode order{0}", [
+                      show.s('episode_order_label') != null
+                          ? ' · ${show.s('episode_order_label')}'
+                          : '',
+                    ]),
                   ),
                 ),
                 if (watchPct > 0)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'unwatch_all',
                     child: Text(
-                      'Unwatch all episodes',
+                      tr("Unwatch all episodes"),
                       style: TextStyle(color: kDanger),
                     ),
                   ),
                 PopupMenuItem(
                   value: 'rewatch',
-                  child: Text(inRewatch ? 'Cancel rewatch' : 'Start rewatch'),
+                  child: Text(
+                    inRewatch ? tr("Cancel rewatch") : tr("Start rewatch"),
+                  ),
                 ),
                 PopupMenuItem(
                   value: 'drop',
-                  child: Text(show.b('dropped') ? 'Undrop show' : 'Drop show'),
+                  child: Text(
+                    show.b('dropped') ? tr("Undrop show") : tr("Drop show"),
+                  ),
                 ),
               ],
             ),
@@ -416,8 +438,8 @@ class _ShowBody extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'Watch progress',
+                    Text(
+                      tr("Watch progress"),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -435,7 +457,7 @@ class _ShowBody extends StatelessWidget {
                 if (inRewatch) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Rewatch in progress',
+                    tr("Rewatch in progress"),
                     style: TextStyle(
                       fontSize: 11,
                       color: kAmber.withValues(alpha: 0.9),
@@ -458,16 +480,20 @@ class _ShowBody extends StatelessWidget {
                   primary: watchPct < 100,
                   active: watchPct >= 100,
                   icon: Icons.done_all_rounded,
-                  label: watchPct >= 100 ? 'All watched' : 'Mark all watched',
+                  label: watchPct >= 100
+                      ? tr("All watched")
+                      : tr("Mark all watched"),
                   onTap: showId == null || watchPct >= 100
                       ? null
                       : () async {
                           final ok = await confirmAction(
                             context,
-                            title: 'Mark every episode watched?',
-                            message:
-                                'All episodes of "$title" will be added to your history.',
-                            confirmLabel: 'Mark all',
+                            title: tr("Mark every episode watched?"),
+                            message: tr(
+                              "All episodes of \"{0}\" will be added to your history.",
+                              [title],
+                            ),
+                            confirmLabel: tr("Mark all"),
                             destructive: false,
                           );
                           if (!ok || !context.mounted) return;
@@ -489,8 +515,8 @@ class _ShowBody extends StatelessWidget {
                       label:
                           show.d('user_rating') != null &&
                               show.d('user_rating')! > 0
-                          ? 'Rated ${fmtRating(show.d('user_rating'))}'
-                          : 'Rate',
+                          ? tr("Rated {0}", [fmtRating(show.d('user_rating'))])
+                          : tr("Rate"),
                       active:
                           show.d('user_rating') != null &&
                           show.d('user_rating')! > 0,
@@ -499,7 +525,7 @@ class _ShowBody extends StatelessWidget {
                     ),
                     _ShowAction(
                       icon: Icons.playlist_add_rounded,
-                      label: 'Add to list',
+                      label: tr("Add to list"),
                       onTap: () =>
                           _act(context, () => addToListDialog(context, show)),
                     ),
@@ -507,7 +533,9 @@ class _ShowBody extends StatelessWidget {
                       icon: show.b('in_library')
                           ? Icons.library_add_check_rounded
                           : Icons.library_add_outlined,
-                      label: show.b('in_library') ? 'In library' : 'Collect',
+                      label: show.b('in_library')
+                          ? tr("In library")
+                          : tr("Collect"),
                       active: show.b('in_library'),
                       onTap: () =>
                           _act(context, () => toggleCollect(context, show)),
@@ -515,7 +543,7 @@ class _ShowBody extends StatelessWidget {
                     if (show.b('request_enabled') && showId != null)
                       _ShowAction(
                         icon: Icons.download_rounded,
-                        label: show.s('request_status') ?? 'Request',
+                        label: show.s('request_status') ?? tr("Request"),
                         onTap: () => _act(
                           context,
                           () => requestMedia(context, {
@@ -539,7 +567,7 @@ class _ShowBody extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Text(
-              show.s('overview') ?? 'No overview available.',
+              show.s('overview') ?? tr("No overview available."),
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.5,
@@ -553,9 +581,9 @@ class _ShowBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Seasons',
+                    tr("Seasons"),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -564,7 +592,7 @@ class _ShowBody extends StatelessWidget {
                     onPressed: () => _chooseOrder(context, data),
                     icon: const Icon(Icons.swap_vert_rounded, size: 16),
                     label: Text(
-                      show.s('episode_order_label') ?? 'Episode order',
+                      show.s('episode_order_label') ?? tr("Episode order"),
                       style: const TextStyle(fontSize: 11),
                     ),
                   ),
@@ -626,8 +654,8 @@ class _ShowBody extends StatelessWidget {
                                 child: Text(
                                   season.s('name') ??
                                       (number == 0
-                                          ? 'Specials'
-                                          : 'Season $number'),
+                                          ? tr("Specials")
+                                          : tr("Season {0}", [number])),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13,
@@ -643,7 +671,12 @@ class _ShowBody extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            '${season.i('episode_count') ?? 0} episodes${season.s('air_date') != null ? ' · ${yearOf(season.s('air_date'))}' : ''}',
+                            tr("{0} episodes{1}", [
+                              season.i('episode_count') ?? 0,
+                              season.s('air_date') != null
+                                  ? ' · ${yearOf(season.s('air_date'))}'
+                                  : '',
+                            ]),
                             style: const TextStyle(fontSize: 10, color: kMuted),
                           ),
                           const SizedBox(height: 6),
@@ -661,12 +694,12 @@ class _ShowBody extends StatelessWidget {
         }),
         if (cast.isNotEmpty)
           SliverToBoxAdapter(
-            child: PeopleRow(title: 'Cast', people: cast),
+            child: PeopleRow(title: tr("Cast"), people: cast),
           ),
         if (data.recommendations.isNotEmpty)
           SliverToBoxAdapter(
             child: MediaRow(
-              title: 'More like this',
+              title: tr("More like this"),
               items: data.recommendations,
             ),
           ),
@@ -674,7 +707,7 @@ class _ShowBody extends StatelessWidget {
           child: CommentsSection(
             mediaType: 'series',
             tmdbId: show.i('tmdb_id'),
-            title: 'Comments',
+            title: tr("Comments"),
           ),
         ),
         SliverToBoxAdapter(
@@ -700,10 +733,12 @@ class _ShowBody extends StatelessWidget {
     } else if (value == 'unwatch_all') {
       final ok = await confirmAction(
         context,
-        title: 'Unwatch every episode?',
-        message:
-            'This clears the watched state of all episodes of "${show.s('title') ?? 'this show'}".',
-        confirmLabel: 'Unwatch all',
+        title: tr("Unwatch every episode?"),
+        message: tr(
+          "This clears the watched state of all episodes of \"{0}\".",
+          [show.s('title') ?? 'this show'],
+        ),
+        confirmLabel: tr("Unwatch all"),
       );
       if (!ok || !context.mounted) return;
       final changed = await unmarkShowWatched(context, id);
@@ -731,10 +766,10 @@ class _ShowBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'Episode order',
+                tr("Episode order"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ),
@@ -761,10 +796,13 @@ class _ShowBody extends StatelessWidget {
         'order_label': order.s('label'),
         'force_refresh': true,
       });
-      showSnack(context, 'Episode order updated');
+      showSnack(context, tr("Episode order updated"));
       reload();
     } catch (e) {
-      showSnack(context, 'Could not change episode order: ${friendlyError(e)}');
+      showSnack(
+        context,
+        tr("Could not change episode order: {0}", [friendlyError(e)]),
+      );
     }
   }
 }
@@ -786,6 +824,7 @@ class _ShowAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return ActionPill(
       icon: icon,
       label: label,

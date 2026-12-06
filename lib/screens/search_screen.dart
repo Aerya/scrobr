@@ -1,3 +1,5 @@
+import '../l10n/strings.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -203,6 +205,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
         title: TextField(
@@ -221,8 +224,8 @@ class _SearchScreenState extends State<SearchScreen> {
           },
           decoration: InputDecoration(
             hintText: _type == 'user'
-                ? 'Search people'
-                : 'Search movies, shows, people',
+                ? tr("Search people")
+                : tr("Search movies, shows, people"),
             prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
             suffixIcon: _controller.text.isEmpty
@@ -239,7 +242,7 @@ class _SearchScreenState extends State<SearchScreen> {
         actions: [
           if (_speechAvailable)
             IconButton(
-              tooltip: 'Search by voice',
+              tooltip: tr("Search by voice"),
               onPressed: _listen,
               icon: const Icon(Icons.mic_none_rounded),
             ),
@@ -250,11 +253,11 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: SegmentedTabs<String>(
-              segments: const [
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'series', label: Text('Shows')),
-                ButtonSegment(value: 'person', label: Text('People')),
-                ButtonSegment(value: 'user', label: Text('Users')),
+              segments: [
+                ButtonSegment(value: 'movie', label: Text(tr("Movies"))),
+                ButtonSegment(value: 'series', label: Text(tr("Shows"))),
+                ButtonSegment(value: 'person', label: Text(tr("People"))),
+                ButtonSegment(value: 'user', label: Text(tr("Users"))),
               ],
               selected: {_type},
               onSelectionChanged: (value) => _setType(value.first),
@@ -269,17 +272,19 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildResults() {
     if (_query.isEmpty) {
       if (_recent.isEmpty) {
-        return const EmptyState(
-          title: 'Find something to watch',
-          body: 'Search TMDB for movies, shows and people, or find other Scrob users.',
+        return EmptyState(
+          title: tr("Find something to watch"),
+          body: tr(
+            "Search TMDB for movies, shows and people, or find other Scrob users.",
+          ),
           icon: Icons.search_rounded,
         );
       }
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const Text(
-            'Recent searches',
+          Text(
+            tr("Recent searches"),
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -306,9 +311,9 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
     if (_query.length < 2) {
-      return const EmptyState(
-        title: 'Keep typing',
-        body: 'Enter at least 2 characters to search.',
+      return EmptyState(
+        title: tr("Keep typing"),
+        body: tr("Enter at least 2 characters to search."),
         icon: Icons.keyboard_rounded,
       );
     }
@@ -321,7 +326,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     if (_type == 'user') {
       if (_users.isEmpty) {
-        return const EmptyState(title: 'No users found');
+        return EmptyState(title: tr("No users found"));
       }
       return ListView.separated(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -344,7 +349,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (_results.isEmpty) {
-      return const EmptyState(title: 'No results');
+      return EmptyState(title: tr("No results"));
     }
     if (_type == 'person') {
       return ListView.separated(
@@ -358,7 +363,7 @@ class _SearchScreenState extends State<SearchScreen> {
           return PersonTile(
             avatarUrl: avatar,
             name: person.s('title') ?? '',
-            subtitle: person.s('known_for_department') ?? 'Person',
+            subtitle: person.s('known_for_department') ?? tr("Person"),
             onTap: () {
               final id = person.i('tmdb_id');
               if (id != null) openPerson(context, id);
