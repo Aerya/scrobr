@@ -32,6 +32,14 @@ For an introduction to the project, its features and documentation, see the **[o
 
 Distributed under the **[AGPL-3.0 license](LICENSE)**. The original developer's credits are preserved.
 
+## Requesting content
+
+The "Request" button on a movie page, with the destination configured on the server.
+
+<p align="center">
+  <img src="docs/screenshots/ios/request-content-en.png" width="310" alt="Request button on a movie page">
+</p>
+
 ## iPhone screenshots
 
 <p align="center">

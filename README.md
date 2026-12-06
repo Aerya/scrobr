@@ -32,6 +32,14 @@ Pour la présentation du projet, ses fonctionnalités et sa documentation, consu
 
 Projet distribué sous licence **[AGPL-3.0](LICENSE)**. Les crédits du développeur original sont conservés.
 
+## Demander un contenu
+
+Le bouton "Demander" sur une fiche de film, avec la destination configurée côté serveur.
+
+<p align="center">
+  <img src="docs/screenshots/ios/demande-contenu-fr.png" width="310" alt="Bouton Demander sur une fiche de film">
+</p>
+
 ## Captures sur iPhone
 
 <p align="center">
