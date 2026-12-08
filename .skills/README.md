@@ -10,6 +10,8 @@ of the Flutter build.
 - [release-apk](release-apk/SKILL.md) — tag/manual release workflow behavior.
 - [release-notes](release-notes/SKILL.md) — rewrite GitHub release notes from
   the actual shipped diff after every release.
+- [disk-cleanup](disk-cleanup/SKILL.md) — reclaim space from repos by removing
+  downloaded SDKs, build output and caches safely.
 
 ## Machine-local values
 
