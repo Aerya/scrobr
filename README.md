@@ -211,5 +211,9 @@ in the Scrob web UI; the app opens that page and manages existing connections.
 
 ## Fonts
 
-The optional **Allo 1.1.0** typeface is by Josh Puckett and is bundled under the
+The optional **Allo 1.2.4** typeface is by Josh Puckett and is bundled under the
 SIL Open Font License 1.1. See [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
+
+Allo ships Regular, SemiBold, Bold, ExtraBold and Black. Since 1.2.0 it also
+covers basic Cyrillic, so Russian, Ukrainian, Belarusian, Bulgarian, Serbian and
+Macedonian text renders in Allo instead of falling back to the system font.
