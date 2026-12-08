@@ -32,10 +32,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _refreshing = false;
   int _seenFollowingRevision = -1;
   final _scroll = ScrollController();
-  final _dayKeys = <String, GlobalKey>{};
-  bool _jumpedToToday = false;
-
-  GlobalKey _dayKey(String date) => _dayKeys.putIfAbsent(date, GlobalKey.new);
+  // Anchors the scroll view's origin (offset 0). Everything from today on is
+  // laid out below it, past days are laid out above it.
+  final _todayKey = GlobalKey();
 
   @override
   void didChangeDependencies() {
@@ -60,36 +59,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.dispose();
   }
 
-  /// The calendar window starts a week before today (the server keeps recent
-  /// lookback rows so just-aired episodes stay visible), so the list must
-  /// open on today rather than on the oldest past day.
-  void _jumpToToday({required List<String> dates, required String today}) {
-    if (_jumpedToToday) return;
-    _jumpedToToday = true;
-    // Today can be missing from the payload entirely (nothing airs today), in
-    // which case the first future day is the right opening row.
-    final targetDate = dates.contains(today)
-        ? today
-        : dates.firstWhere(
-            (date) => date.compareTo(today) > 0,
-            orElse: () => dates.last,
-          );
-    void scrollToTarget() {
-      if (!mounted) return;
-      final context = _dayKey(targetDate).currentContext;
-      if (context != null) {
-        Scrollable.ensureVisible(context, alignment: 0);
-        return;
-      }
-      // The row is far enough down to be outside the built range; measure
-      // it once it exists instead of guessing offsets.
-      WidgetsBinding.instance.addPostFrameCallback((_) => scrollToTarget());
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      scrollToTarget();
-    });
+  /// Re-anchor on today. The scroll view's origin *is* today, so this is just
+  /// offset 0 -- no waiting for rows to build and no visible scrolling.
+  void _resetToToday() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   String _cacheKey(AppState app) =>
@@ -166,10 +139,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onSelectionChanged: (value) async {
             await app.setCalendarDays(value.first);
             if (!mounted) return;
-            // Every interval keeps the same window start (today minus the
-            // lookback days), so re-anchor on today instead of keeping the
-            // previous scroll offset.
-            _jumpedToToday = false;
+            // Every interval keeps today as the origin; drop any offset the
+            // user had scrolled into the past or future.
+            _resetToToday();
             _reload();
           },
         ),
@@ -259,27 +231,71 @@ class _CalendarScreenState extends State<CalendarScreen> {
             final date = entry.s('air_date') ?? tr("Unknown");
             grouped.putIfAbsent(date, () => []).add(entry);
           }
-          final dates = grouped.keys.toList()..sort();
           final today = calendar.s('today') ?? dateString(DateTime.now());
-          _jumpToToday(dates: dates, today: today);
+          // Undated rows have no place on the timeline; keep them last.
+          final dated = grouped.keys
+              .where((date) => DateTime.tryParse(date) != null)
+              .toList();
+          final undated = grouped.keys
+              .where((date) => DateTime.tryParse(date) == null)
+              .toList();
+          // Past days nearest-first: the sliver above the origin grows upward,
+          // so its first child is the day right before today.
+          final past = (dated.where((d) => d.compareTo(today) < 0).toList()
+                ..sort())
+              .reversed
+              .toList();
+          // Today is always the first row, even when nothing airs today.
+          final future = <String>[
+            today,
+            ...(dated.where((d) => d.compareTo(today) > 0).toList()..sort()),
+            ...undated,
+          ];
           final upcoming = entries
               .where(
                 (entry) => (entry.s('air_date') ?? '').compareTo(today) >= 0,
               )
               .length;
-          return RefreshIndicator(
-            onRefresh: () async {
-              _jumpedToToday = false;
-              _reload();
-              await _future;
-            },
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.only(bottom: 28),
+
+          Widget dayRow(String date) {
+            final items = grouped[date] ?? const <Map<String, dynamic>>[];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _daysControl(app),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                _DateHeader(
+                  raw: date,
+                  parsed: DateTime.tryParse(date),
+                  isToday: date == today,
+                  count: items.length,
+                ),
+                if (items.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      tr("Nothing airing"),
+                      style: const TextStyle(fontSize: 12, color: kMuted),
+                    ),
+                  ),
+                ..._groupByShow(items).map((group) {
+                  final first = group.first;
+                  return first.s('media_type') == 'movie'
+                      ? _CalendarMovieGroup(entry: first)
+                      : _CalendarShowGroup(episodes: group);
+                }),
+              ],
+            );
+          }
+
+          return Column(
+            children: [
+              _daysControl(app),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
                   child: Text(
                     tr("Next {0} days · {1} items", [
                       app.calendarDays,
@@ -288,31 +304,38 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ),
-                ...dates.map((date) {
-                  final items = grouped[date]!;
-                  final parsed = DateTime.tryParse(date);
-                  final isToday = date == today;
-                  return Column(
-                    key: _dayKey(date),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _DateHeader(
-                        raw: date,
-                        parsed: parsed,
-                        isToday: isToday,
-                        count: items.length,
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    _resetToToday();
+                    _reload();
+                    await _future;
+                  },
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    // Offset 0 == today's header, so the very first frame is
+                    // already correct.
+                    center: _todayKey,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverList.builder(
+                        itemCount: past.length,
+                        itemBuilder: (_, i) => dayRow(past[i]),
                       ),
-                      ..._groupByShow(items).map((group) {
-                        final first = group.first;
-                        return first.s('media_type') == 'movie'
-                            ? _CalendarMovieGroup(entry: first)
-                            : _CalendarShowGroup(episodes: group);
-                      }),
+                      SliverPadding(
+                        key: _todayKey,
+                        padding: const EdgeInsets.only(bottom: 28),
+                        sliver: SliverList.builder(
+                          itemCount: future.length,
+                          itemBuilder: (_, i) => dayRow(future[i]),
+                        ),
+                      ),
                     ],
-                  );
-                }),
-              ],
-            ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
