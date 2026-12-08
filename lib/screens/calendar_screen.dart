@@ -241,10 +241,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               .toList();
           // Past days nearest-first: the sliver above the origin grows upward,
           // so its first child is the day right before today.
-          final past = (dated.where((d) => d.compareTo(today) < 0).toList()
-                ..sort())
-              .reversed
-              .toList();
+          final past = dated.where((d) => d.compareTo(today) < 0).toList();
+          past.sort((a, b) => b.compareTo(a));
           // Today is always the first row, even when nothing airs today.
           final future = <String>[
             today,
