@@ -31,6 +31,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _cacheRead = false;
   bool _refreshing = false;
   int _seenFollowingRevision = -1;
+  final _scroll = ScrollController();
+  final _dayKeys = <String, GlobalKey>{};
+  bool _jumpedToToday = false;
+
+  GlobalKey _dayKey(String date) => _dayKeys.putIfAbsent(date, GlobalKey.new);
 
   @override
   void didChangeDependencies() {
@@ -47,6 +52,44 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _seenFollowingRevision = app.followingRevision;
       _future = _load();
     }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// The calendar window starts a week before today (the server keeps recent
+  /// lookback rows so just-aired episodes stay visible), so the list must
+  /// open on today rather than on the oldest past day.
+  void _jumpToToday({required List<String> dates, required String today}) {
+    if (_jumpedToToday) return;
+    _jumpedToToday = true;
+    // Today can be missing from the payload entirely (nothing airs today), in
+    // which case the first future day is the right opening row.
+    final targetDate = dates.contains(today)
+        ? today
+        : dates.firstWhere(
+            (date) => date.compareTo(today) > 0,
+            orElse: () => dates.last,
+          );
+    void scrollToTarget() {
+      if (!mounted) return;
+      final context = _dayKey(targetDate).currentContext;
+      if (context != null) {
+        Scrollable.ensureVisible(context, alignment: 0);
+        return;
+      }
+      // The row is far enough down to be outside the built range; measure
+      // it once it exists instead of guessing offsets.
+      WidgetsBinding.instance.addPostFrameCallback((_) => scrollToTarget());
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      scrollToTarget();
+    });
   }
 
   String _cacheKey(AppState app) =>
@@ -122,7 +165,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           selected: {app.calendarDays},
           onSelectionChanged: (value) async {
             await app.setCalendarDays(value.first);
-            if (mounted) _reload();
+            if (!mounted) return;
+            // Every interval keeps the same window start (today minus the
+            // lookback days), so re-anchor on today instead of keeping the
+            // previous scroll offset.
+            _jumpedToToday = false;
+            _reload();
           },
         ),
       ),
@@ -212,12 +260,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
             grouped.putIfAbsent(date, () => []).add(entry);
           }
           final dates = grouped.keys.toList()..sort();
+          final today = calendar.s('today') ?? dateString(DateTime.now());
+          _jumpToToday(dates: dates, today: today);
+          final upcoming = entries
+              .where(
+                (entry) => (entry.s('air_date') ?? '').compareTo(today) >= 0,
+              )
+              .length;
           return RefreshIndicator(
             onRefresh: () async {
+              _jumpedToToday = false;
               _reload();
               await _future;
             },
             child: ListView(
+              controller: _scroll,
               padding: const EdgeInsets.only(bottom: 28),
               children: [
                 _daysControl(app),
@@ -226,7 +283,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Text(
                     tr("Next {0} days · {1} items", [
                       app.calendarDays,
-                      entries.length,
+                      upcoming,
                     ]),
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
@@ -234,13 +291,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ...dates.map((date) {
                   final items = grouped[date]!;
                   final parsed = DateTime.tryParse(date);
+                  final isToday = date == today;
                   return Column(
+                    key: _dayKey(date),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _DateHeader(
                         raw: date,
                         parsed: parsed,
-                        isToday: date == calendar.s('today'),
+                        isToday: isToday,
                         count: items.length,
                       ),
                       ..._groupByShow(items).map((group) {
