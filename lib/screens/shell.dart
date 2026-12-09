@@ -1,20 +1,20 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/calendar_notification_sync.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
+import '../widgets/account_sheet.dart';
 import '../widgets/common.dart';
 import 'discover_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'profile_screen.dart';
-import '../widgets/account_sheet.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});

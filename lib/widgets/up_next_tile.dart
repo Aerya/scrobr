@@ -1,9 +1,9 @@
-import '../l10n/strings.dart';
-
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/allo_typography.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import 'common.dart';
 
 /// Poster-left row used by the Home Up Next list. Shows an episode code and

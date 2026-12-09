@@ -107,8 +107,10 @@ link.
   apps, native ZIP data export/import, manage-on-web links for
   providers/integrations and an admin panel for settings, users, requests,
   maintenance and database backup/restore.
-- Appearance: system or Allo font, gradient/solid accent colours, and a time
-  zone override with the full IANA list. The default follows the phone zone.
+- Appearance: system or Allo font with weight, roundness and optical-size
+  sliders, a live preview and a reset to the shipped look; gradient/solid
+  accent colours; and a time zone override with the full IANA list. The
+  default follows the phone zone.
 - Release APK workflows: `v*` tags publish pre-release split + universal APKs
   through the all-ABI workflow; the universal-only workflow is manual.
 
@@ -214,6 +216,10 @@ in the Scrob web UI; the app opens that page and manages existing connections.
 The optional **Allo 1.2.4** typeface is by Josh Puckett and is bundled under the
 SIL Open Font License 1.1. See [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
-Allo ships Regular, SemiBold, Bold, ExtraBold and Black. Since 1.2.0 it also
-covers basic Cyrillic, so Russian, Ukrainian, Belarusian, Bulgarian, Serbian and
-Macedonian text renders in Allo instead of falling back to the system font.
+Allo ships as a single variable face with three axes: `wght` (100-900), `ROND`
+(roundness, 0-100) and `opsz` (optical size, 9-32). **Settings → Appearance →
+Font** exposes them as sliders with a live preview; the defaults (400 / 50 / 14)
+reproduce the static Regular face Scrobr shipped before, and Reset returns to
+them. Since Allo 1.2.0 the font also covers basic Cyrillic, so Russian,
+Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian text renders in Allo
+instead of falling back to the system font.

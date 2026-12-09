@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/allo_typography.dart';
 import '../core/theme.dart';
 import 'common.dart';
 

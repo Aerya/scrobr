@@ -1,17 +1,17 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:share_plus/share_plus.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/calendar_notification_plan.dart';
 import '../core/calendar_notification_sync.dart';
 import '../core/calendar_notifications.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 
 /// Developer-facing test lab for release notifications.
 ///

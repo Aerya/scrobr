@@ -1,10 +1,10 @@
-import '../l10n/strings.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
-import 'package:material_ui/material_ui.dart';
-
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/app_time.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 
 class TimeZoneScreen extends StatefulWidget {
   const TimeZoneScreen({super.key});

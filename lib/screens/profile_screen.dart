@@ -1,16 +1,16 @@
-import '../l10n/strings.dart';
-
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/account_sheet.dart';
 import '../widgets/common.dart';
 import 'profile_media_screen.dart';
-import '../core/friendly_error.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.userId});

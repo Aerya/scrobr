@@ -1,17 +1,17 @@
-import '../l10n/strings.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../core/actions.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
-import '../core/timing.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/list_imports.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../core/timing.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import 'list_detail_screen.dart';
-import '../core/friendly_error.dart';
 
 class ListsScreen extends StatefulWidget {
   const ListsScreen({super.key});

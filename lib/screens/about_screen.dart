@@ -1,11 +1,11 @@
-import '../l10n/strings.dart';
-
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});

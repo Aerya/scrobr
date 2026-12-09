@@ -1,14 +1,12 @@
-import '../l10n/strings.dart';
-
 import 'package:flutter/services.dart';
-
-import 'friendly_error.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/strings.dart';
+import 'allo_typography.dart';
 import 'app_state.dart';
 import 'format.dart';
+import 'friendly_error.dart';
 import 'theme.dart';
 import 'watch_sync.dart';
 

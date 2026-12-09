@@ -1,22 +1,22 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/calendar_notification_plan.dart';
 import '../core/calendar_notification_sync.dart';
 import '../core/following_calendar.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import 'episode_screen.dart';
 import 'movie_screen.dart';
-import '../core/friendly_error.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});

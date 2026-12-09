@@ -1,11 +1,11 @@
-import '../l10n/strings.dart';
-
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../core/allo_typography.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 
 /// Returns the raw QR payload. The caller decides whether it is a server URL,
 /// an API key or a JSON object with both.

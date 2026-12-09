@@ -1,9 +1,4 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
-
-import 'friendly_error.dart';
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -11,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/strings.dart';
 import 'accent.dart';
 import 'accounts.dart';
 import 'api.dart';
@@ -18,10 +14,12 @@ import 'api_cache.dart';
 import 'app_time.dart';
 import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
+import 'font_variants.dart';
 import 'fonts.dart';
 import 'format.dart';
-import 'image_urls.dart';
+import 'friendly_error.dart';
 import 'home_shortcuts.dart';
+import 'image_urls.dart';
 import 'secure_store.dart';
 import 'server_security.dart';
 import 'session.dart';
@@ -48,6 +46,7 @@ const _kCachedMe = 'scrobr_cached_me:';
 const _kCachedSettings = 'scrobr_cached_settings:';
 const _kLanguage = 'scrobr_language';
 const _kFontId = 'scrobr_font_id';
+const _kAlloFont = 'scrobr_allo_font';
 const _kTimeZone = 'scrobr_time_zone';
 const _kHomeShortcuts = 'scrobr_home_shortcuts';
 const kFollowingListName = 'Following · Calendar';
@@ -78,6 +77,7 @@ class AppState extends ChangeNotifier {
   String? accentSolidId;
   String languageCode = 'system';
   String fontId = 'system';
+  AlloFont alloFont = defaultAlloFont;
   String? timeZoneId;
   List<String> homeShortcutOrder = [...defaultHomeShortcutIds];
   Set<String> hiddenHomeShortcuts = {};
@@ -163,6 +163,8 @@ class AppState extends ChangeNotifier {
     accentId = _prefs.getString(accentPrefKey) ?? defaultAccentId;
     accentSolidId = _prefs.getString(accentSolidPrefKey);
     fontId = appFontById(_prefs.getString(_kFontId)).id;
+    _loadAlloFont();
+    _applyAlloFont();
     final storedZone = _prefs.getString(_kTimeZone);
     timeZoneId = AppTime.isValidZone(storedZone) ? storedZone : null;
     AppTime.initialize(timeZoneId);
@@ -832,8 +834,48 @@ class AppState extends ChangeNotifier {
 
   Future<void> setFont(String id) async {
     fontId = appFontById(id).id;
+    _applyAlloFont();
     await _prefs.setString(_kFontId, fontId);
     notifyListeners();
+  }
+
+  /// The three Allo axes, only meaningful while Allo is the chosen family.
+  /// [save] is false while a slider is being dragged, so the preview follows
+  /// the finger without writing prefs on every frame.
+  Future<void> setAlloFont(AlloFont value, {bool save = true}) async {
+    alloFont = value;
+    _applyAlloFont();
+    notifyListeners();
+    if (save) await _persistAlloFont();
+  }
+
+  /// Back to how Scrobr drew Allo before the sliders existed: the static
+  /// faces' weight, half round, text optical size.
+  Future<void> resetAlloFont() => setAlloFont(defaultAlloFont);
+
+  void _loadAlloFont() {
+    final raw = _prefs.getString(_kAlloFont);
+    if (raw == null || raw.isEmpty) return;
+    final parts = raw.split('|');
+    if (parts.length != 3) return;
+    final weight = int.tryParse(parts[0]);
+    final roundness = int.tryParse(parts[1]);
+    final optical = int.tryParse(parts[2]);
+    if (weight == null || roundness == null || optical == null) return;
+    alloFont = AlloFont(
+      weight: weight.clamp(100, 900).toInt(),
+      roundness: roundness.clamp(0, 100).toInt(),
+      optical: optical.clamp(9, 32).toInt(),
+    );
+  }
+
+  Future<void> _persistAlloFont() async {
+    await _prefs.setString(_kAlloFont, alloFont.signature);
+  }
+
+  void _applyAlloFont() {
+    currentAlloFont = alloFont;
+    alloFontActive = fontId == 'allo';
   }
 
   Future<void> setTimeZone(String? id) async {

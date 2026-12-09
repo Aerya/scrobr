@@ -76,19 +76,14 @@ flutter:
     - assets/scrobr.svg
     - assets/scrobr-app.svg
 
+  # One variable face instead of five static ones: the weight, roundness and
+  # optical-size sliders in Settings move its axes, which a static family
+  # cannot do. Styles carry the axes as fontVariations (see
+  # lib/core/font_variations.dart).
   fonts:
     - family: Allo
       fonts:
-        - asset: assets/fonts/Allo-Regular.otf
-          weight: 400
-        - asset: assets/fonts/Allo-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/Allo-Bold.otf
-          weight: 700
-        - asset: assets/fonts/Allo-ExtraBold.otf
-          weight: 800
-        - asset: assets/fonts/Allo-Black.otf
-          weight: 900
+        - asset: assets/fonts/AlloVariable.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

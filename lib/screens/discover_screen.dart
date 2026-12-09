@@ -1,21 +1,21 @@
-import '../l10n/strings.dart';
-
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/allo_typography.dart';
 import '../core/api.dart';
 import '../core/app_state.dart';
-import '../core/timing.dart';
 import '../core/format.dart';
-import '../core/nav.dart';
-import '../widgets/swipe_pages.dart';
-import '../core/theme.dart';
-import '../core/tvmaze_discovery.dart';
-import '../widgets/common.dart';
-import 'browse_screen.dart';
 import '../core/friendly_error.dart';
+import '../core/nav.dart';
+import '../core/theme.dart';
+import '../core/timing.dart';
+import '../core/tvmaze_discovery.dart';
+import '../l10n/strings.dart';
+import '../widgets/common.dart';
+import '../widgets/swipe_pages.dart';
+import 'browse_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});

@@ -1,8 +1,7 @@
-import '../l10n/strings.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../core/friendly_error.dart';
+import '../l10n/strings.dart';
 import 'common.dart';
 
 /// Shared async section with loading, error/retry and empty states. Screens

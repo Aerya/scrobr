@@ -1,18 +1,18 @@
-import '../l10n/strings.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../core/actions.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/season_collect.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/comments.dart';
-import '../widgets/trakt_comments.dart';
 import '../widgets/common.dart';
+import '../widgets/trakt_comments.dart';
 import 'episode_screen.dart';
-import '../core/friendly_error.dart';
 
 class SeasonScreen extends StatefulWidget {
   const SeasonScreen({
