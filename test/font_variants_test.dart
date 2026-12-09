@@ -14,13 +14,13 @@ void main() {
     alloFontActive = false;
   });
 
-  test('defaults match the pre-slider static faces', () {
+  test('defaults are the values Scrobr ships', () {
     const font = defaultAlloFont;
     expect(font.weight, 400);
-    expect(font.roundness, 50);
-    expect(font.optical, 14);
+    expect(font.roundness, 10);
+    expect(font.optical, 10);
     expect(font.isDefault, isTrue);
-    expect(font.signature, '400|50|14');
+    expect(font.signature, '400|10|10');
   });
 
   test('a style weight is offset by the base and clamped', () {
@@ -46,9 +46,9 @@ void main() {
 
   test('styles get their own weight once Allo is active', () {
     alloFontActive = true;
-    currentAlloFont = const AlloFont(weight: 400, roundness: 50, optical: 14);
+    currentAlloFont = const AlloFont(weight: 400, roundness: 10, optical: 10);
     final style = alloTs(const TextStyle(fontWeight: FontWeight.w800));
-    expect(values(style.fontVariations!), [800, 50, 14]);
+    expect(values(style.fontVariations!), [800, 10, 10]);
     // The declared weight stays, so the hierarchy is unchanged for the engine.
     expect(style.fontWeight, FontWeight.w800);
   });
@@ -61,8 +61,8 @@ void main() {
         titleLarge: TextStyle(fontWeight: FontWeight.w700),
       ),
     );
-    expect(values(theme.bodyLarge!.fontVariations!), [400, 50, 14]);
-    expect(values(theme.titleLarge!.fontVariations!), [700, 50, 14]);
+    expect(values(theme.bodyLarge!.fontVariations!), [400, 10, 10]);
+    expect(values(theme.titleLarge!.fontVariations!), [700, 10, 10]);
     expect(theme.bodySmall, isNull);
   });
 

@@ -849,8 +849,7 @@ class AppState extends ChangeNotifier {
     if (save) await _persistAlloFont();
   }
 
-  /// Back to how Scrobr drew Allo before the sliders existed: the static
-  /// faces' weight, half round, text optical size.
+  /// Back to the look Scrobr ships: body weight, roundness 10, optical 10.
   Future<void> resetAlloFont() => setAlloFont(defaultAlloFont);
 
   void _loadAlloFont() {

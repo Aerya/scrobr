@@ -10,11 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// therefore goes through [alloTs], and the three sliders move what
 /// [alloVariations] returns.
 ///
-/// The defaults are the values the five static faces used before (Regular,
-/// half-round, text optical size), so an untouched install renders exactly as
-/// it did with Allo 1.2.4's statics.
+/// The defaults are Scrobr's own: body weight, a lightly rounded drawing and a
+/// text optical size. Reset returns to them.
 class AlloFont {
-  const AlloFont({this.weight = 400, this.roundness = 50, this.optical = 14});
+  const AlloFont({this.weight = 400, this.roundness = 10, this.optical = 10});
 
   /// Base weight, 100–900. A style asks for its own weight and gets
   /// [weight] plus how much heavier it asked to be, so the hierarchy survives:
@@ -22,12 +21,12 @@ class AlloFont {
   /// lighter than the title.
   final int weight;
 
-  /// `ROND`, 0–100: 0 is sharp, 50 is how Allo shipped before (its "friendly"
-  /// drawing), 100 is round.
+  /// `ROND`, 0–100: 0 is sharp, 50 is Allo's own default drawing, 100 is round.
+  /// Scrobr ships 10, a lightly rounded cut.
   final int roundness;
 
   /// `opsz`, 9–32. Spacing only, never shapes: small sizes are drawn for text,
-  /// 32 for headlines.
+  /// 32 for headlines. Scrobr ships 10, the body-text end of the range.
   final int optical;
 
   AlloFont copyWith({int? weight, int? roundness, int? optical}) => AlloFont(
@@ -36,7 +35,7 @@ class AlloFont {
     optical: optical ?? this.optical,
   );
 
-  bool get isDefault => weight == 400 && roundness == 50 && optical == 14;
+  bool get isDefault => weight == 400 && roundness == 10 && optical == 10;
 
   /// "Did the theme change", so a slider rebuilds the theme without rebuilding
   /// it for every unrelated notification.

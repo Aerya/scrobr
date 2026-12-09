@@ -218,8 +218,7 @@ SIL Open Font License 1.1. See [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
 Allo ships as a single variable face with three axes: `wght` (100-900), `ROND`
 (roundness, 0-100) and `opsz` (optical size, 9-32). **Settings → Appearance →
-Font** exposes them as sliders with a live preview; the defaults (400 / 50 / 14)
-reproduce the static Regular face Scrobr shipped before, and Reset returns to
-them. Since Allo 1.2.0 the font also covers basic Cyrillic, so Russian,
+Font** exposes them as sliders with a live preview; the app ships 400 / 10 / 10
+(body weight, lightly rounded, body-text optical size) and Reset returns to it. Since Allo 1.2.0 the font also covers basic Cyrillic, so Russian,
 Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian text renders in Allo
 instead of falling back to the system font.
