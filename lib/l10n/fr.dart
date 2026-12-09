@@ -1113,10 +1113,12 @@ const frenchMessages = <String, String>{
   "Moves every style together, so headings stay heavier than body text at any setting.": "Déplace tous les styles ensemble : les titres restent plus gras que le corps de texte, quel que soit le réglage.",
   "Rounds the corners of capitals, a and digits. At body sizes that is about a pixel, so watch the sample above rather than the screen.": "Arrondit les angles des capitales, du a et des chiffres. En corps de texte, cela représente environ un pixel : fiez-vous à l’aperçu ci-dessus plutôt qu’à l’écran.",
   "Spacing only, never shapes: small sizes are drawn for body text, 32 for headlines.": "Uniquement l’espacement, jamais les formes : les petites tailles sont dessinées pour le corps de texte, 32 pour les titres.",
-  "Default Allo, as Scrobr shipped it": "Allo par défaut, tel que Scrobr le fournissait",
+  "Default Allo, as Scrobr shipped it":
+      "Allo par défaut, tel que Scrobr le fournissait",
   "Custom Allo · {0} / {1} / {2}": "Allo personnalisé · {0} / {1} / {2}",
   "{0} · customised": "{0} · personnalisé",
   "Your library, at a glance": "Votre bibliothèque, en un coup d’œil",
-  "Dune: Part Two · 2h 46m · 8.5 · Watched 12 Mar 2026": "Dune : deuxième partie · 2 h 46 · 8,5 · Vu le 12 mars 2026",
+  "Dune: Part Two · 2h 46m · 8.5 · Watched 12 Mar 2026":
+      "Dune : deuxième partie · 2 h 46 · 8,5 · Vu le 12 mars 2026",
   "0123456789 ½ ¼ 1/2 → — ? ¿ & @": "0123456789 ½ ¼ 1/2 → — ? ¿ & @",
 };

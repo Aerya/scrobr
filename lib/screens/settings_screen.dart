@@ -895,7 +895,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (selected != null) await app.setLanguage(selected);
   }
 
-
   Future<void> _chooseAccent({required bool solid}) async {
     final app = ScrobScope.of(context);
     final selected = await showModalBottomSheet<String>(

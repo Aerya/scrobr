@@ -2,7 +2,6 @@ import 'dart:ui' show FontVariation;
 
 import 'package:material_ui/material_ui.dart';
 
-
 /// Allo's three axes, as set in **Settings → Appearance → Font settings**.
 ///
 /// The bundled face is the variable font (`AlloVariable.ttf`), so a style has
@@ -112,4 +111,3 @@ TextTheme withAlloStyles(TextTheme theme) {
 }
 
 TextStyle? _opt(TextStyle? style) => style == null ? null : alloTs(style);
-

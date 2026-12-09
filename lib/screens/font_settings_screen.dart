@@ -73,7 +73,11 @@ class _FontSettingsScreenState extends State<FontSettingsScreen> {
                   "The system font has no adjustable axes. Choose Allo to set "
                   "its weight, roundness and optical size.",
                 ),
-                style: const TextStyle(fontSize: 12, color: kMuted, height: 1.5),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: kMuted,
+                  height: 1.5,
+                ),
               ),
             )
           else ...[
@@ -219,9 +223,7 @@ class _FontPreview extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            tr(
-              "Dune: Part Two · 2h 46m · 8.5 · Watched 12 Mar 2026",
-            ),
+            tr("Dune: Part Two · 2h 46m · 8.5 · Watched 12 Mar 2026"),
             style: const TextStyle(fontSize: 13, color: kBody, height: 1.4),
           ),
           const SizedBox(height: 2),
