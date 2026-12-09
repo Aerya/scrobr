@@ -312,7 +312,7 @@ class _AxisSlider extends StatelessWidget {
               ),
               Text(
                 valueLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: kAccentSoft,
