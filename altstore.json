@@ -15,6 +15,16 @@
       "tintColor": "5C4EE7",
       "versions": [
         {
+          "version": "1.13.5",
+          "buildVersion": "36",
+          "date": "2026-12-10T07:47:48.943003+00:00",
+          "downloadURL": "https://github.com/Aerya/scrobr/releases/download/ios-v1.13.5/Scrobr.ipa",
+          "localizedDescription": "Scrobr iOS ios-v1.13.5. Sources AGPL-3.0 incluses dans la release.",
+          "size": 11031615,
+          "minOSVersion": "15.0",
+          "sha256": "7f6ec5aff44c9be7060b5e92aa0ce885ff1bafb5365649ebbe3dce8354ce0b24"
+        },
+        {
           "version": "1.12.27",
           "buildVersion": "31",
           "date": "2026-12-06T08:40:53.783219+00:00",
