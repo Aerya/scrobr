@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'app_state.dart';
 import 'calendar_notification_plan.dart';
 import 'calendar_notifications.dart';
 import 'following_calendar.dart';
 import 'format.dart';
+
+import 'package:flutter/foundation.dart';
 
 Future<void>? _fetchInFlight;
 String? _lastSignature;

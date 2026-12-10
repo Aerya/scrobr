@@ -1,7 +1,6 @@
-import '../l10n/strings.dart';
-
 import 'dart:math';
 
+import '../l10n/strings.dart';
 import 'format.dart';
 
 enum ListSort {

@@ -1,20 +1,20 @@
-import '../l10n/strings.dart';
-
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/admin_tools.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import 'requests_screen.dart';
-import '../core/friendly_error.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});

@@ -1,0 +1,60 @@
+name: Release notes
+
+# Applies docs/releases/<tag>.md to the matching GitHub release, so notes are
+# written from the shipped diff instead of staying on the auto-generated
+# changelog line. Uses the default token; no extra secret needed.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to update (e.g. v1.13.4)"
+        required: true
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/releases/*.md"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply notes to the matching releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          files=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            files=("docs/releases/${{ inputs.tag }}.md")
+          else
+            while IFS= read -r changed; do
+              [ -n "$changed" ] && files+=("$changed")
+            done < <(git diff --name-only HEAD~1 HEAD -- 'docs/releases/*.md' || true)
+          fi
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No notes files changed"
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "::warning::$file no longer exists"
+              continue
+            fi
+            tag="$(basename "$file" .md)"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              echo "::warning::No release named $tag"
+              continue
+            fi
+            gh release edit "$tag" --notes-file "$file"
+            echo "Applied $file to $tag"
+          done

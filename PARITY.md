@@ -21,7 +21,7 @@ server on first launch. Compatible with **Scrob 2.40.0**.
 | `/stats` | Native watch time, activity, ratings, weekdays, genres |
 | `/progress`, `/dropped` | Native |
 | movie/episode/show/season/person/network/studio/collection pages | Native detail, cast (including series and season pages), recommendations, comments, Trakt comments, ratings, watch state, lists, requests |
-| `/settings`, `/user-settings` | Preferences, API key, password/email/2FA, connected apps, native ZIP export/import, font and IANA time-zone override |
+| `/settings`, `/user-settings` | Preferences, API key, password/email/2FA, connected apps, native ZIP export/import, font with weight/roundness/optical-size sliders, preview and reset, and IANA time-zone override |
 | `/connections` | Native list/sync/push/toggles/schedules/library selection; **linking is web-only by requirement** |
 | `/admin` | Native settings, users (create/reset/disable 2FA/delete), requests, cache, metadata heal, database backup/restore |
 | `/about` | Native About with server/version/source links |

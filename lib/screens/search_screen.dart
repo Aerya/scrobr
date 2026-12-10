@@ -1,17 +1,17 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/timing.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
-import '../core/friendly_error.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialType = 'movie'});

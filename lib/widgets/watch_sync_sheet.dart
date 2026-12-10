@@ -1,13 +1,13 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../core/watch_sync.dart';
+import '../l10n/strings.dart';
 
 Future<void> showWatchSyncSheet(BuildContext context) {
   final app = ScrobScope.of(context);

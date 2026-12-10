@@ -12,6 +12,12 @@ L’IPA disponible dans les **[Releases](https://github.com/Aerya/scrobr/release
 
 **Demandes de films et de séries via Seerr ou SeerrCatalog, avec un serveur Scrob compatible.** Le bouton "Demander" utilise la destination activée sur votre serveur. [Scrob Arvio](https://github.com/Aerya/scrob-arvio) propose les deux connecteurs ; leur présence dans ce fork ne signifie pas qu'ils sont déjà disponibles dans Scrob officiel.
 
+## Nouveautés intégrées de Scrobr 1.13.5
+
+- Le calendrier s'ouvre sur aujourd'hui, conserve les jours passés en remontant et compte uniquement les éléments à venir. Un changement de période ou une actualisation ramène à aujourd'hui.
+- La police optionnelle Allo 1.2.4 propose des réglages de graisse, d'arrondi et de taille optique, avec aperçu immédiat, mémorisation et réinitialisation aux valeurs 400 / 10 / 10. La police système reste disponible.
+- Les dépendances Flutter et les workflows Android reprennent les mises à jour du projet original. Le portage iOS, le widget, les notifications et les demandes Seerr/SeerrCatalog sont conservés.
+
 ## Seerr et SeerrCatalog
 
 - **[Seerr](https://github.com/seerr-team/seerr)** : les demandes utilisent le compte Seerr associé et respectent ses permissions, quotas et validations.

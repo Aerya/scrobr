@@ -1,13 +1,13 @@
-import '../l10n/strings.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
-import '../core/theme.dart';
-import '../widgets/common.dart';
 import '../core/friendly_error.dart';
+import '../core/theme.dart';
+import '../l10n/strings.dart';
+import '../widgets/common.dart';
 
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({super.key});

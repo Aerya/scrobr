@@ -18,8 +18,8 @@ import '../screens/settings_screen.dart';
 import '../screens/show_screen.dart';
 import '../screens/stats_screen.dart';
 import '../screens/studio_screen.dart';
-import 'format.dart';
 import 'app_state.dart';
+import 'format.dart';
 
 Future<T?> pushScreen<T>(BuildContext context, Widget screen) {
   return Navigator.of(context)

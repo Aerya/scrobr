@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'accent.dart';
+import 'font_variants.dart';
 export 'accent.dart';
 
 // ── Palette ────────────────────────────────────────────────────────────────
@@ -51,7 +52,10 @@ ThemeData buildTheme({String? fontFamily}) {
       );
 
   final base = ThemeData(brightness: Brightness.dark, useMaterial3: true);
-  final textTheme = base.textTheme
+  // The family has to be on the ThemeData the text theme is derived from, and
+  // the Allo axes are applied *after* `apply`, which rebuilds every style and
+  // would otherwise drop them.
+  final styled = base.textTheme
       .copyWith(
         titleLarge: const TextStyle(
           fontWeight: FontWeight.w800,
@@ -66,6 +70,7 @@ ThemeData buildTheme({String? fontFamily}) {
         bodyMedium: const TextStyle(height: 1.4, color: kText),
       )
       .apply(fontFamily: fontFamily, bodyColor: kText, displayColor: kText);
+  final textTheme = withAlloStyles(styled);
 
   return ThemeData(
     useMaterial3: true,
@@ -84,6 +89,7 @@ ThemeData buildTheme({String? fontFamily}) {
         fontFamily: fontFamily,
         fontSize: 21,
         fontWeight: FontWeight.w800,
+        fontVariations: alloVariations(800),
         letterSpacing: -0.5,
         color: Colors.white,
       ),
@@ -114,11 +120,13 @@ ThemeData buildTheme({String? fontFamily}) {
       labelStyle: TextStyle(
         fontFamily: fontFamily,
         fontWeight: FontWeight.w800,
+        fontVariations: alloVariations(800),
         fontSize: 14,
       ),
       unselectedLabelStyle: TextStyle(
         fontFamily: fontFamily,
         fontWeight: FontWeight.w600,
+        fontVariations: alloVariations(600),
         fontSize: 14,
       ),
     ),
@@ -136,6 +144,7 @@ ThemeData buildTheme({String? fontFamily}) {
         textStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w700,
+          fontVariations: alloVariations(700),
           fontSize: 14,
         ),
         shape: RoundedRectangleBorder(
@@ -151,6 +160,7 @@ ThemeData buildTheme({String? fontFamily}) {
         textStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w700,
+          fontVariations: alloVariations(700),
           fontSize: 14,
         ),
         shape: RoundedRectangleBorder(
@@ -164,6 +174,7 @@ ThemeData buildTheme({String? fontFamily}) {
         textStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w700,
+          fontVariations: alloVariations(700),
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusSm),
@@ -186,6 +197,7 @@ ThemeData buildTheme({String? fontFamily}) {
           TextStyle(
             fontFamily: fontFamily,
             fontWeight: FontWeight.w700,
+            fontVariations: alloVariations(700),
             fontSize: 13,
           ),
         ),
@@ -204,6 +216,7 @@ ThemeData buildTheme({String? fontFamily}) {
           fontFamily: fontFamily,
           fontSize: 11,
           fontWeight: FontWeight.w700,
+          fontVariations: alloVariations(700),
           color: states.contains(WidgetState.selected) ? Colors.white : kMuted,
         ),
       ),
@@ -279,6 +292,7 @@ ThemeData buildTheme({String? fontFamily}) {
         fontFamily: fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w600,
+        fontVariations: alloVariations(600),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),

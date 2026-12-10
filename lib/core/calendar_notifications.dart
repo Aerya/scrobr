@@ -1,8 +1,7 @@
-import '../l10n/strings.dart';
-
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
+import '../l10n/strings.dart';
 import 'calendar_notification_plan.dart';
 import 'format.dart';
 

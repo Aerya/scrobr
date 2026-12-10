@@ -1,14 +1,13 @@
-import 'l10n/strings.dart';
-
-import 'package:intl/intl.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/app_state.dart';
 import 'core/deep_links.dart';
 import 'core/routes.dart';
 import 'core/theme.dart';
+import 'l10n/strings.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 
@@ -89,6 +88,8 @@ class _ScrobAppState extends State<ScrobApp> with WidgetsBindingObserver {
     widget.state.fontId,
     widget.state.accentId,
     widget.state.accentSolidId ?? '',
+    // The Allo sliders rebuild the theme, so their values are part of the key.
+    widget.state.alloFont.signature,
   ].join('|');
 
   String get _currentAuthKey =>

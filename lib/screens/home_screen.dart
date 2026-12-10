@@ -1,29 +1,29 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/actions.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/concurrency.dart';
 import '../core/format.dart';
 import '../core/friendly_error.dart';
 import '../core/home_shortcuts.dart';
 import '../core/home_sort.dart';
-import '../core/watch_sync.dart';
 import '../core/movie_shelf.dart';
 import '../core/nav.dart';
-import '../widgets/swipe_pages.dart';
-import '../widgets/watch_sync_sheet.dart';
 import '../core/theme.dart';
+import '../core/watch_sync.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import '../widgets/movie_poster_tile.dart';
+import '../widgets/swipe_pages.dart';
 import '../widgets/up_next_tile.dart';
+import '../widgets/watch_sync_sheet.dart';
 import 'discover_screen.dart';
 import 'requests_screen.dart';
 import 'shelf_screen.dart';

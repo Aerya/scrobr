@@ -1,7 +1,6 @@
-import '../l10n/strings.dart';
-
 import 'package:intl/intl.dart';
 
+import '../l10n/strings.dart';
 import 'app_time.dart';
 
 String? asString(dynamic v) => v == null ? null : v.toString();

@@ -1,7 +1,7 @@
-import '../l10n/strings.dart';
-
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+import '../l10n/strings.dart';
 
 /// Display-time conversion for every server timestamp.
 ///
