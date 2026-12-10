@@ -1,10 +1,9 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../l10n/strings.dart';
 import 'api.dart';
 
 /// Turns any thrown object into a short, human sentence.

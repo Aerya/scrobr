@@ -1,12 +1,12 @@
-import '../l10n/strings.dart';
-
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/allo_typography.dart';
 import '../core/backup_schedule.dart';
 import '../core/backup_service.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});

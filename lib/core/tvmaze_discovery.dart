@@ -1,11 +1,11 @@
-import '../l10n/strings.dart';
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/strings.dart';
+import 'allo_typography.dart';
 import 'app_state.dart';
 import 'format.dart';
 import 'nav.dart';

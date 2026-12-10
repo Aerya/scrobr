@@ -1,22 +1,22 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/calendar_notification_plan.dart';
 import '../core/calendar_notification_sync.dart';
 import '../core/following_calendar.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import 'episode_screen.dart';
 import 'movie_screen.dart';
-import '../core/friendly_error.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -31,6 +31,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _cacheRead = false;
   bool _refreshing = false;
   int _seenFollowingRevision = -1;
+  final _scroll = ScrollController();
+  // Anchors the scroll view's origin (offset 0). Everything from today on is
+  // laid out below it, past days are laid out above it.
+  final _todayKey = GlobalKey();
 
   @override
   void didChangeDependencies() {
@@ -47,6 +51,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _seenFollowingRevision = app.followingRevision;
       _future = _load();
     }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Re-anchor on today. The scroll view's origin *is* today, so this is just
+  /// offset 0 -- no waiting for rows to build and no visible scrolling.
+  void _resetToToday() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   String _cacheKey(AppState app) =>
@@ -122,14 +138,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
           selected: {app.calendarDays},
           onSelectionChanged: (value) async {
             await app.setCalendarDays(value.first);
-            if (mounted) _reload();
+            if (!mounted) return;
+            // Every interval keeps today as the origin; drop any offset the
+            // user had scrolled into the past or future.
+            _resetToToday();
+            _reload();
           },
         ),
       ),
     );
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() {
+    _future = _load();
+  });
 
   Future<void> _refresh() async {
     setState(() => _refreshing = true);
@@ -211,49 +233,109 @@ class _CalendarScreenState extends State<CalendarScreen> {
             final date = entry.s('air_date') ?? tr("Unknown");
             grouped.putIfAbsent(date, () => []).add(entry);
           }
-          final dates = grouped.keys.toList()..sort();
-          return RefreshIndicator(
-            onRefresh: () async {
-              _reload();
-              await _future;
-            },
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 28),
+          final today = calendar.s('today') ?? dateString(DateTime.now());
+          // Undated rows have no place on the timeline; keep them last.
+          final dated = grouped.keys
+              .where((date) => DateTime.tryParse(date) != null)
+              .toList();
+          final undated = grouped.keys
+              .where((date) => DateTime.tryParse(date) == null)
+              .toList();
+          // Past days nearest-first: the sliver above the origin grows upward,
+          // so its first child is the day right before today.
+          final past = dated.where((d) => d.compareTo(today) < 0).toList();
+          past.sort((a, b) => b.compareTo(a));
+          // Today is always the first row, even when nothing airs today.
+          final future = <String>[
+            today,
+            ...(dated.where((d) => d.compareTo(today) > 0).toList()..sort()),
+            ...undated,
+          ];
+          final upcoming = entries
+              .where(
+                (entry) => (entry.s('air_date') ?? '').compareTo(today) >= 0,
+              )
+              .length;
+
+          Widget dayRow(String date) {
+            final items = grouped[date] ?? const <Map<String, dynamic>>[];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _daysControl(app),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                _DateHeader(
+                  raw: date,
+                  parsed: DateTime.tryParse(date),
+                  isToday: date == today,
+                  count: items.length,
+                ),
+                if (items.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      tr("Nothing airing"),
+                      style: const TextStyle(fontSize: 12, color: kMuted),
+                    ),
+                  ),
+                ..._groupByShow(items).map((group) {
+                  final first = group.first;
+                  return first.s('media_type') == 'movie'
+                      ? _CalendarMovieGroup(entry: first)
+                      : _CalendarShowGroup(episodes: group);
+                }),
+              ],
+            );
+          }
+
+          return Column(
+            children: [
+              _daysControl(app),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
                   child: Text(
                     tr("Next {0} days · {1} items", [
                       app.calendarDays,
-                      entries.length,
+                      upcoming,
                     ]),
                     style: const TextStyle(fontSize: 12, color: kMuted),
                   ),
                 ),
-                ...dates.map((date) {
-                  final items = grouped[date]!;
-                  final parsed = DateTime.tryParse(date);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _DateHeader(
-                        raw: date,
-                        parsed: parsed,
-                        isToday: date == calendar.s('today'),
-                        count: items.length,
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    _resetToToday();
+                    _reload();
+                    await _future;
+                  },
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    // Offset 0 == today's header, so the very first frame is
+                    // already correct.
+                    center: _todayKey,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverList.builder(
+                        itemCount: past.length,
+                        itemBuilder: (_, i) => dayRow(past[i]),
                       ),
-                      ..._groupByShow(items).map((group) {
-                        final first = group.first;
-                        return first.s('media_type') == 'movie'
-                            ? _CalendarMovieGroup(entry: first)
-                            : _CalendarShowGroup(episodes: group);
-                      }),
+                      SliverPadding(
+                        key: _todayKey,
+                        padding: const EdgeInsets.only(bottom: 28),
+                        sliver: SliverList.builder(
+                          itemCount: future.length,
+                          itemBuilder: (_, i) => dayRow(future[i]),
+                        ),
+                      ),
                     ],
-                  );
-                }),
-              ],
-            ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),

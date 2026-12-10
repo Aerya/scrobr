@@ -1,36 +1,37 @@
-import '../l10n/strings.dart';
-
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/allo_typography.dart';
 import '../core/api.dart';
 import '../core/app_state.dart';
 import '../core/app_time.dart';
 import '../core/calendar_notification_plan.dart';
 import '../core/calendar_notification_sync.dart';
-import 'backup_screen.dart';
 import '../core/device_auth.dart';
 import '../core/fonts.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
 import '../core/tracker_imports.dart';
+import '../l10n/strings.dart';
+import '../widgets/account_sheet.dart';
 import '../widgets/common.dart' show EmptyState;
 import 'admin_screen.dart';
+import 'backup_screen.dart';
 import 'connections_screen.dart';
+import 'font_settings_screen.dart';
 import 'home_shortcuts_screen.dart';
 import 'notification_test_screen.dart';
 import 'time_zone_screen.dart';
-import '../core/friendly_error.dart';
-import '../widgets/account_sheet.dart';
 
 part 'settings_notifications.dart';
 
@@ -900,48 +901,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (selected != null) await app.setLanguage(selected);
   }
 
-  Future<void> _chooseFont() async {
-    final app = ScrobScope.of(context);
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 12),
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: Text(
-                tr("Font"),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ),
-            for (final font in appFonts)
-              ListTile(
-                title: Text(
-                  font.label,
-                  style: font.family == null
-                      ? null
-                      : TextStyle(fontFamily: font.family),
-                ),
-                subtitle: Text(
-                  font.family == null
-                      ? tr("Default app font")
-                      : 'Allo by Josh Puckett',
-                ),
-                trailing: app.fontId == font.id
-                    ? const Icon(Icons.check_rounded)
-                    : null,
-                onTap: () => Navigator.pop(sheetContext, font.id),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (selected != null) await app.setFont(selected);
-  }
-
   Future<void> _chooseAccent({required bool solid}) async {
     final app = ScrobScope.of(context);
     final selected = await showModalBottomSheet<String>(
@@ -1378,9 +1337,13 @@ class _SettingsScreenState extends State<SettingsScreen>
               ListTile(
                 leading: const Icon(Icons.text_fields_rounded),
                 title: Text(tr("Font")),
-                subtitle: Text(appFontById(app.fontId).label),
+                subtitle: Text(
+                  app.fontId == 'allo' && !app.alloFont.isDefault
+                      ? tr("{0} · customised", [appFontById(app.fontId).label])
+                      : appFontById(app.fontId).label,
+                ),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: _chooseFont,
+                onTap: () => pushScreen(context, const FontSettingsScreen()),
               ),
               ListTile(
                 leading: const Icon(Icons.public_rounded),

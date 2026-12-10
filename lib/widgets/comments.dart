@@ -1,13 +1,13 @@
-import '../l10n/strings.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../core/actions.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
-import '../core/theme.dart';
-import 'common.dart';
 import '../core/friendly_error.dart';
+import '../core/theme.dart';
+import '../l10n/strings.dart';
+import 'common.dart';
 
 class CommentsSection extends StatefulWidget {
   const CommentsSection({

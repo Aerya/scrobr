@@ -12,6 +12,12 @@ The IPA available in **[Releases](https://github.com/Aerya/scrobr/releases)** mu
 
 **Movie and TV show requests through Seerr or SeerrCatalog, with a compatible Scrob server.** The "Request" button uses the destination enabled on your server. [Scrob Arvio](https://github.com/Aerya/scrob-arvio) provides both connectors; their availability in this fork does not mean they are already included in official Scrob.
 
+## Integrated Scrobr 1.13.5 updates
+
+- The calendar opens on today, keeps past days accessible by scrolling up and counts upcoming items only. Changing the interval or refreshing returns to today.
+- The optional Allo 1.2.4 font offers weight, roundness and optical-size controls, a live preview, saved preferences and reset to 400 / 10 / 10. The system font remains available.
+- Flutter dependencies and Android workflows include the original project's updates. The iOS port, widget, notifications and Seerr/SeerrCatalog requests are preserved.
+
 ## Seerr and SeerrCatalog
 
 - **[Seerr](https://github.com/seerr-team/seerr)**: requests use the linked Seerr account and follow its permissions, quotas and approval rules.

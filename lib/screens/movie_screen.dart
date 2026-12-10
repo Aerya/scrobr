@@ -1,21 +1,21 @@
-import '../l10n/strings.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/actions.dart';
+import '../core/allo_typography.dart';
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/friendly_error.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/comments.dart';
-import '../widgets/session.dart';
-import '../widgets/trakt_comments.dart';
 import '../widgets/common.dart';
 import '../widgets/detail_header.dart';
+import '../widgets/session.dart';
+import '../widgets/trakt_comments.dart';
 import 'browse_screen.dart';
-import '../core/friendly_error.dart';
 
 class MovieScreen extends StatefulWidget {
   const MovieScreen({super.key, required this.tmdbId});
